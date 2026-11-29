@@ -1,5 +1,7 @@
 ---
 title: Tepera
+description: Tepera знаходить твої години скролінгу й тихо пропонує іншу дію саме тоді. Finds your scrolling hours and quietly suggests something else.
+image: /og-image.jpg
 ---
 
 # Tepera
@@ -8,20 +10,24 @@ title: Tepera
 
 ## Українською
 
-**Tepera** — Android-застосунок для спостереження за структурою дня: скільки часу минуло онлайн,
-скільки — на офлайн-активностях (природа, читання, хобі, рух, живе спілкування), і скільки лишається
-рештою дня. Без блокувань, без стріків і бейджів, без порівняння з нормою — лише спокійний, чесний
-погляд на власний день.
+**Tepera** — спокійний помічник для тих, хто втомився від нескінченного скролінгу. Знаходить твої
+години скролінгу й тихо пропонує іншу дію саме тоді, а решту дня мовчить. Це не лічильник провини:
+усе, що тебе обмежує, необов'язкове, ти задаєш його сам і завжди можеш вийти. Без реклами, без
+акаунтів, без стріків і балів.
 
+- [Сторінка застосунку](app.html)
+- [Відкрити в Google Play](https://play.google.com/store/apps/details?id=com.serkodesign.tepera)
 - [Політика конфіденційності](privacy-policy)
 - [Вихідний код на GitHub](https://github.com/serkodesign/tepera)
 
 ## English
 
-**Tepera** is an Android app for observing the shape of your day: how much time went online, how
-much went to offline activities (nature, reading, hobbies, movement, in-person socializing), and how
-much is simply the rest of your day. No blocking, no streaks or badges, no comparison to a norm —
-just a calm, honest look at your own day.
+**Tepera** is a calm helper for people tired of endless scrolling. It finds your scrolling hours and
+quietly suggests something else just then; the rest of the day it stays quiet. It is not a guilt
+counter: anything that limits you is optional, set by you, and you can always leave. No ads, no
+accounts, no streaks or points.
 
+- [App page](app.html)
+- [Open in Google Play](https://play.google.com/store/apps/details?id=com.serkodesign.tepera)
 - [Privacy Policy](privacy-policy)
 - [Source code on GitHub](https://github.com/serkodesign/tepera)

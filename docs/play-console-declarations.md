@@ -7,13 +7,15 @@
 
 ## Privacy Policy URL
 
-`https://serkodesign.github.io/tepera/privacy-policy` — GitHub Pages з гілки `w-0-audit`, папка
-`/docs` (`docs/privacy-policy.md`, оновлено 28.09.2026, включно з перемикачем "Звіти про збої",
-D-20). Перевірено 28.09.2026: сторінка відкривається без входу в акаунт і відповідає актуальному
-тексту файлу. Цю URL вписати в Play Console **Data Safety → Privacy policy link** і **App content /
-Store listing → Privacy Policy**, а також на екран "Про застосунок" (FR-6.9), якщо там ще стоїть
-заглушка. **Коли `w-0-audit` змерджиться в `main`** — варто перемкнути джерело Pages назад на
-`main`/`/docs` (Settings → Pages), інакше сайт продовжить збиратись зі старої гілки.
+`https://serkodesign.github.io/tepera/privacy-policy` — GitHub Pages з гілки **`main`**, папка `/docs`
+(`docs/privacy-policy.md`). Станом на 29.11.2026 сайт збирається саме з `main`: політика на сайті
+(`Last updated: 27.11.2026`) збігається з `main`, а не зі старою гілкою `w-0-audit`; нова сторінка
+`docs/app.html` з'явилась на сайті лише після коміту в `main`, а з `tepera-1.x` — ні. **Правило:**
+усе, що має бути на сайті (політика, `index.md`, `app.html`, картинки), треба потрапляти в `main`;
+зміни лише в `tepera-1.x` публічно не з'являються. Сторінка відкривається без входу в акаунт. Цю
+URL вписати в Play Console **Data Safety → Privacy policy link** і **App content / Store listing →
+Privacy Policy**, а також на екран "Про застосунок" (FR-6.9), якщо там ще стоїть заглушка. Сторінка
+застосунку для шерингу з превʼю — `https://serkodesign.github.io/tepera/app.html`.
 
 ## Важлива знахідка перед заповненням: реальний список дозволів
 
