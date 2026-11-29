@@ -64,6 +64,13 @@ class AnalyticsConsentStore(context: Context) : AnalyticsConsent {
     /** Чи людина вже раз відклала вибір («Не зараз»): другий «Не зараз» вважається відмовою. */
     fun postponedOnce(): Boolean = prefs.getInt(KEY_POSTPONED, 0) >= 1
 
+    /** Скільки разів відкривали Home (локально; один з сигналів «людина вже користується» для моменту запиту згоди). */
+    fun registerOpen(): Int {
+        val opens = prefs.getInt(KEY_OPENS, 0) + 1
+        prefs.edit().putInt(KEY_OPENS, opens).apply()
+        return opens
+    }
+
     fun markShown() {
         prefs.edit().putInt(KEY_SHOWN, shownCount() + 1).apply()
     }
@@ -89,6 +96,7 @@ class AnalyticsConsentStore(context: Context) : AnalyticsConsent {
         const val KEY_DECIDED = "decided"
         const val KEY_EVER_ENABLED = "ever_enabled"
         const val KEY_SHOWN = "shown_count"
+        const val KEY_OPENS = "opens"
         const val KEY_POSTPONED = "postponed_count"
         const val KEY_SNOOZE_UNTIL = "snooze_until"
         const val SNOOZE_DAYS = 30L

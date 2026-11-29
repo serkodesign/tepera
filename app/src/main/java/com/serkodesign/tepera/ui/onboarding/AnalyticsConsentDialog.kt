@@ -24,28 +24,42 @@ import com.serkodesign.tepera.ui.theme.TeperaDialog
 import com.serkodesign.tepera.ui.theme.TeperaPalette
 
 /**
- * Вибір «Допомогти покращити Tepera» (аналітика рівня 2). Без тиску: «Так» і «Ні, дякую» однакової ваги,
- * «Не зараз» — тихий третій варіант (питання повернеться раз, не раніше ніж через 30 днів). Закриття повз кнопки =
- * «Не зараз» (нічого не вмикається). Три короткі пункти про межі збору + розкриття повного списку.
+ * Вибір «Допомогти покращити Tepera» (аналітика рівня 2). Без тиску: «Не зараз» і «Згоден» однакової ваги
+ * (питання повернеться раз, не раніше ніж через 30 днів; другий «Не зараз» = відмова). Закриття повз кнопки =
+ * «Не зараз» (нічого не вмикається). Два короткі пункти про межі збору й короткий абзац, що саме надсилається.
  */
 @Composable
 fun AnalyticsConsentDialog(onAnswer: (ConsentAnswer) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
     TeperaDialog(
         onDismissRequest = { onAnswer(ConsentAnswer.LATER) },
         title = stringResource(R.string.analytics_consent_dialog_title),
         text = stringResource(R.string.analytics_consent_dialog_body),
         confirmText = stringResource(R.string.analytics_consent_yes),
         onConfirm = { onAnswer(ConsentAnswer.YES) },
-        dismissText = stringResource(R.string.analytics_consent_no),
-        onDismiss = { onAnswer(ConsentAnswer.NO) },
-        dismissType = TeperaButtonType.Primary
+        actions = {
+            // Дві кнопки однакової ширини й ваги: «Не зараз» і «Згоден» (другий «Не зараз» = відмова, див. AnalyticsConsentStore).
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TeperaButton(
+                    text = stringResource(R.string.analytics_consent_later),
+                    onClick = { onAnswer(ConsentAnswer.LATER) },
+                    modifier = Modifier.weight(1f),
+                    size = TeperaButtonSize.Compact,
+                    type = TeperaButtonType.Primary
+                )
+                TeperaButton(
+                    text = stringResource(R.string.analytics_consent_yes),
+                    onClick = { onAnswer(ConsentAnswer.YES) },
+                    modifier = Modifier.weight(1f),
+                    size = TeperaButtonSize.Compact,
+                    type = TeperaButtonType.Primary
+                )
+            }
+        }
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 R.string.analytics_consent_point_1,
-                R.string.analytics_consent_point_2,
-                R.string.analytics_consent_point_3
+                R.string.analytics_consent_point_2
             ).forEach { id ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("•", style = MaterialTheme.typography.bodyMedium, color = TeperaPalette.buttonBrandDark)
@@ -57,28 +71,10 @@ fun AnalyticsConsentDialog(onAnswer: (ConsentAnswer) -> Unit) {
                 }
             }
         }
-        if (expanded) {
-            Text(
-                text = stringResource(R.string.analytics_consent_details),
-                style = MaterialTheme.typography.bodyMedium,
-                color = TeperaPalette.buttonBrandDark.copy(alpha = 0.85f)
-            )
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TeperaButton(
-                text = stringResource(
-                    if (expanded) R.string.analytics_consent_hide_details else R.string.analytics_consent_show_details
-                ),
-                onClick = { expanded = !expanded },
-                size = TeperaButtonSize.Compact,
-                type = TeperaButtonType.Tertiary
-            )
-            TeperaButton(
-                text = stringResource(R.string.analytics_consent_later),
-                onClick = { onAnswer(ConsentAnswer.LATER) },
-                size = TeperaButtonSize.Compact,
-                type = TeperaButtonType.Tertiary
-            )
-        }
+        Text(
+            text = stringResource(R.string.analytics_consent_details),
+            style = MaterialTheme.typography.bodyMedium,
+            color = TeperaPalette.buttonBrandDark.copy(alpha = 0.85f)
+        )
     }
 }

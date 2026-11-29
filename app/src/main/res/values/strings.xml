@@ -148,17 +148,13 @@
     <string name="analytics_delete_no_mail">Analytics is off and the ID is reset. No email app found: the old ID is copied, write to serkodesign@gmail.com if you want past events erased.</string>
     <string name="analytics_delete_mail_subject">Delete my Tepera analytics data</string>
     <string name="analytics_delete_mail_body">Please erase the analytics events for this ID: %1$s</string>
-    <string name="analytics_consent_dialog_title">Help improve Tepera?</string>
-    <string name="analytics_consent_dialog_body">Tepera is a small project with no ads. Anonymous data on which screens confuse people helps us decide what to fix first.</string>
-    <string name="analytics_consent_yes">Yes, help</string>
-    <string name="analytics_consent_no">No, thanks</string>
-    <string name="analytics_consent_point_1">Only screens and actions inside Tepera</string>
-    <string name="analytics_consent_point_2">No names of other apps, nothing you type, nothing from your screen</string>
-    <string name="analytics_consent_point_3">Off until you say yes. One tap in Settings → Data and privacy turns it off or deletes it</string>
+    <string name="analytics_consent_dialog_title">Help make Tepera better?</string>
+    <string name="analytics_consent_dialog_body">Tepera is made by one person, and anonymous stats are the only way to see where it feels awkward. It takes one second.</string>
+    <string name="analytics_consent_yes">Help out</string>
+    <string name="analytics_consent_point_1">Only actions inside Tepera — no other app names, nothing you type</string>
+    <string name="analytics_consent_point_2">Changed your mind? Turn it off or delete your data in Settings anytime</string>
     <string name="analytics_consent_later">Not now</string>
-    <string name="analytics_consent_show_details">What exactly is sent?</string>
-    <string name="analytics_consent_hide_details">Hide details</string>
-    <string name="analytics_consent_details">Simple events such as: a tab was opened, an activity or a window was added, a widget was added, a pause for an app was set, an onboarding step was completed. Along with them: device model and manufacturer, Android and app version, language, time zone, screen size, and a random analytics ID. No IP address is stored, no profile of you is created.</string>
+    <string name="analytics_consent_details">Events like “tab opened” or “widget added”, device model, Android and Tepera versions, language, time zone and a random ID. No IP address, no profile of you.</string>
     <string name="crash_reports_label">Crash reports</string>
     <string name="crash_reports_explanation">When the app crashes, it sends an anonymous report (Firebase Crashlytics): phone model, Android version, crash description. No entries, activities or app time. Turn it off anytime.</string>
 

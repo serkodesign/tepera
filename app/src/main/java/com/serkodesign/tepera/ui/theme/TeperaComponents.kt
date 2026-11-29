@@ -1190,6 +1190,8 @@ fun TeperaDialog(
     confirmEnabled: Boolean = true,
     /** Тип кнопки «відмова». За замовчуванням контурна; для вибору «так/ні» з однаковою вагою (згода) — [TeperaButtonType.Primary]. */
     dismissType: TeperaButtonType = TeperaButtonType.Secondary,
+    /** Власний блок дій замість стандартного ряду кнопок (напр. рівні за шириною «так/ні» у згоді). */
+    actions: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? = null,
     content: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? = null
 ) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismissRequest) {
@@ -1228,6 +1230,10 @@ fun TeperaDialog(
                     )
                 }
                 content?.invoke(this)
+            }
+            if (actions != null) {
+                actions()
+                return@Column
             }
             // Макет 1.3.0: кнопки 40dp за вмістом, праворуч, проміжок 8dp (раніше — дві рівні за шириною по 48dp).
             Row(

@@ -157,17 +157,13 @@
     <string name="analytics_delete_no_mail">Аналітику вимкнено, ID скинуто. Поштового застосунку нема: старий ID скопійовано, напиши на serkodesign@gmail.com, якщо хочеш, щоб минулі події стерли.</string>
     <string name="analytics_delete_mail_subject">Видалити мої дані аналітики Tepera</string>
     <string name="analytics_delete_mail_body">Прошу стерти події аналітики для цього ID: %1$s</string>
-    <string name="analytics_consent_dialog_title">Допомогти покращити Tepera?</string>
-    <string name="analytics_consent_dialog_body">Tepera — невеликий проєкт без реклами. Анонімні дані про те, які екрани збивають з пантелику, допомагають зрозуміти, що виправляти першим.</string>
-    <string name="analytics_consent_yes">Так, допомогти</string>
-    <string name="analytics_consent_no">Ні, дякую</string>
-    <string name="analytics_consent_point_1">Лише екрани й дії всередині Tepera</string>
-    <string name="analytics_consent_point_2">Без назв інших застосунків, без того, що ти вводиш, нічого з твого екрана</string>
-    <string name="analytics_consent_point_3">Вимкнено, доки не скажеш «так». Один тап у Налаштування → Дані й приватність вимикає або видаляє</string>
+    <string name="analytics_consent_dialog_title">Допоможеш зробити Tepera кращою?</string>
+    <string name="analytics_consent_dialog_body">Tepera робить одна людина, і анонімна статистика — єдиний спосіб побачити, де застосунок незручний. Це займає одну секунду.</string>
+    <string name="analytics_consent_yes">Допомогти</string>
+    <string name="analytics_consent_point_1">Лише дії всередині Tepera — без назв інших застосунків і того, що ти вводиш</string>
+    <string name="analytics_consent_point_2">Можна передумати: вимкнути чи видалити дані — в Налаштуваннях, будь-коли</string>
     <string name="analytics_consent_later">Не зараз</string>
-    <string name="analytics_consent_show_details">Що саме надсилається?</string>
-    <string name="analytics_consent_hide_details">Сховати подробиці</string>
-    <string name="analytics_consent_details">Прості події, наприклад: відкрито вкладку, додано активність чи вікно, додано віджет, поставлено паузу для застосунку, пройдено крок онбордингу. Разом із ними — модель і виробник пристрою, версія Android і застосунку, мова, часовий пояс, розмір екрана та випадковий ID аналітики. IP-адреса не зберігається, профіль про тебе не створюється.</string>
+    <string name="analytics_consent_details">Події на кшталт «відкрито вкладку» чи «додано віджет», модель пристрою, версії Android і Tepera, мова, часовий пояс і випадковий ID. Без IP-адреси й без профілю про тебе.</string>
     <string name="crash_reports_label">Звіти про збої</string>
     <string name="crash_reports_explanation">Коли застосунок падає, надсилається анонімний звіт (Firebase Crashlytics): модель телефону, версія Android, опис збою. Без записів, активностей і часу в застосунках. Можна вимкнути будь-коли.</string>
 

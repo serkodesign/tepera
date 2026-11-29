@@ -1029,12 +1029,18 @@ private fun AnalyticsConsentGate(
     var show by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val now = System.currentTimeMillis()
+        val opens = app.analyticsConsent.registerOpen()
         if (!app.analyticsConsent.isDue(now)) return@LaunchedEffect
         delay(2000)
         if (!isReady()) return@LaunchedEffect
         val firstLaunch = settingsStore.firstLaunchMillis.first()
+        // Будь-який із сигналів «людина вже користується»: ≥ 2 доби, запис активності, налаштоване ядро
+        // (обрані застосунки-стрічки або власноруч додана година), третє відкриття.
         val experienced = (firstLaunch > 0L && now - firstLaunch >= 2L * 24 * 60 * 60 * 1000) ||
-            activityRepository.observeEntriesInRange(0L, now).first().isNotEmpty()
+            opens >= 3 ||
+            activityRepository.observeEntriesInRange(0L, now).first().isNotEmpty() ||
+            app.feedAppRepository.observeAll().first().isNotEmpty() ||
+            app.riskWindowRepository.observeWindows().first().any { it.isManual }
         if (experienced) {
             app.analyticsConsent.markShown()
             app.analytics.track(com.serkodesign.tepera.analytics.AnalyticsEvent.ConsentPromptShown)
