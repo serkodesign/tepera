@@ -4,7 +4,7 @@ title: Privacy Policy — Tepera
 
 # Privacy Policy / Політика конфіденційності — Tepera
 
-*Останнє оновлення / Last updated: 27.11.2026*
+*Останнє оновлення / Last updated: 29.11.2026*
 
 ---
 
