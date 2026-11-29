@@ -9,7 +9,7 @@
 
 `https://serkodesign.github.io/tepera/privacy-policy` — GitHub Pages з гілки **`main`**, папка `/docs`
 (`docs/privacy-policy.md`). Станом на 29.11.2026 сайт збирається саме з `main`: політика на сайті
-(`Last updated: 27.11.2026`) збігається з `main`, а не зі старою гілкою `w-0-audit`; нова сторінка
+(`Last updated: 29.11.2026`) збігається з `main`, а не зі старою гілкою `w-0-audit`; нова сторінка
 `docs/app.html` з'явилась на сайті лише після коміту в `main`, а з `tepera-1.x` — ні. **Правило:**
 усе, що має бути на сайті (політика, `index.md`, `app.html`, картинки), треба потрапляти в `main`;
 зміни лише в `tepera-1.x` публічно не з'являються. Сторінка відкривається без входу в акаунт. Цю
@@ -163,7 +163,7 @@ Accessibility лишається без змін.
 
 **Порядок дій у Play Console (по кроках)**
 1. Play Console → App content → **Data safety** → Manage → пройти форму за таблицею вище, зберегти.
-2. App content → **Privacy policy**: URL має відкривати оновлений текст (перевірити дату «27.11.2026» і розділи «Продуктова аналітика»
+2. App content → **Privacy policy**: URL має відкривати оновлений текст (перевірити дату «29.11.2026» і розділи «Продуктова аналітика»
    та «Статистика використання»). Спершу опублікувати політику (merge у гілку GitHub Pages), потім змінювати Data safety.
 3. Store listing: вставити оновлений абзац «Privacy» з `store-listing-en.md` / `store-listing-ua.md` (рядок 49).
 4. Release notes для збірки: `CHANGELOG-analytics-level2-draft.md` (розділ «Для Play Console»).
