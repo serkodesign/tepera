@@ -6,6 +6,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.sp
 import com.serkodesign.tepera.R
 
@@ -20,7 +21,9 @@ private fun m3Style(size: Int, line: Int, spacing: Float, weight: FontWeight): T
     fontWeight = weight,
     fontSize = size.sp,
     lineHeight = line.sp,
-    letterSpacing = spacing.sp
+    letterSpacing = spacing.sp,
+    // Правило: при переносі не лишати одне слово в останньому рядку — «збалансований» розбір рядків абзацу.
+    lineBreak = LineBreak.Paragraph
 )
 
 /**

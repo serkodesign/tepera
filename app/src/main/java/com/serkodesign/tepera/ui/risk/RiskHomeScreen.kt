@@ -191,7 +191,7 @@ fun RiskHomeScreen(
                             // 1. Картка ідеї: наступна година (або та, що триває; коли сьогодні все — перша завтра).
                             if (heroWindow != null && heroOcc != null) {
                                 Box(Modifier.tutorialTarget(targets, "idea")) {
-                                    NextHourCard(heroWindow, heroOcc, now, logicalToday, onChanged = vm::refresh)
+                                    NextHourCard(heroWindow, heroOcc, now, logicalToday)
                                 }
                             }
                         }
@@ -291,8 +291,8 @@ private fun WindowsHeader(onAddWindow: () -> Unit, addModifier: Modifier = Modif
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            stringResource(R.string.v3_windows_section), style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
+            stringResource(R.string.v3_windows_section), style = com.serkodesign.tepera.ui.theme.sectionTitleStyle(),
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { heading() }
         )
         TeperaIconButton(

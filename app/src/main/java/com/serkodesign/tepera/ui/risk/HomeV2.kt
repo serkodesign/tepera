@@ -27,7 +27,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.serkodesign.tepera.ui.theme.LocalTeperaColors
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -38,13 +43,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.serkodesign.tepera.R
-import com.serkodesign.tepera.data.NudgeScheduler
 import com.serkodesign.tepera.data.SuggestionPicker
-import com.serkodesign.tepera.data.WeeklySummaryWorker
 import com.serkodesign.tepera.data.suggestionTextRes
 import com.serkodesign.tepera.domain.risk.ActivitySuggestions
 import com.serkodesign.tepera.domain.risk.NextWindow
-import com.serkodesign.tepera.domain.risk.NudgePlanner
 import com.serkodesign.tepera.domain.risk.RiskConfig
 import com.serkodesign.tepera.ui.theme.M3Chevron
 import com.serkodesign.tepera.ui.theme.M3Extra
@@ -54,16 +56,14 @@ import com.serkodesign.tepera.ui.theme.M3ListGroup
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaCard
-import com.serkodesign.tepera.ui.theme.TeperaCardVariant
 import com.serkodesign.tepera.ui.theme.TeperaIconButton
 import com.serkodesign.tepera.ui.theme.TeperaIcons
+import com.serkodesign.tepera.ui.theme.TeperaPalette
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
 import com.serkodesign.tepera.util.PlanOverlayStore
-import com.serkodesign.tepera.util.WindowSkipStore
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -103,117 +103,158 @@ internal fun HomeV2Header(date: String, onOpenSettings: () -> Unit, settingsModi
 }
 
 /**
- * `next hour`: найближча година. До години — назва й час, відлік дрібним чипом, підказка великим текстом і «Не сьогодні»;
- * під час години — «до HH:MM», крапка «зараз» і факт із UsageStats без кнопок; коли сьогодні все — перша година завтра.
+ * `next hour` (Figma «Tepera», 1237:183 / 1237:242 / 1237:313): розділ із заголовком над карткою. Три стани:
+ *  — година триває: «Твоя година зараз»; частина доби, «до HH:MM», «Стан: ● зараз», підказка й факт зі стрічок;
+ *  — година попереду: «Наступна година»; частина доби, діапазон, «Почнеться: через N», підказка;
+ *  — сьогодні все: «На сьогодні все»; «Завтра · частина доби», діапазон, підказка (права колонка прибрана за
+ *    рішенням власника: нагадування зараз вимкнені, тож «Нагадаю о …» не обіцяємо).
+ * «Не сьогодні» з картки прибрано (макет її не має); дія лишилась у віджеті й на листі поверх стрічки.
+ * Планів «якщо — то» немає: у панелі — наша підказка, що зробити замість стрічки.
  */
 @Composable
 internal fun NextHourCard(
     window: RiskWindowUi,
     occurrence: NextWindow.Occurrence,
     now: LocalDateTime,
-    logicalToday: LocalDate,
-    onChanged: () -> Unit
+    logicalToday: LocalDate
 ) {
     val context = LocalContext.current
     val inside = occurrence.isInside(now)
     val tomorrow = !inside && occurrence.startAt.minusHours(RiskConfig().dayCutoffHour.toLong()).toLocalDate().isAfter(logicalToday)
     val part = stringResource(partOfDayRes(window.partOfDay))
-    val title = when {
-        inside -> stringResource(R.string.v2_next_title_inside, part, clock(occurrence.endAt))
-        tomorrow -> stringResource(R.string.v2_next_title_tomorrow, part, formatWindowTime(window.startMinute, window.endMinute))
-        else -> stringResource(R.string.v2_next_title_upcoming, part, clock(occurrence.startAt))
-    }
     var idea by remember(window.id) { mutableStateOf<ActivitySuggestions.Id?>(null) }
     LaunchedEffect(window.id, inside) {
         idea = PlanOverlayStore.activeCommitment(context) ?: SuggestionPicker.pickFor(context, window.id)?.id
     }
-    var skipped by remember(window.id, occurrence.startAt) { mutableStateOf(WindowSkipStore.isSkipped(context, window.id)) }
-    val zone = ZoneId.systemDefault()
 
-    // Темна тема (звичайна й «Світанок»): не чорна, а м'яка підсвітка кольором акценту — трохи відрізняється від скляних
-    // карток, але лишається в гамі фону. Світла тема без змін.
-    val teperaColors = LocalTeperaColors.current
-    val cardTint = when {
-        !teperaColors.isDark -> null
-        teperaColors.isDawn -> teperaColors.brand
-        else -> Color(0xFF71CCA4)
+    // Темна тема — точно за макетом; світла — та сама побудова на токенах теми.
+    val dark = LocalTeperaColors.current.isDark
+    val labelColor = if (dark) Color(0xFFA3AAA5) else MaterialTheme.colorScheme.onSurfaceVariant
+    val textColor = if (dark) Color.White else MaterialTheme.colorScheme.onSurface
+    val accent = if (dark) Color(0xFFF2C744) else M3Extra.colors.signalVivid
+    val dividerColor = if (dark) Color(0xFF1F4A2E) else MaterialTheme.colorScheme.outlineVariant
+    val panelColor = textColor.copy(alpha = 0.04f)
+    val borderColor = when {
+        inside && dark -> Color(0xFF1FB866)
+        inside -> MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+        dark -> Color.White.copy(alpha = 0.07f)
+        else -> MaterialTheme.colorScheme.outlineVariant
     }
-    TeperaCard(
-        variant = TeperaCardVariant.Hero,
-        containerColor = cardTint?.copy(alpha = 0.16f),
-        borderColor = cardTint?.copy(alpha = 0.40f)
-    ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp)
-            )
-            when {
-                inside -> WhenChip(stringResource(R.string.v2_when_now), dot = true)
-                !tomorrow -> WhenChip(
-                    stringResource(R.string.v2_when_in, durationText(Duration.between(now, occurrence.startAt).toMinutes().coerceAtLeast(1)))
-                )
-            }
+    val cardShape = RoundedCornerShape(18.dp)
+    val cardBackground = if (dark) {
+        Modifier.background(Brush.verticalGradient(listOf(Color(0x4D415247), Color(0x4D131815))), cardShape)
+    } else {
+        Modifier.background(TeperaPalette.cardSurface, cardShape)
+    }
+
+    val sectionTitle = stringResource(
+        when {
+            inside -> R.string.v2_next_section_inside
+            tomorrow -> R.string.v2_next_section_done
+            else -> R.string.v2_next_section_upcoming
         }
+    )
+    val label = if (tomorrow) stringResource(R.string.v2_next_label_tomorrow, part) else part
+    val big = if (inside) stringResource(R.string.v2_next_until, clock(occurrence.endAt)) else formatWindowTime(window.startMinute, window.endMinute)
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            text = idea?.let { stringResource(suggestionTextRes(it)) } ?: stringResource(R.string.v2_next_idea_fallback),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.fillMaxWidth()
+            sectionTitle,
+            style = com.serkodesign.tepera.ui.theme.sectionTitleStyle(),
+            color = textColor,
+            modifier = Modifier.semantics { heading() }
         )
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 40.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            Modifier.fillMaxWidth().clip(cardShape).then(cardBackground).border(1.dp, borderColor, cardShape)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            val footer: String?
-            val icon = if (inside) TeperaIcons.Smartphone else TeperaSymbols.Schedule
-            footer = when {
-                inside -> stringResource(R.string.v2_next_fact, (window.todayMinutes ?: 0.0).roundToInt())
-                skipped -> stringResource(R.string.v2_next_skipped)
-                // Нагадування до години поки вимкнені в застосунку — тоді й не обіцяємо їх.
-                NudgeScheduler.NUDGES_ENABLED && WeeklySummaryWorker.canNotify(context) ->
-                    stringResource(R.string.v2_next_reminder, clock(occurrence.startAt.minusMinutes(NudgePlanner.LEAD_MINUTES)))
-                else -> null
-            }
-            if (footer != null) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                Text(
-                    footer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-            } else {
-                Box(Modifier.weight(1f))
-            }
-            // «Не сьогодні» — лише до години: вікно мовчить до кінця найближчого проходу (без листа поверх стрічки й нагадування).
-            if (!inside) {
-                TeperaButton(
-                    text = stringResource(if (skipped) R.string.v2_not_today_undo else R.string.v2_not_today),
-                    type = TeperaButtonType.Secondary,
-                    onClick = {
-                        if (skipped) WindowSkipStore.undo(context, window.id)
-                        else WindowSkipStore.skipUntil(context, window.id, occurrence.endAt.atZone(zone).toInstant().toEpochMilli())
-                        skipped = !skipped
-                        onChanged()
+            // Лівий блок (частина доби + час) має пріоритет за шириною; права колонка бере залишок і за потреби переноситься.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.padding(end = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(label, style = hourTextStyle(13, 16, FontWeight.Normal), color = labelColor)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(width = 6.dp, height = 20.dp).clip(RoundedCornerShape(3.dp)).background(accent))
+                        Text(big, style = hourTextStyle(21, 26, FontWeight.Medium), color = textColor, maxLines = 1, softWrap = false)
                     }
+                }
+                if (!tomorrow) {
+                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                    Box(Modifier.width(1.dp).height(46.dp).background(dividerColor))
+                    Column(Modifier.padding(start = 16.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            stringResource(if (inside) R.string.v2_next_state else R.string.v2_next_starts),
+                            style = hourTextStyle(13, 16, FontWeight.Normal), color = labelColor, textAlign = TextAlign.End
+                        )
+                        if (inside) {
+                            Row(
+                                Modifier.clip(RoundedCornerShape(12.dp)).background(accent.copy(alpha = 0.14f))
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(Modifier.size(7.dp).clip(CircleShape).background(accent))
+                                Text(stringResource(R.string.v2_when_now), style = hourTextStyle(13, 16, FontWeight.Medium), color = accent)
+                            }
+                        } else {
+                            Text(
+                                roughDurationText(Duration.between(now, occurrence.startAt).toMinutes().coerceAtLeast(1)),
+                                style = hourTextStyle(18, 22, FontWeight.Medium), color = textColor, textAlign = TextAlign.End, maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(panelColor).padding(horizontal = 14.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    idea?.let { suggestionIcon(it) } ?: TeperaSymbols.AutoAwesome, contentDescription = null,
+                    tint = accent, modifier = Modifier.size(22.dp)
                 )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = idea?.let { stringResource(suggestionTextRes(it)) } ?: stringResource(R.string.v2_next_idea_fallback),
+                        style = hourTextStyle(15, 20, FontWeight.Medium), color = textColor
+                    )
+                    if (inside) {
+                        Text(
+                            stringResource(R.string.v2_next_fact, (window.todayMinutes ?: 0.0).roundToInt()),
+                            style = hourTextStyle(13, 16, FontWeight.Normal), color = labelColor
+                        )
+                    }
+                }
             }
         }
     }
 }
 
-/** Чип `when`: surfaceContainerHigh, Label Medium; «зараз» — з крапкою 8dp кольору signalVivid. */
+/** Відлік до години коротко, як у макеті («через 3 год»): від години — повні години, менше — хвилини. */
 @Composable
-private fun WhenChip(text: String, dot: Boolean = false) {
-    // Той самий чіп, що «4 з 7 днів» у картках годин скролінгу (M3RecurrenceBadge); «зараз» — з крапкою поруч.
-    if (dot) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(M3Extra.colors.signalVivid))
-            M3RecurrenceBadge(text)
-        }
-    } else {
-        M3RecurrenceBadge(text)
-    }
+private fun roughDurationText(totalMinutes: Long): String =
+    if (totalMinutes >= 60) stringResource(R.string.v3_dur_hours, (totalMinutes / 60).toInt())
+    else stringResource(R.string.v3_dur_minutes, totalMinutes.toInt())
+
+/** Типографіка картки наступної години: розміри з макета (13/15/18/21sp) поверх шрифту теми. */
+@Composable
+private fun hourTextStyle(size: Int, line: Int, weight: FontWeight): TextStyle =
+    MaterialTheme.typography.bodyMedium.copy(fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
+
+/** Іконка підказки в панелі картки (з наявного набору; у макеті показано лише книгу й ходьбу). */
+private fun suggestionIcon(id: ActivitySuggestions.Id): ImageVector = when (id) {
+    ActivitySuggestions.Id.BOOK -> TeperaSymbols.MenuBook
+    ActivitySuggestions.Id.PODCAST -> TeperaSymbols.MusicNote
+    ActivitySuggestions.Id.TODO_TOMORROW -> TeperaSymbols.Checklist
+    ActivitySuggestions.Id.CHARGE_PHONE -> TeperaSymbols.PhonelinkOff
+    ActivitySuggestions.Id.BREATHE -> TeperaSymbols.Spa
+    ActivitySuggestions.Id.WALK -> TeperaSymbols.Hiking
+    ActivitySuggestions.Id.WATER -> TeperaSymbols.Coffee
+    ActivitySuggestions.Id.STRETCH -> TeperaSymbols.SelfImprovement
+    ActivitySuggestions.Id.EAT_NO_PHONE -> TeperaSymbols.Nutrition
+    ActivitySuggestions.Id.CALL_FRIEND -> TeperaSymbols.Call
+    ActivitySuggestions.Id.HOBBY -> TeperaSymbols.Palette
 }
 
 /**

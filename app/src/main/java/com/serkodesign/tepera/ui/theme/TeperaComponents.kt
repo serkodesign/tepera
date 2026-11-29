@@ -122,6 +122,13 @@ fun GlassScreenHeader(
     }
 }
 
+/**
+ * Єдиний стиль підзаголовка розділу поза картками (Figma «Tepera», «Наступна година», 1237:312): 19/24 Regular.
+ * Колір задає місце виклику (на сторінці — колір тексту теми).
+ */
+@Composable
+fun sectionTitleStyle(): androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 19.sp, lineHeight = 24.sp)
+
 /** Заголовок секції списку ("Активні", "Архівовано", "Excluded", "All" тощо). */
 @Composable
 fun GlassSectionHeader(
@@ -132,7 +139,7 @@ fun GlassSectionHeader(
 ) {
     Text(
         text = title,
-        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium, fontSize = 18.sp),
+        style = sectionTitleStyle(),
         modifier = modifier.padding(start = 8.dp, end = 8.dp, top = topPadding, bottom = bottomPadding).semantics { heading() }
     )
 }

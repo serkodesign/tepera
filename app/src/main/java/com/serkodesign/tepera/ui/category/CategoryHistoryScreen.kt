@@ -179,11 +179,7 @@ fun CategoryHistoryScreen(
                                 text = formatDayLabel(group.dayStartMillis),
                                 modifier = Modifier.padding(horizontal = 8.dp).semantics { heading() },
                                 color = TeperaPalette.buttonBrandDark,
-                                fontFamily = TeperaPalette.headlineFont,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 18.sp,
-                                lineHeight = 19.8.sp,
-                                letterSpacing = 0.018.sp
+                                style = com.serkodesign.tepera.ui.theme.sectionTitleStyle()
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 group.entries.forEach { entry ->

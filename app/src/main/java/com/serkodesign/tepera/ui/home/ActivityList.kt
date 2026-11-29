@@ -93,10 +93,7 @@ fun ActivitiesSectionHeader(
             text = title,
             modifier = Modifier.weight(1f).semantics { heading() },
             color = TeperaPalette.buttonBrandDark,
-            fontFamily = TeperaPalette.headlineFont,
-            fontWeight = FontWeight.Medium,
-            fontSize = 22.sp,
-            lineHeight = 24.2.sp
+            style = com.serkodesign.tepera.ui.theme.sectionTitleStyle()
         )
         if (actionLabel == null || onAction == null) return@Row
         val colors = TeperaPalette.colors

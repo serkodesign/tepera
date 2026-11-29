@@ -42,8 +42,8 @@ private val GroupShape = RoundedCornerShape(16.dp)
 fun M3GroupLabel(text: String, modifier: Modifier = Modifier, top: Dp = 12.dp, bottom: Dp = 4.dp) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
+        style = sectionTitleStyle(),
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.fillMaxWidth().padding(start = 16.dp, top = top, bottom = bottom).semantics { heading() }
     )
 }
