@@ -141,7 +141,7 @@ over" як основну аудиторію. Це звільняє від до�
 | Does your app collect or share any of the required user data types? | **Yes** (було б «No» без Crashlytics і PostHog) |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** (Crashlytics і PostHog — лише HTTPS) |
 | Do you provide a way for users to request that their data be deleted? | **Yes** — в застосунку: Налаштування → Дані й приватність → «Видалити мої дані аналітики» (скидає ID + готовий лист); «Видалити всі дані» — локальні дані. Для Crashlytics окремого механізму нема (дані без акаунта) — це пояснюється в політиці |
-| Data deletion URL (якщо форма просить) | URL політики: `https://serkodesign.github.io/tepera/privacy-policy` (розділ «Продуктова аналітика»). Окремої сторінки видалення нема; якщо Google вимагатиме — додати розділ-якір чи сторінку |
+| Data deletion URL (якщо форма просить) | `https://serkodesign.github.io/tepera/privacy-policy#data-deletion` — розділ «Data deletion / Видалення даних» у політиці (опубліковано в `main` 29.11.2026). Окремої сторінки нема; якщо Google вимагатиме саме окрему сторінку — додати `delete.html` |
 
 **Типи даних, які позначаємо «Collected»** (усе інше — «Not collected»)
 | Категорія → тип | Collected | Shared | Optional | Purpose | Звідки |
