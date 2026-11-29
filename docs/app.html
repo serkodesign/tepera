@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tepera — екранний час і офлайн</title>
+  <meta name="description" content="Tepera знаходить твої години скролінгу й тихо пропонує іншу дію саме тоді. Без реклами, без стріків, без почуття провини.">
+  <meta name="theme-color" content="#0b2a1d">
+  <link rel="canonical" href="https://serkodesign.github.io/tepera/app.html">
+  <link rel="icon" href="play-store/icon-512.png">
+
+  <!-- Превʼю посилання (месенджери, соцмережі) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tepera">
+  <meta property="og:title" content="Tepera — екранний час і офлайн">
+  <meta property="og:description" content="Знаходить твої години скролінгу й тихо пропонує іншу дію саме тоді. Finds your scrolling hours and quietly suggests something else.">
+  <meta property="og:url" content="https://serkodesign.github.io/tepera/app.html">
+  <meta property="og:image" content="https://serkodesign.github.io/tepera/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tepera: помічали, як 5 хвилин перетворюються на 40? Екран застосунку з годиною скролінгу">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tepera — екранний час і офлайн">
+  <meta name="twitter:description" content="Знаходить твої години скролінгу й тихо пропонує іншу дію саме тоді.">
+  <meta name="twitter:image" content="https://serkodesign.github.io/tepera/og-image.jpg">
+
+  <style>
+    :root {
+      --bg-top: #14452f;
+      --bg-bottom: #050d09;
+      --text: #f2f6f3;
+      --muted: #b7c4bc;
+      --accent: #84d9ad;
+      --accent-text: #00331f;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.10);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg-bottom); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 70%) fixed;
+      font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 56px 20px 72px; }
+    header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+    header img { width: 64px; height: 64px; border-radius: 16px; }
+    h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 600; }
+    .sub { margin: 2px 0 0; color: var(--muted); font-size: 16px; }
+    .day-bar { display: flex; gap: 3px; height: 14px; margin: 0 0 32px; border-radius: 7px; overflow: hidden; }
+    .day-bar span { display: block; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 22px 20px; margin-bottom: 18px; }
+    h2 { margin: 0 0 8px; font-size: 20px; font-weight: 500; }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 4px; padding-left: 20px; }
+    li { margin: 4px 0; }
+    .button {
+      display: inline-block; margin-top: 10px; padding: 12px 22px; border-radius: 14px;
+      background: var(--accent); color: var(--accent-text); font-weight: 600; text-decoration: none;
+    }
+    .button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    a { color: var(--accent); }
+    footer { color: var(--muted); font-size: 14px; margin-top: 28px; }
+    footer a { margin-right: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="play-store/icon-512.png" alt="" width="64" height="64">
+      <div>
+        <h1>Tepera</h1>
+        <p class="sub">Screen time &amp; offline</p>
+      </div>
+    </header>
+
+    <div class="day-bar" aria-hidden="true">
+      <span style="flex:20;background:#f5c401"></span>
+      <span style="flex:13;background:#00b938"></span>
+      <span style="flex:10;background:#d28fdf"></span>
+      <span style="flex:9;background:#00d8cd"></span>
+      <span style="flex:11;background:#fd5b5e"></span>
+      <span style="flex:8;background:#ff73d0"></span>
+      <span style="flex:7;background:#a362ff"></span>
+      <span style="flex:22;background:#2c4a3b"></span>
+    </div>
+
+    <section lang="uk">
+      <h2>Українською</h2>
+      <p>Tepera — спокійний помічник для тих, хто втомився від нескінченного скролінгу. Це не лічильник провини: усе, що тебе обмежує, необов'язкове, ти задаєш його сам і завжди можеш вийти.</p>
+      <ul>
+        <li>Знаходить твої години скролінгу й допомагає саме тоді, решту дня мовчить.</li>
+        <li>Коротка пауза перед застосунками, які ти обрав.</li>
+        <li>Підказка, що зробити замість стрічки, у потрібний момент.</li>
+        <li>Структура доби без порівняння з нормою: Online, офлайн-активності й решта дня.</li>
+      </ul>
+      <p>Безкоштовно, без реклами, без акаунтів.</p>
+      <a class="button" href="https://play.google.com/store/apps/details?id=com.serkodesign.tepera">Відкрити в Google Play</a>
+    </section>
+
+    <section lang="en">
+      <h2>English</h2>
+      <p>Tepera is a calm helper for people tired of endless scrolling. It is not a guilt counter: anything that limits you is optional, set by you, and you can always leave.</p>
+      <ul>
+        <li>Finds your scrolling hours and helps in exactly those; the rest of the day it stays quiet.</li>
+        <li>A short pause before the apps you choose.</li>
+        <li>A suggestion of what to do instead of the feed, at the right moment.</li>
+        <li>Structure of the day with no comparison to a norm: Online, offline activities and the rest of the day.</li>
+      </ul>
+      <p>Free, no ads, no accounts.</p>
+      <a class="button" href="https://play.google.com/store/apps/details?id=com.serkodesign.tepera">Open in Google Play</a>
+    </section>
+
+    <footer>
+      <a href="privacy-policy">Політика конфіденційності / Privacy Policy</a>
+      <a href="https://github.com/serkodesign/tepera">GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>
