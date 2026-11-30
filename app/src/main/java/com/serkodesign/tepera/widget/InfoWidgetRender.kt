@@ -14,24 +14,49 @@ import com.serkodesign.tepera.ui.home.DayStructure
  * одним Bitmap. Розмір — у пікселях точно під місце в макеті, щоб Image не масштабував (без розмиття).
  */
 
-/** Кільце: фон-доріжка на повне коло й дуга [fraction] від 12 години за годинниковою стрілкою (макет — 6dp на 48dp). */
+/**
+ * Кільце як Material 3 CircularProgressIndicator: дуга [fraction] від 12 години за годинниковою стрілкою й доріжка
+ * лише на решті кола, обидві із заокругленими кінцями та проміжком між ними (макет — 6dp на 48dp, проміжок 2dp).
+ * Кути дуг скорочені на половину товщини з кожного боку — округлий кінець виступає саме на цю довжину, тож видима
+ * довжина дуги й проміжок лишаються точними.
+ */
 internal fun renderRing(sizePx: Int, fraction: Float, trackArgb: Int, fillArgb: Int): Bitmap {
     val bitmap = Bitmap.createBitmap(sizePx.coerceAtLeast(1), sizePx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val stroke = sizePx * 6f / 48f
     val inset = stroke / 2
     val oval = RectF(inset, inset, sizePx - inset, sizePx - inset)
+    val radius = (sizePx - stroke) / 2f
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = stroke
+        strokeCap = Paint.Cap.ROUND
     }
-    paint.color = trackArgb
-    canvas.drawArc(oval, 0f, 360f, false, paint)
-    if (fraction > 0f) {
+    fun deg(length: Float) = Math.toDegrees((length / radius).toDouble()).toFloat()
+    val capDeg = deg(stroke / 2)
+    val gapDeg = deg(sizePx * 2f / 48f)
+    val f = fraction.coerceIn(0f, 1f)
+
+    if (f <= 0f) {
+        paint.color = trackArgb
+        canvas.drawArc(oval, 0f, 360f, false, paint)
+        return bitmap
+    }
+    if (f >= 1f) {
         paint.color = fillArgb
-        // Мінімальна дуга — щоб ненульовий Online не зник зовсім.
-        canvas.drawArc(oval, -90f, (fraction * 360f).coerceAtLeast(4f), false, paint)
+        canvas.drawArc(oval, 0f, 360f, false, paint)
+        return bitmap
     }
+    val fillSpan = f * 360f
+    val trackStart = fillSpan + gapDeg
+    val trackSpan = 360f - gapDeg - trackStart
+    if (trackSpan > 2 * capDeg) {
+        paint.color = trackArgb
+        canvas.drawArc(oval, -90f + trackStart + capDeg, trackSpan - 2 * capDeg, false, paint)
+    }
+    paint.color = fillArgb
+    // Ненульовий Online не зникає: мінімум — крапка (коло діаметром у товщину).
+    canvas.drawArc(oval, -90f + capDeg, (fillSpan - 2 * capDeg).coerceAtLeast(0.01f), false, paint)
     return bitmap
 }
 
