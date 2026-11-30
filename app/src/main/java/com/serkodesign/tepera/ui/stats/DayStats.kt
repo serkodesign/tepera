@@ -102,6 +102,11 @@ data class DayDetailsUiState(
     val categoriesById: Map<String, CategoryEntity> = emptyMap(),
     val pauses: PauseSummary? = null,
     val comparison: OnlineComparison? = null,
+    /**
+     * Точні Online-хвилини доби (ті самі, що "Online вчора" й Digital Wellbeing). Клітинки стрічки для цього не годяться:
+     * клітинка = "Online", якщо в ній була бодай хвилина, тож клітинки × 30 хв завищували час у рази.
+     */
+    val onlineMinutes: Int? = null,
     /** Точка старту дня вчора; `null` — жодного суттєвого розблокування. */
     val firstUseMillis: Long? = null,
     val lastUseMillis: Long? = null,

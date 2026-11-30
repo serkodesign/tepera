@@ -285,6 +285,7 @@ class StatsViewModel(
             categoriesById = categoriesById,
             pauses = pauses,
             comparison = comparison,
+            onlineMinutes = balanceRepository.getOnlineMinutes(yesterdayStart, todayStart),
             firstUseMillis = firstUse,
             lastUseMillis = pauseRepository.lastPhoneUseForShiftedDay(System.currentTimeMillis(), daysBack = 0).lastUseMillis,
             unlockCount = if (unlockRepository.isSupported()) {

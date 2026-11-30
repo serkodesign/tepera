@@ -158,6 +158,10 @@ fun DayDetailsSection(
  * що переносяться рядками, а не рваний рядок тексту; (4) через розділювач — порівняння з власною типовою
  * добою ([OnlineComparisonBar]), якщо є достатньо днів історії.
  */
+/** Online для таблиці/опису: точні хвилини доби; якщо їх нема (старі дані) — запасно клітинки × 30 хв. */
+private fun onlineMinutesForLegend(details: DayDetailsUiState): Int? =
+    (details.onlineMinutes ?: details.timeline.count { it is TimelineSlot.Online } * 30).takeIf { it > 0 }
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DayTimelineCard(details: DayDetailsUiState) {
@@ -174,7 +178,7 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
     val pauseLabel = stringResource(R.string.stats_day_legend_pause)
     val offlineLabel = stringResource(R.string.stats_day_legend_offline)
     val parts = buildList {
-        timeline.count { it is TimelineSlot.Online }.takeIf { it > 0 }?.let { add(onlineLabel to it * 30) }
+        onlineMinutesForLegend(details)?.let { add(onlineLabel to it) }
         presentCategories.forEach { c ->
             val n = timeline.count { it is TimelineSlot.Category && it.categoryId == c.id }
             if (n > 0) add(categoryDisplayName(c) to n * 30)
@@ -192,8 +196,8 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
 
     // Рядки таблиці: колір, назва, сумарний час за добу — за спаданням часу.
     val rows = buildList {
-        timeline.count { it is TimelineSlot.Online }.takeIf { it > 0 }?.let {
-            add(LegendEntry("online", TeperaPalette.onlineCard, onlineLabel, it * 30))
+        onlineMinutesForLegend(details)?.let {
+            add(LegendEntry("online", TeperaPalette.onlineCard, onlineLabel, it))
         }
         presentCategories.forEach { c ->
             val n = timeline.count { it is TimelineSlot.Category && it.categoryId == c.id }
