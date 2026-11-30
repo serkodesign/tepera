@@ -9,6 +9,19 @@ object EntrySavedSignal {
     private val _categoryId = MutableStateFlow<String?>(null)
     val categoryId: StateFlow<String?> = _categoryId.asStateFlow()
 
-    fun notify(categoryId: String) { _categoryId.value = categoryId }
+    /**
+     * Чи зберігався запис (форма або зупинка таймера) у цьому процесі — "позитивний момент" для запиту оцінки
+     * ([ReviewPolicy]). Не скидається пульсом, лише перезапуском процесу.
+     */
+    @Volatile
+    var savedThisSession: Boolean = false
+        private set
+
+    fun markSaved() { savedThisSession = true }
+
+    fun notify(categoryId: String) {
+        savedThisSession = true
+        _categoryId.value = categoryId
+    }
     fun consume(categoryId: String) { if (_categoryId.value == categoryId) _categoryId.value = null }
 }

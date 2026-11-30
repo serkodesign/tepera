@@ -20,6 +20,10 @@ interface ActivityEntryDao {
     @Query("SELECT * FROM activity_entries WHERE id = :id")
     suspend fun getById(id: String): ActivityEntryEntity?
 
+    /** Скільки записів є взагалі — для політики запиту оцінки (util/ReviewPolicy). */
+    @Query("SELECT COUNT(*) FROM activity_entries")
+    suspend fun countAll(): Int
+
     // FR-6.2: одноразовий зчит УСІХ записів (не лише в діапазоні) для JSON-експорту.
     @Query("SELECT * FROM activity_entries")
     suspend fun getAllOnce(): List<ActivityEntryEntity>

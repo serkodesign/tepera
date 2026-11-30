@@ -47,6 +47,7 @@ private class FakeActivityRepository : ActivityRepository {
     override suspend fun delete(entry: ActivityEntryEntity) { entries.remove(entry.id) }
     override suspend fun getById(id: String): ActivityEntryEntity? = entries[id]
     override suspend fun lastLoggedTime(categoryId: String): Long? = null
+    override suspend fun countEntries(): Int = entries.size
     override suspend fun saveInterval(
         categoryId: String, startMillis: Long, endMillis: Long, note: String?,
         replaceIds: List<String>, seriesId: String?, forceOverwrite: Boolean

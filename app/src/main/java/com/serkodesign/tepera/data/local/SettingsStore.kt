@@ -67,6 +67,8 @@ private val FIRST_SEEN_AT_KEY = longPreferencesKey("first_seen_at")
 private val UPDATE_DISMISSED_VERSION_CODE_KEY = longPreferencesKey("update_dismissed_version_code")
 // Запит оцінки (Play In-App Review, util/ReviewPrompt) — момент, коли вікно запитали; 0 — ще ні. Один раз.
 private val REVIEW_PROMPT_SHOWN_AT_KEY = longPreferencesKey("review_prompt_shown_at")
+// Кількість спроб запиту оцінки (до 2, див. util/ReviewPolicy); shown_at — момент останньої.
+private val REVIEW_PROMPT_ATTEMPTS_KEY = intPreferencesKey("review_prompt_attempts")
 
 
 /**
@@ -513,8 +515,21 @@ class SettingsStore(private val context: Context) {
     val reviewPromptShownAt: Flow<Long> =
         context.settingsDataStore.data.map { it[REVIEW_PROMPT_SHOWN_AT_KEY] ?: 0L }
 
-    suspend fun setReviewPromptShownAt(millis: Long) {
-        context.settingsDataStore.edit { it[REVIEW_PROMPT_SHOWN_AT_KEY] = millis }
+    /**
+     * Скільки разів просили оцінку. Старі встановлення мали лише [REVIEW_PROMPT_SHOWN_AT_KEY] (одна спроба) —
+     * ненульовий момент без лічильника читається як 1.
+     */
+    val reviewPromptAttempts: Flow<Int> = context.settingsDataStore.data.map {
+        it[REVIEW_PROMPT_ATTEMPTS_KEY] ?: if ((it[REVIEW_PROMPT_SHOWN_AT_KEY] ?: 0L) != 0L) 1 else 0
+    }
+
+    suspend fun recordReviewPromptAttempt(millis: Long) {
+        context.settingsDataStore.edit {
+            val current = it[REVIEW_PROMPT_ATTEMPTS_KEY]
+                ?: if ((it[REVIEW_PROMPT_SHOWN_AT_KEY] ?: 0L) != 0L) 1 else 0
+            it[REVIEW_PROMPT_ATTEMPTS_KEY] = current + 1
+            it[REVIEW_PROMPT_SHOWN_AT_KEY] = millis
+        }
     }
 
     /** CC-4: початок перерви (момент попереднього відкриття), для якої ще чекає підсумок; 0 — нема. */

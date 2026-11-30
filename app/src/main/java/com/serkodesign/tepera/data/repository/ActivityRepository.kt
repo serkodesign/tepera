@@ -20,6 +20,8 @@ interface ActivityRepository {
     suspend fun delete(entry: ActivityEntryEntity)
     suspend fun getById(id: String): ActivityEntryEntity?
     suspend fun lastLoggedTime(categoryId: String): Long?
+    /** Кількість усіх записів (частини багатодобової активності рахуються окремо). */
+    suspend fun countEntries(): Int
     /**
      * Зберігає активність як інтервал [startMillis, endMillis): при потребі ділить на частини по
      * логічних добах (`splitAtDayRollover`) зі спільним `seriesId`. [replaceIds] — id записів, які ця
@@ -80,6 +82,8 @@ class RoomActivityRepository(
     override suspend fun getById(id: String): ActivityEntryEntity? = dao.getById(id)
 
     override suspend fun lastLoggedTime(categoryId: String): Long? = dao.lastLoggedTime(categoryId)
+
+    override suspend fun countEntries(): Int = dao.countAll()
 
     override suspend fun saveInterval(
         categoryId: String,

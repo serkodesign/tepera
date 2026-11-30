@@ -250,16 +250,6 @@ fun HomeScreen(
         )
     }
 
-    // Запит оцінки (Play In-App Review): лише коли на Home спокійно — немає діалогу оновлення, пауза 5 с
-    // (якщо Home покинули під час онбординг-ланцюжка, корутина скасовується й запит не відбувається).
-    val reviewSettingsStore = settingsStore
-    LaunchedEffect(updateState.visible, updateState.restartReady) {
-        if (updateState.visible || updateState.restartReady) return@LaunchedEffect
-        val activity = updateActivity ?: return@LaunchedEffect
-        delay(5000)
-        ReviewPrompt.maybeRequest(activity, reviewSettingsStore)
-    }
-
     val balanceViewModel: BalanceViewModel = viewModel(
         factory = BalanceViewModel.Factory(balanceRepository, activityRepository, categoryRepository, settingsStore, sleepWindowRepository)
     )
@@ -352,6 +342,19 @@ fun HomeScreen(
         factory = CardStackViewModel.Factory(cardHistoryRepository)
     )
     val visibleCards by cardStackViewModel.visibleCards.collectAsState()
+
+    // Запит оцінки (Play In-App Review, умови — util/ReviewPolicy): лише коли на Home спокійно — немає діалогу
+    // оновлення й жодної картки, крім тихої пропозиції віджета (картки пауз/оцінок/підсумків можуть зачепити).
+    // Пауза 5 с: якщо Home покинули чи з'явилась картка, корутина скасовується й запит не відбувається.
+    val reviewActivityRepository = activityRepository
+    val calmHome = !updateState.visible && !updateState.restartReady &&
+        visibleCards.all { it == CardType.WIDGET_SUGGESTION }
+    LaunchedEffect(calmHome) {
+        if (!calmHome) return@LaunchedEffect
+        val activity = updateActivity ?: return@LaunchedEffect
+        delay(5000)
+        ReviewPrompt.maybeRequest(activity, settingsStore, reviewActivityRepository, calmHome)
+    }
 
     // T-2 (tepera-dev-spec.md): "одразу після надання дозволу обробити всю доступну історію" —
     // одноразовий бекфіл DetectedGapEntity за минулі дні, щойно доступ підтверджено вперше.
