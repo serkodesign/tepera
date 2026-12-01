@@ -322,9 +322,8 @@ private fun HomeSkeleton() {
 
 @Composable
 private fun NoticeCard(titleRes: Int, bodyRes: Int, buttonRes: Int, onClick: () -> Unit) {
-    TeperaCard(title = stringResource(titleRes)) {
-        Text(stringResource(bodyRes), color = TeperaPalette.textSecondary, fontSize = 14.sp, lineHeight = 20.sp)
-        TeperaButton(text = stringResource(buttonRes), onClick = onClick, modifier = Modifier.fillMaxWidth())
+    com.serkodesign.tepera.ui.theme.TeperaHintCard(title = stringResource(titleRes), body = stringResource(bodyRes)) {
+        TeperaButton(text = stringResource(buttonRes), onClick = onClick, modifier = Modifier.weight(1f))
     }
 }
 

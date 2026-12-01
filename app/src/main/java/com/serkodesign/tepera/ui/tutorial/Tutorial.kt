@@ -180,19 +180,11 @@ private fun StepCard(
 /** Разова контекстна підказка зверху екрана (Щоденник, Налаштування): картка з «Зрозуміло». */
 @Composable
 fun TutorialHintCard(@StringRes title: Int, @StringRes body: Int, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier.fillMaxWidth().clip(shape).background(M3Extra.colors.glass)
-            .border(1.dp, M3Extra.colors.cardStroke, shape).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    com.serkodesign.tepera.ui.theme.TeperaHintCard(
+        title = stringResource(title),
+        body = stringResource(body),
+        modifier = modifier
     ) {
-        Text(
-            stringResource(title), style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() }
-        )
-        Text(stringResource(body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TeperaButton(stringResource(R.string.tutorial_got_it), onClick = onDismiss, type = TeperaButtonType.Secondary)
-        }
+        TeperaButton(stringResource(R.string.tutorial_got_it), onClick = onDismiss, type = TeperaButtonType.Secondary)
     }
 }
