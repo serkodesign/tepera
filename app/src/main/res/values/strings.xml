@@ -602,6 +602,10 @@
     <string name="a11y_disclosure_footer">You can turn it off anytime in Android settings. Without it the rest of Tepera works.</string>
     <string name="a11y_disclosure_continue">I agree</string>
     <string name="a11y_disclosure_cancel">Not now</string>
+    <string name="a11y_prompt_title">Ideas over feeds are off</string>
+    <string name="a11y_prompt_body">Turn on Accessibility, and in your hour Tepera will offer an idea right when you open a feed.</string>
+    <string name="a11y_prompt_enable">Turn on</string>
+    <string name="a11y_prompt_dismiss">Not needed</string>
     <string name="a11y_disclosure_not_enabled">Doesn\'t look turned on yet. In the list find Tepera, switch it on and come back.</string>
     <string name="a11y_perm_label">Delay before apps</string>
     <string name="free_opens_title">Opens without delay</string>
