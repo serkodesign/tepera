@@ -371,6 +371,12 @@ fun TeperaNavHost(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
+    // Режим годин скролінгу, онбординг ще не пройдено: Головна під «Вітанням» не має блимати з активним навбаром
+    // (на першому запуску вітання з'являється лише за кілька секунд, і тап по навбару виводив би людину з потоку).
+    val seenForBar by settingsStore.v3OnboardingSeen.collectAsState(initial = null)
+    val v3ModeForBar by settingsStore.v3ModeEnabled.collectAsState(initial = null)
+    val hideBarForOnboarding = BuildConfig.V3_MVP && v3ModeForBar == true && seenForBar != true
+
     // Аналітика (лише локальні лічильники): вкладки й проходження онбордингу — за зміною маршруту.
     // Онбординг: «розпочато» — перший екран ланцюжка; «крок пройдено» — перехід на інший крок; «завершено» — вихід на Home
     // (звичайний, «Пропустити все» чи повторно відкритий з Налаштувань крок теж потрапляють сюди — відоме спрощення).
@@ -530,14 +536,19 @@ fun TeperaNavHost(
                             }
                         }
                     }
-                    RiskHomeScreen(
-                        onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                        onOpenFeedPicker = { navController.navigate(Routes.FEED_PICKER) },
-                        onOpenAccess = { navController.navigate(Routes.V3_ACCESS) },
-                        onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) },
-                        onAddWindow = { navController.navigate(Routes.V3_WINDOW_NEW) },
-                        onAddEntry = { navController.navigate(Routes.addEntry()) }
-                    )
+                    // Поки онбординг не пройдено, Головну не показуємо: під «Вітанням» вона лише блимала б.
+                    if (v3Seen == true) {
+                        RiskHomeScreen(
+                            onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                            onOpenFeedPicker = { navController.navigate(Routes.FEED_PICKER) },
+                            onOpenAccess = { navController.navigate(Routes.V3_ACCESS) },
+                            onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) },
+                            onAddWindow = { navController.navigate(Routes.V3_WINDOW_NEW) },
+                            onAddEntry = { navController.navigate(Routes.addEntry()) }
+                        )
+                    } else {
+                        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize())
+                    }
                 } else
                 HomeScreen(
                     categoryRepository = categoryRepository,
@@ -1001,7 +1012,7 @@ fun TeperaNavHost(
             )
         }
     }
-    if (currentRoute in Routes.BOTTOM_NAV_ROUTES) {
+    if (currentRoute in Routes.BOTTOM_NAV_ROUTES && !hideBarForOnboarding) {
         TeperaBottomNavBar(
             currentRoute = currentRoute,
             navController = navController,

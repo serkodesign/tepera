@@ -272,13 +272,12 @@ fun RiskHomeScreen(
     }
 }
 
+// Тур після онбордингу коротко: що чекає й де додати свою годину. Щоденник і Налаштування вже мають власні підказки при
+// першому відкритті (TutorialHintCard), тож тут їх не повторюємо: довгий тур одразу після кількох екранів онбордингу втомлює.
 private val HOME_TUTORIAL = listOf(
     TutorialStep("observing", R.string.tutorial_observing_title, R.string.tutorial_observing_body),
     TutorialStep("idea", R.string.tutorial_idea_title, R.string.tutorial_idea_body),
-    TutorialStep("hours", R.string.tutorial_hours_title, R.string.tutorial_hours_body),
-    TutorialStep("add", R.string.tutorial_add_title, R.string.tutorial_add_body),
-    TutorialStep(null, R.string.tutorial_diary_title, R.string.tutorial_diary_body),
-    TutorialStep("settings", R.string.tutorial_settings_title, R.string.tutorial_settings_body)
+    TutorialStep("add", R.string.tutorial_add_title, R.string.tutorial_add_body)
 )
 
 /** Заголовок розділу зі списком вікон і кнопкою «+» поруч — додавання власного вікна було знайти важко внизу екрана. */
