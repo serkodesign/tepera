@@ -22,10 +22,8 @@ private const val KEY_DISMISSED = "dismissed"
  * Показується, лише доки знайдених самою Tepera годин ще нема (викликає Головна); «Зрозуміло» ховає назавжди.
  */
 @Composable
-fun AnalysisHintCard() {
+fun AnalysisHintCard(onDismissed: () -> Unit) {
     val context = LocalContext.current
-    var dismissed by remember { mutableStateOf(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DISMISSED, false)) }
-    if (dismissed) return
     TeperaHintCard(
         title = stringResource(R.string.v3_analysis_title),
         body = stringResource(R.string.v3_analysis_body)
@@ -34,9 +32,13 @@ fun AnalysisHintCard() {
             text = stringResource(R.string.tutorial_got_it),
             onClick = {
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_DISMISSED, true).apply()
-                dismissed = true
+                onDismissed()
             },
             type = TeperaButtonType.Secondary
         )
     }
 }
+
+/** Чи людина вже закрила цю підказку (Головна показує наступну підказку лише після цього). */
+fun isAnalysisHintDismissed(context: Context): Boolean =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DISMISSED, false)

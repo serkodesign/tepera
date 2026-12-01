@@ -197,9 +197,16 @@ fun RiskHomeScreen(
                         }
                     }
                     // Лише власні години й нічого знайденого самою Tepera: пояснюємо, що спостереження триває й що буде далі.
-                    if (ready && state.windows.any { it.isManual } && state.windows.none { !it.isManual }) AnalysisHintCard()
-                    // Без служби доступності ідея не з'являється поверх стрічки: тихо нагадуємо, як її ввімкнути (лише beta).
-                    if (ready) A11yPromptCard()
+                    var analysisDismissed by remember { mutableStateOf(isAnalysisHintDismissed(tutorialContext)) }
+                    val showAnalysis = ready && !analysisDismissed &&
+                        state.windows.any { it.isManual } && state.windows.none { !it.isManual }
+                    if (showAnalysis) {
+                        AnalysisHintCard(onDismissed = { analysisDismissed = true })
+                    } else if (ready) {
+                        // Без служби доступності ідея не з'являється поверх стрічки: тихо нагадуємо, як її ввімкнути (лише beta).
+                        // Лише після того, як закрито попередню підказку: дві картки поспіль на першому екрані — забагато.
+                        A11yPromptCard()
+                    }
                     // Паузи — лише коли є що назвати, одразу під карткою ідеї.
                     // Близькість: паузи (про минуле) не пов'язані з карткою ідеї — 12 + 12 = 24 від неї.
                     if (ready && pauseState.visible) {
