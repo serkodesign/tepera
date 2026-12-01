@@ -196,6 +196,8 @@ fun RiskHomeScreen(
                             }
                         }
                     }
+                    // Лише власні години й нічого знайденого самою Tepera: пояснюємо, що спостереження триває й що буде далі.
+                    if (ready && state.windows.any { it.isManual } && state.windows.none { !it.isManual }) AnalysisHintCard()
                     // Без служби доступності ідея не з'являється поверх стрічки: тихо нагадуємо, як її ввімкнути (лише beta).
                     if (ready) A11yPromptCard()
                     // Паузи — лише коли є що назвати, одразу під карткою ідеї.

@@ -49,6 +49,7 @@ import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.TeperaLoadingIndicator
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
+import com.serkodesign.tepera.ui.theme.TeperaSymbols
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -98,12 +99,13 @@ class V3FirstValueViewModel(private val app: TeperaApp) : ViewModel() {
         }
     }
 
-    /** Ручна година одним тапом: працює одразу, як і створена на Головній. */
-    fun addWindow(startMinute: Int, endMinute: Int, onAdded: () -> Unit) {
+    /** Обрані години (одна чи кілька): ручні вікна, працюють одразу, як і створені на Головній. */
+    fun addWindows(hours: List<Pair<Int, Int>>, onAdded: () -> Unit) {
         viewModelScope.launch {
-            app.riskWindowRepository.createManual(startMinute, endMinute, DayType.ALL)
-            // Одне тихе нагадування завтра (лише якщо службу доступності не ввімкнено на той момент — перевіряє сам воркер).
-            Day2ReminderWorker.schedule(app, startMinute)
+            hours.forEach { (s, e) -> app.riskWindowRepository.createManual(s, e, DayType.ALL) }
+            // Одне тихе нагадування завтра про найранішу з обраних (лише якщо службу доступності не ввімкнено на той момент —
+            // перевіряє сам воркер).
+            hours.minOfOrNull { it.first }?.let { Day2ReminderWorker.schedule(app, it) }
             onAdded()
         }
     }
@@ -114,7 +116,26 @@ class V3FirstValueViewModel(private val app: TeperaApp) : ViewModel() {
     }
 }
 
-private data class PresetHour(val labelRes: Int, val startMinute: Int, val endMinute: Int)
+private data class PresetHour(val labelRes: Int, val startMinute: Int, val endMinute: Int) {
+    /** Чи лежить година [start]–[end] (хвилини доби, кінець 0 = північ) повністю всередині цього пресета. */
+    fun contains(start: Int, end: Int): Boolean {
+        val presetEnd = if (endMinute == 0) 1440 else endMinute
+        val otherEnd = if (end == 0) 1440 else end
+        return start >= startMinute && otherEnd <= presetEnd
+    }
+}
+
+/** Година-перемикач: обрана — заповнена кнопка з галочкою, необрана — контурна. */
+@Composable
+private fun HourToggle(text: String, checked: Boolean, onClick: () -> Unit) {
+    TeperaButton(
+        text = text,
+        onClick = onClick,
+        type = if (checked) TeperaButtonType.Primary else TeperaButtonType.Secondary,
+        leadingIcon = if (checked) TeperaSymbols.Check else null,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
 
 private val PRESET_HOURS = listOf(
     PresetHour(R.string.v3_part_morning, 7 * 60, 9 * 60),
@@ -133,21 +154,25 @@ fun V3FirstValueScreen(onDone: () -> Unit) {
 
     // Годину створюємо в будь-якому разі; дозвіл на сповіщення (Android 13+) просимо саме тут, бо лише тут зрозуміло, навіщо:
     // одне нагадування завтра. Відмова нічого не ламає.
-    var pendingPick by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    // Обрані години (можна кілька): порядок вибору не важливий, ключ — пара «початок/кінець» у хвилинах.
+    var selected by remember { mutableStateOf<Set<Pair<Int, Int>>>(emptySet()) }
+    var pendingPick by remember { mutableStateOf<List<Pair<Int, Int>>?>(null) }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        pendingPick?.let { (s, e) -> viewModel.addWindow(s, e, onDone) }
+        pendingPick?.let { viewModel.addWindows(it, onDone) }
         pendingPick = null
     }
-    val pick: (Int, Int) -> Unit = { s, e ->
+    val confirm: () -> Unit = {
+        val hours = selected.sortedBy { it.first }
         val needsPermission = Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         if (needsPermission) {
-            pendingPick = s to e
+            pendingPick = hours
             notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            viewModel.addWindow(s, e, onDone)
+            viewModel.addWindows(hours, onDone)
         }
     }
+    val toggle: (Pair<Int, Int>) -> Unit = { h -> selected = if (h in selected) selected - h else selected + h }
 
     Scaffold(containerColor = Color.Transparent) { padding ->
         if (state.loading) {
@@ -205,18 +230,19 @@ fun V3FirstValueScreen(onDone: () -> Unit) {
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.betweenButtons)) {
                         peak?.let { (s, e) ->
-                            TeperaButton(
+                            HourToggle(
                                 text = stringResource(R.string.v3_first_peak_option, formatWindowTime(s, e)),
-                                onClick = { pick(s, e) },
-                                modifier = Modifier.fillMaxWidth()
+                                checked = (s to e) in selected,
+                                onClick = { toggle(s to e) }
                             )
                         }
-                        PRESET_HOURS.forEach { p ->
-                            TeperaButton(
+                        // Пропозицію-пік не дублюємо готовою: якщо вона вже лежить усередині пресета, той пресет не показуємо
+                        // (інакше людина обрала б дві накладені години).
+                        PRESET_HOURS.filterNot { p -> peak != null && p.contains(peak.first, peak.second) }.forEach { p ->
+                            HourToggle(
                                 text = stringResource(R.string.v3_first_preset_format, stringResource(p.labelRes), formatWindowTime(p.startMinute, p.endMinute)),
-                                onClick = { pick(p.startMinute, p.endMinute) },
-                                type = TeperaButtonType.Secondary,
-                                modifier = Modifier.fillMaxWidth()
+                                checked = (p.startMinute to p.endMinute) in selected,
+                                onClick = { toggle(p.startMinute to p.endMinute) }
                             )
                         }
                         Text(
@@ -227,10 +253,11 @@ fun V3FirstValueScreen(onDone: () -> Unit) {
                 }
             }
             Column(Modifier.padding(vertical = TeperaSpacing.s)) {
+                val hasPick = found.isEmpty() && selected.isNotEmpty()
                 TeperaButton(
-                    text = stringResource(if (found.isNotEmpty()) R.string.v3_feeds_continue else R.string.v3_first_later),
-                    onClick = onDone,
-                    type = if (found.isNotEmpty()) TeperaButtonType.Primary else TeperaButtonType.Tertiary,
+                    text = stringResource(if (found.isNotEmpty() || hasPick) R.string.v3_feeds_continue else R.string.v3_first_later),
+                    onClick = if (hasPick) confirm else onDone,
+                    type = if (found.isNotEmpty() || hasPick) TeperaButtonType.Primary else TeperaButtonType.Tertiary,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

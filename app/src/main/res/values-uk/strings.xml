@@ -712,11 +712,13 @@
     <string name="v3_first_title">Коли ти зазвичай скролиш?</string>
     <string name="v3_first_title_found">Твої години вже знайдено</string>
     <string name="v3_first_found_body">За історією телефона. У цей час Tepera запропонує щось інше замість стрічки.</string>
-    <string name="v3_first_ask">Обери годину, коли стрічки затягують найбільше. Вона запрацює одразу, змінити її можна пізніше.</string>
+    <string name="v3_first_ask">Обери години, коли стрічки затягують найбільше, скільки потрібно. Вони запрацюють одразу, змінити їх можна пізніше.</string>
+    <string name="v3_analysis_title">Що далі</string>
+    <string name="v3_analysis_body">Крім обраних тобою годин, Tepera кілька днів спостерігатиме, як ти користуєшся обраними застосунками, і потім сама запропонує, коли обмежувати до них доступ.</string>
     <string name="v3_first_peak_option">%1$s, найбільше часу</string>
     <string name="v3_first_preset_format">%1$s · %2$s</string>
     <string name="v3_first_later">Вирішу пізніше</string>
-    <string name="v3_first_reminder_note">Tepera може один раз нагадати про цю годину завтра.</string>
+    <string name="v3_first_reminder_note">Tepera може один раз нагадати про твої години завтра.</string>
     <string name="v3_day2_title">Сьогодні твоя година</string>
     <string name="v3_day2_body">%1$s. Ідея для неї вже готова.</string>
     <plurals name="v3_feeds_selected_count">
