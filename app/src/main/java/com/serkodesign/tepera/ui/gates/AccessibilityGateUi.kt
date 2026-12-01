@@ -140,12 +140,22 @@ private fun freeOpensIcon(enabled: Boolean) =
 fun AccessibilityOnboardingStep(settingsStore: com.serkodesign.tepera.data.local.SettingsStore, onDone: () -> Unit) {
     val context = LocalContext.current
     androidx.compose.runtime.LaunchedEffect(Unit) { settingsStore.setA11yOnboardingSeen() }
+    // Після «Погоджуюсь» лишаємось тут, доки службу справді не ввімкнено: інакше людина вважала б налаштування завершеним.
+    var awaitingService by remember { mutableStateOf(false) }
+    var notEnabledYet by remember { mutableStateOf(false) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(awaitingService) {
+        if (awaitingService) {
+            if (GateAccessibility.isEnabled(context)) onDone() else notEnabledYet = true
+        }
+        onPauseOrDispose {}
+    }
     AccessibilityDisclosureScreen(
         onAgree = {
             A11yConsentStore.accept(context)
             GateAccessibility.openSettings(context)
-            onDone()
+            awaitingService = true
         },
-        onDismiss = onDone
+        onDismiss = onDone,
+        statusMessage = if (notEnabledYet) stringResource(R.string.a11y_disclosure_not_enabled) else null
     )
 }

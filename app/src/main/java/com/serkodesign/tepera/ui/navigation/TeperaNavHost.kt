@@ -524,7 +524,10 @@ fun TeperaNavHost(
                             !com.serkodesign.tepera.util.A11yConsentStore.isAccepted(appContext)
                         ) {
                             delay(400)
-                            navController.navigate(Routes.A11Y_ONBOARDING)
+                            // Лише якщо Головна досі перед очима: онбординг міг уже сам перейти на цей крок.
+                            if (navController.currentBackStackEntry?.destination?.route == Routes.HOME) {
+                                navController.navigate(Routes.A11Y_ONBOARDING)
+                            }
                         }
                     }
                     RiskHomeScreen(
@@ -846,15 +849,9 @@ fun TeperaNavHost(
                     generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
                 }
                 androidx.activity.compose.BackHandler { activity?.finish() }
-                V3WelcomeScreen(onStart = {
-                    onboardingScope.launch {
-                        // Розкриття служби доступності — другий крок: після пояснення, що таке Tepera, і до будь-яких дозволів.
-                        val a11yPending = com.serkodesign.tepera.util.GateAccessibility.isAvailable &&
-                            !com.serkodesign.tepera.util.A11yConsentStore.isAccepted(appContext) &&
-                            !settingsStore.a11yOnboardingSeen.first()
-                        navController.navigate(if (a11yPending) Routes.A11Y_ONBOARDING else Routes.V3_ACCESS)
-                    }
-                })
+                // Розкриття служби доступності тепер ПІСЛЯ першої цінності (доступ до статистики → стрічки → перша година),
+                // а не одразу після вітання: людина вже бачила, навіщо це, і його видно в звичайному потоці до самого дозволу.
+                V3WelcomeScreen(onStart = { navController.navigate(Routes.V3_ACCESS) })
             }
             composable(Routes.V3_ACCESS) {
                 V3AccessScreen(
@@ -896,8 +893,16 @@ fun TeperaNavHost(
                     onDone = {
                         onboardingScope.launch {
                             settingsStore.setV3OnboardingSeen(true)
-                            // Завжди на Home, незалежно від того, чи Welcome ще в стеку.
-                            if (!navController.popBackStack(Routes.HOME, inclusive = false)) navController.popBackStack()
+                            // Збірка зі службою доступності: після першої години пропонуємо її (ідея поверх стрічки).
+                            val a11yPending = com.serkodesign.tepera.util.GateAccessibility.isAvailable &&
+                                !com.serkodesign.tepera.util.A11yConsentStore.isAccepted(appContext) &&
+                                !settingsStore.a11yOnboardingSeen.first()
+                            if (a11yPending) {
+                                navController.navigate(Routes.A11Y_ONBOARDING) { popUpTo(Routes.V3_FIRST_VALUE) { inclusive = true } }
+                            } else {
+                                // Завжди на Home, незалежно від того, чи Welcome ще в стеку.
+                                if (!navController.popBackStack(Routes.HOME, inclusive = false)) navController.popBackStack()
+                            }
                         }
                     }
                 )

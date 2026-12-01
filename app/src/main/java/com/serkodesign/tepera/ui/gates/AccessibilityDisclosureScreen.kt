@@ -29,7 +29,7 @@ import com.serkodesign.tepera.ui.theme.TeperaSpacing
  * [onDismiss] — закрити без запису згоди). Системне «Назад» і жест назад дорівнюють «Не зараз».
  */
 @Composable
-fun AccessibilityDisclosureScreen(onAgree: () -> Unit, onDismiss: () -> Unit) {
+fun AccessibilityDisclosureScreen(onAgree: () -> Unit, onDismiss: () -> Unit, statusMessage: String? = null) {
     BackHandler(onBack = onDismiss)
     M3Background(Modifier.fillMaxSize()) {
         Column(
@@ -59,6 +59,15 @@ fun AccessibilityDisclosureScreen(onAgree: () -> Unit, onDismiss: () -> Unit) {
                     text = stringResource(R.string.a11y_disclosure_footer),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            // Після повернення з системних налаштувань, якщо службу так і не ввімкнено: що саме зробити.
+            if (statusMessage != null) {
+                Text(
+                    text = statusMessage,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 )
             }
             M3Button(
