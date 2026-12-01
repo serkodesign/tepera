@@ -31,7 +31,23 @@ private const val KEY_DISMISSED = "dismissed"
  * Нічого не показує, коли служба вже працює або збірка без неї.
  */
 @Composable
-fun A11yPromptCard() {
+fun A11yPromptCard(onDismiss: () -> Unit) {
+    val request = rememberAccessibilityRequest()
+    TeperaHintCard(
+        title = stringResource(R.string.a11y_prompt_title),
+        body = stringResource(R.string.a11y_prompt_body)
+    ) {
+        TeperaButton(text = stringResource(R.string.a11y_prompt_dismiss), onClick = onDismiss, type = TeperaButtonType.Tertiary)
+        TeperaButton(text = stringResource(R.string.a11y_prompt_enable), onClick = request)
+    }
+}
+
+/** Чи варто зараз показувати картку (служба не працює, збірка її має, людина не закривала) і як її закрити назавжди. */
+class A11yPromptState(val wanted: Boolean, val dismiss: () -> Unit)
+
+/** Стан картки живе окремо від неї: Головна має знати, чи картку видно (тур не показується, поки видно підказки). */
+@Composable
+fun rememberA11yPromptState(): A11yPromptState {
     val context = LocalContext.current
     var state by remember { mutableStateOf(A11yFeatureState.current(context)) }
     var dismissed by remember { mutableStateOf(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DISMISSED, false)) }
@@ -40,21 +56,9 @@ fun A11yPromptCard() {
         state = A11yFeatureState.current(context)
         onPauseOrDispose {}
     }
-    val request = rememberAccessibilityRequest()
-    if (dismissed || state == A11yFeatureState.Active || state == A11yFeatureState.Unavailable) return
-
-    TeperaHintCard(
-        title = stringResource(R.string.a11y_prompt_title),
-        body = stringResource(R.string.a11y_prompt_body)
-    ) {
-        TeperaButton(
-            text = stringResource(R.string.a11y_prompt_dismiss),
-            onClick = {
-                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_DISMISSED, true).apply()
-                dismissed = true
-            },
-            type = TeperaButtonType.Tertiary
-        )
-        TeperaButton(text = stringResource(R.string.a11y_prompt_enable), onClick = request)
+    val wanted = !dismissed && state != A11yFeatureState.Active && state != A11yFeatureState.Unavailable
+    return A11yPromptState(wanted) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_DISMISSED, true).apply()
+        dismissed = true
     }
 }

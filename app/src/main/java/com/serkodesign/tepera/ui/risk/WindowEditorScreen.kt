@@ -116,8 +116,11 @@ fun WindowEditorScreen(windowId: String?, onBack: () -> Unit) {
                         enabled = valid,
                         onClick = {
                             scope.launch {
-                                if (windowId == null) app.riskWindowRepository.createManual(start, end, dayType)
-                                else app.riskWindowRepository.updateManual(windowId, start, end, dayType)
+                                if (windowId == null) {
+                                    app.riskWindowRepository.createManual(start, end, dayType)
+                                    // Перша година нового користувача (з онбордингу чи з Головної): одне тихе нагадування завтра.
+                                    com.serkodesign.tepera.data.Day2ReminderWorker.scheduleOnce(app, start)
+                                } else app.riskWindowRepository.updateManual(windowId, start, end, dayType)
                                 NudgeScheduler.reschedule(app)
                                 onBack()
                             }

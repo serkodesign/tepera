@@ -157,8 +157,16 @@ fun RiskHomeScreen(
     val targets = remember { TutorialTargets() }
     val scroll = rememberScrollState()
     var tutorialOn by remember { mutableStateOf(false) }
-    LaunchedEffect(ready) {
-        if (ready && !TutorialStore.isSeen(tutorialContext, TutorialStore.HOME_CHAIN)) {
+    // Картки-підказки (що далі, Спеціальні можливості): показуємо по одній і не поверх туру. Спочатку картки, тур — коли їх
+    // закрито: три шари підказок на першому екрані забагато.
+    var analysisDismissed by remember { mutableStateOf(isAnalysisHintDismissed(tutorialContext)) }
+    val showAnalysis = ready && !analysisDismissed &&
+        state.windows.any { it.isManual } && state.windows.none { !it.isManual }
+    val a11yPrompt = rememberA11yPromptState()
+    val showA11yPrompt = ready && !showAnalysis && a11yPrompt.wanted
+    val hintCardVisible = showAnalysis || showA11yPrompt
+    LaunchedEffect(ready, hintCardVisible) {
+        if (ready && !hintCardVisible && !TutorialStore.isSeen(tutorialContext, TutorialStore.HOME_CHAIN)) {
             delay(1500)
             tutorialOn = true
         }
@@ -197,15 +205,12 @@ fun RiskHomeScreen(
                         }
                     }
                     // Лише власні години й нічого знайденого самою Tepera: пояснюємо, що спостереження триває й що буде далі.
-                    var analysisDismissed by remember { mutableStateOf(isAnalysisHintDismissed(tutorialContext)) }
-                    val showAnalysis = ready && !analysisDismissed &&
-                        state.windows.any { it.isManual } && state.windows.none { !it.isManual }
                     if (showAnalysis) {
                         AnalysisHintCard(onDismissed = { analysisDismissed = true })
-                    } else if (ready) {
+                    } else if (showA11yPrompt) {
                         // Без служби доступності ідея не з'являється поверх стрічки: тихо нагадуємо, як її ввімкнути (лише beta).
                         // Лише після того, як закрито попередню підказку: дві картки поспіль на першому екрані — забагато.
-                        A11yPromptCard()
+                        A11yPromptCard(onDismiss = a11yPrompt.dismiss)
                     }
                     // Паузи — лише коли є що назвати, одразу під карткою ідеї.
                     // Близькість: паузи (про минуле) не пов'язані з карткою ідеї — 12 + 12 = 24 від неї.

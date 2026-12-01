@@ -871,6 +871,9 @@ fun TeperaNavHost(
                         appContext.analytics.track(AnalyticsEvent.OnboardingAccessSkipped)
                         onboardingScope.launch {
                             settingsStore.setV3OnboardingSeen(true)
+                            // Людина щойно відмовила на перший складний дозвіл: другий (Спеціальні можливості) одразу не просимо.
+                            // Про нього нагадає тиха картка на Головній (лише beta).
+                            settingsStore.setA11yOnboardingSeen()
                             if (!navController.popBackStack(Routes.HOME, inclusive = false)) navController.popBackStack()
                         }
                     },
@@ -907,7 +910,8 @@ fun TeperaNavHost(
                 V3HoursScreen(
                     // Далі — доступ до статистики. Крок лишається в стеку: «назад» з доступу веде на нього, а не на вітання
                     // (повторне підтвердження тієї самої години дубліката не створює).
-                    onDone = { navController.navigate(Routes.V3_ACCESS) }
+                    onDone = { navController.navigate(Routes.V3_ACCESS) },
+                    onOtherTime = { navController.navigate(Routes.V3_WINDOW_NEW) }
                 )
             }
             composable(

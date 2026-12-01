@@ -715,6 +715,11 @@
     <string name="v3_analysis_body">Крім обраних тобою годин, Tepera кілька днів спостерігатиме, як ти користуєшся обраними застосунками, і потім сама знайде ще години та запропонує для них ідеї.</string>
     <string name="v3_first_preset_format">%1$s · %2$s</string>
     <string name="v3_first_later">Вирішу пізніше</string>
+    <string name="v3_first_other_time">Інший час…</string>
+    <string name="v3_notify_title">Тихе нагадування завтра?</string>
+    <string name="v3_notify_body">Tepera може один раз нагадати завтра про твою годину. Для цього Android запитає дозвіл показувати сповіщення. Якщо пропустиш, години однаково працюватимуть.</string>
+    <string name="v3_notify_allow">Далі</string>
+    <string name="v3_notify_skip">Пропустити</string>
     <string name="v3_first_reminder_note">Tepera може один раз нагадати про твої години завтра.</string>
     <string name="v3_day2_title">Сьогодні твоя година</string>
     <string name="v3_day2_body">%1$s. Ідея для неї вже готова.</string>
@@ -995,7 +1000,7 @@
     <string name="v2_today_was">Сьогодні вже було</string>
     <string name="v2_today_next">Далі сьогодні</string>
     <string name="v2_today_all">Сьогодні</string>
-    <string name="v2_row_fact">%1$d хв у стрічках · зазвичай %2$d</string>
+    <string name="v2_row_fact">%1$d хв у стрічках\nзазвичай %2$d</string>
     <string name="widget_preview_online_value">2:10 год</string>
     <string name="widget_preview_orb_value">5:40</string>
     <!-- 1.2.1: вікно «Що змінилось» для оновлених користувачів (відносно 1.0.5) -->

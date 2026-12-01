@@ -378,10 +378,10 @@ internal fun TodayRows(
     val upcoming = todays.filter { it.second.isAfter(now) && it.first.id != heroWindowId }
     if (passed.isEmpty() && upcoming.isEmpty()) return
 
-    // Близькість: підпис групи на 4 від свого списку; між групами 24; від попередньої картки 12 + 12 = 24 (батьківський проміжок + padding).
+    // Близькість: підпис групи на 8 від свого списку; між групами 24; від попередньої картки 12 + 12 = 24 (батьківський проміжок + padding).
     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         if (passed.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 M3GroupLabel(
                     // Усі сьогоднішні години вже минули — один список «Сьогодні».
                     stringResource(if (todays.none { it.third.isAfter(now) }) R.string.v2_today_all else R.string.v2_today_was),
@@ -400,7 +400,7 @@ internal fun TodayRows(
             }
         }
         if (upcoming.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 M3GroupLabel(stringResource(R.string.v2_today_next), top = 0.dp, bottom = 0.dp)
                 M3ListGroup {
                     upcoming.forEachIndexed { i, (w, _, _) ->

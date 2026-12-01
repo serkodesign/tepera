@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewModelScope
 import com.serkodesign.tepera.R
@@ -40,33 +42,61 @@ import com.serkodesign.tepera.data.Day2ReminderWorker
 import com.serkodesign.tepera.domain.risk.DayType
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
+import com.serkodesign.tepera.ui.theme.TeperaDialog
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+
+/** Година як пара «початок/кінець» у хвилинах доби (кінець 0 = північ). */
+private typealias Hour = Pair<Int, Int>
 
 /**
  * Крок онбордингу «Години» (одразу після вітання, ДО доступу до статистики): людина обирає одну чи кілька годин, коли
  * стрічки затягують. Вони працюють одразу й не потребують жодного дозволу, тож перша цінність приходить раніше за
  * найважчий запит (доступ до статистики просимо далі: «щоб самій знайти ще години»).
+ *
+ * Екран можна відкрити повторно (кнопка «назад» з наступних кроків, повернення з «Іншого часу»): уже створені ручні
+ * години з'являються обраними, а «Далі» приводить набір у відповідність до вибору (додає нові, прибирає зняті).
  */
 class V3HoursViewModel(private val app: TeperaApp) : ViewModel() {
+    private val _selected = MutableStateFlow<Set<Hour>>(emptySet())
+    private val _known = MutableStateFlow<Set<Hour>>(emptySet())
 
-    /** Обрані години (одна чи кілька): ручні вікна. Уже наявну таку саму годину не дублюємо (людина могла повернутись назад). */
-    fun addWindows(hours: List<Pair<Int, Int>>, onAdded: () -> Unit) {
-        app.track(AnalyticsEvent.OnboardingHoursChosen(hoursChosenBucketFor(hours.size)))
+    /** Обрані години. Живуть тут, а не в екрані: екран знищується, коли людина йде в «Інший час», і вибір губився б. */
+    val selected: StateFlow<Set<Hour>> = _selected.asStateFlow()
+
+    /** Усі ручні години, про які екран уже знає (наявні в застосунку); власні (не з пресетів) показуються окремими рядками. */
+    val known: StateFlow<Set<Hour>> = _known.asStateFlow()
+
+    /** Перечитує наявні ручні години: нові (щойно створені в редакторі) додаються до вибору, власні зміни вибору лишаються. */
+    fun refresh() {
         viewModelScope.launch {
-            val existing = app.riskWindowRepository.getAll().filter { it.isManual }.map { it.startMinute to it.endMinute }.toSet()
-            hours.filter { it !in existing }.forEach { (s, e) -> app.riskWindowRepository.createManual(s, e, DayType.ALL) }
-            // Одне тихе нагадування завтра про найранішу з обраних (лише якщо службу доступності не ввімкнено на той момент —
-            // перевіряє сам воркер).
-            hours.minOfOrNull { it.first }?.let { Day2ReminderWorker.schedule(app, it) }
-            onAdded()
+            val keys = app.riskWindowRepository.getAll().filter { it.isManual }.map { it.startMinute to it.endMinute }.toSet()
+            _selected.value = _selected.value + (keys - _known.value)
+            _known.value = _known.value + keys
         }
     }
 
-    /** Крок пройдено без вибору («Вирішу пізніше»). */
-    fun trackNoPick() {
-        app.track(AnalyticsEvent.OnboardingHoursChosen(hoursChosenBucketFor(0)))
+    fun toggle(hour: Hour) {
+        _selected.value = if (hour in _selected.value) _selected.value - hour else _selected.value + hour
+    }
+
+    /** Приводить ручні години до [selected]: нові створює, зняті видаляє (інші, не ручні, не чіпає). */
+    fun apply(selected: Set<Hour>, onApplied: () -> Unit) {
+        app.track(AnalyticsEvent.OnboardingHoursChosen(hoursChosenBucketFor(selected.size)))
+        viewModelScope.launch {
+            val manual = app.riskWindowRepository.getAll().filter { it.isManual }
+            val have = manual.map { it.startMinute to it.endMinute }.toSet()
+            selected.filter { it !in have }.forEach { (s, e) -> app.riskWindowRepository.createManual(s, e, DayType.ALL) }
+            manual.filter { (it.startMinute to it.endMinute) !in selected }.forEach { app.riskWindowRepository.deleteManual(it.id) }
+            // Одне тихе нагадування завтра про найранішу з обраних (лише якщо службу доступності не ввімкнено на той момент —
+            // перевіряє сам воркер).
+            selected.minOfOrNull { it.first }?.let { Day2ReminderWorker.scheduleOnce(app, it) }
+            onApplied()
+        }
     }
 
     class Factory(private val app: TeperaApp) : ViewModelProvider.Factory {
@@ -97,31 +127,51 @@ private fun HourToggle(text: String, checked: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-fun V3HoursScreen(onDone: () -> Unit) {
+fun V3HoursScreen(onDone: () -> Unit, onOtherTime: () -> Unit) {
     val app = LocalContext.current.applicationContext as TeperaApp
     val viewModel: V3HoursViewModel = viewModel(factory = V3HoursViewModel.Factory(app))
     val context = LocalContext.current
+    val selected by viewModel.selected.collectAsState()
+    val known by viewModel.known.collectAsState()
 
-    // Обрані години (можна кілька): ключ — пара «початок/кінець» у хвилинах.
-    var selected by remember { mutableStateOf<Set<Pair<Int, Int>>>(emptySet()) }
-    // Дозвіл на сповіщення (Android 13+) просимо саме тут, бо лише тут зрозуміло, навіщо: одне нагадування завтра.
-    // Відмова нічого не ламає, години створюються в будь-якому разі.
-    var pendingPick by remember { mutableStateOf<List<Pair<Int, Int>>?>(null) }
+    // Повернення з «Іншого часу» (чи з наступних кроків): перечитуємо наявні години.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh()
+        onPauseOrDispose {}
+    }
+
+    var showRationale by remember { mutableStateOf(false) }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        pendingPick?.let { viewModel.addWindows(it, onDone) }
-        pendingPick = null
+        viewModel.apply(selected, onDone)
     }
     val confirm: () -> Unit = {
-        val hours = selected.sortedBy { it.first }
-        val needsPermission = Build.VERSION.SDK_INT >= 33 &&
+        val needsPermission = selected.isNotEmpty() && Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        if (needsPermission) {
-            pendingPick = hours
-            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            viewModel.addWindows(hours, onDone)
-        }
+        if (needsPermission) showRationale = true else viewModel.apply(selected, onDone)
     }
+
+    // Пояснення ПЕРЕД системним запитом: системне вікно каже лише «показувати сповіщення», а навіщо — ні. Відмова не блокує.
+    if (showRationale) {
+        TeperaDialog(
+            onDismissRequest = { showRationale = false },
+            title = stringResource(R.string.v3_notify_title),
+            text = stringResource(R.string.v3_notify_body),
+            confirmText = stringResource(R.string.v3_notify_allow),
+            onConfirm = {
+                showRationale = false
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            },
+            dismissText = stringResource(R.string.v3_notify_skip),
+            onDismiss = {
+                showRationale = false
+                viewModel.apply(selected, onDone)
+            }
+        )
+    }
+
+    // Пресети й власні години (створені через «Інший час»), що не збігаються з пресетами.
+    val presetKeys = PRESET_HOURS.map { it.startMinute to it.endMinute }.toSet()
+    val custom = (known - presetKeys).sortedBy { it.first }
 
     Scaffold(containerColor = Color.Transparent) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = TeperaSpacing.screenHorizontal)) {
@@ -146,9 +196,22 @@ fun V3HoursScreen(onDone: () -> Unit) {
                         HourToggle(
                             text = stringResource(R.string.v3_first_preset_format, stringResource(p.labelRes), formatWindowTime(p.startMinute, p.endMinute)),
                             checked = key in selected,
-                            onClick = { selected = if (key in selected) selected - key else selected + key }
+                            onClick = { viewModel.toggle(key) }
                         )
                     }
+                    custom.forEach { key ->
+                        HourToggle(
+                            text = formatWindowTime(key.first, key.second),
+                            checked = key in selected,
+                            onClick = { viewModel.toggle(key) }
+                        )
+                    }
+                    TeperaButton(
+                        text = stringResource(R.string.v3_first_other_time),
+                        onClick = onOtherTime,
+                        type = TeperaButtonType.Tertiary,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     Text(
                         stringResource(R.string.v3_first_reminder_note),
                         color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall
@@ -156,11 +219,12 @@ fun V3HoursScreen(onDone: () -> Unit) {
                 }
             }
             Column(Modifier.padding(vertical = TeperaSpacing.s)) {
-                val hasPick = selected.isNotEmpty()
+                // «Далі» й тоді, коли вибір порожній, але години вже були (людина зняла їх усі): їх треба прибрати.
+                val canContinue = selected.isNotEmpty() || known.isNotEmpty()
                 TeperaButton(
-                    text = stringResource(if (hasPick) R.string.v3_feeds_continue else R.string.v3_first_later),
-                    onClick = if (hasPick) confirm else ({ viewModel.trackNoPick(); onDone() }),
-                    type = if (hasPick) TeperaButtonType.Primary else TeperaButtonType.Tertiary,
+                    text = stringResource(if (canContinue) R.string.v3_feeds_continue else R.string.v3_first_later),
+                    onClick = if (canContinue) confirm else ({ viewModel.apply(emptySet(), onDone) }),
+                    type = if (canContinue) TeperaButtonType.Primary else TeperaButtonType.Tertiary,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

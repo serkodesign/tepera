@@ -15,7 +15,7 @@
 | Що робиться | (1) «Застосунки з затримкою»: якщо пакет у списку, обраному користувачем, — запускається екран паузи Tepera (кнопки «Не зараз»/«Відкрити»); (2) «Години скролінгу» (v3): коли відкрито обрану стрічку у власну годину ризику — підказка Tepera поверх екрана (з 3-го повторного відкриття — коротка головоломка до 30 с, якщо ввімкнено «Puzzles on re-entry»; завжди можна вийти), а після обраного таймера на 5 хв — тимчасове затемнення (`TYPE_ACCESSIBILITY_OVERLAY`) з кнопками «5 more»/«Leave»; (3) **Берсерк-режим** (необов'язковий, вимкнений за замовчуванням): після заданого користувачем часу в обраних стрічках `BerserkActivity` показує екран блоку на заданий час і відправляє на робочий стіл (`GLOBAL_ACTION_HOME` / інтент HOME); «Важлива справа» вимикає режим до завтра; (4) єдина дія в чужих застосунках — повернення на робочий стіл (`performGlobalAction(GLOBAL_ACTION_HOME)` у `SoftExitController` на «Leave», запуск HOME-інтента в `BerserkActivity`) |
 | Зберігається | локально: пакет + результат (PROCEEDED/CANCELLED) у `gate_events` |
 | Передається | нічого, нікому |
-| Вмикається | лише користувачем. Екран розкриття — другий крок онбордингу (одразу після вступного екрана «Start», до будь-яких дозволів); тим, хто оновився з попередньої версії, він показується один раз з Home; далі — з Налаштувань → Digital detox → «Apps with a delay» → «Turn on». «I agree» → системні налаштування доступності, де службу названо «Tepera: pauses and ideas» (Installed apps) |
+| Вмикається | лише користувачем. Екран розкриття — останній крок онбордингу (після «Start», годин, доступу до статистики й стрічок; до запиту Спеціальних можливостей); тим, хто оновився з попередньої версії, він показується один раз з Home; далі — з Налаштувань → Digital detox → «Apps with a delay» → «Turn on». «I agree» → системні налаштування доступності, де службу названо «Tepera: pauses and ideas» (Installed apps) |
 
 ## 2. Відповіді для форми (EN — форма англомовна)
 
@@ -55,9 +55,10 @@
 > locally. Nothing is transmitted or shared with third parties.
 
 **User control / disclosure**
-> The service is off by default. The prominent in-app disclosure is the second step of the app's onboarding (right after the
-> welcome screen with the "Start" button), before any permission is requested. Users who updated from an earlier version see it once
-> from the home screen. It explains why the service is
+> The service is off by default. The prominent in-app disclosure is a step of the app's onboarding (after the welcome screen,
+> the choice of hours, the usage-statistics access screen and the choice of feed apps), shown before the Accessibility permission
+> is requested. Users who skip the usage-access step see a quiet card on the home screen instead, and users who updated from an
+> earlier version see the disclosure once from the home screen. It explains why the service is
 > needed, what Tepera sees (only the app name), what it does not see or do, and where the data goes (nowhere), and also tells
 > the user which entry to look for in Android settings ("Tepera: pauses and ideas"). It has "I agree" and "Not now" buttons;
 > only "I agree" opens Android Accessibility settings. Declining records nothing and turns nothing on; the dialog can be opened
@@ -69,10 +70,10 @@
 
 Фактичний текст (`a11y_disclosure_*`, оновлено 23.11.2026): заголовок + розділи Why / What Tepera sees / What Tepera doesn't see or do / Where the data goes + один підсумковий рядок.
 
-- EN: «Pauses, ideas and Berserk mode need Accessibility. **Why:** Tepera learns which app is open, to show a pause or an idea, dim the screen after 5 minutes and, if you turn on Berserk mode, show a block screen when you stay in a feed too long. **What Tepera sees:** Only the name of the app that's currently open. **What Tepera doesn't see or do:** It does not read messages, text or passwords and taps nothing for you. The only thing it does in other apps is take you to the home screen: when you tap "Leave", or when Berserk mode (off by default) ends a stay in a feed. **Where the data goes:** Nowhere. It all stays on your phone. You can turn it off anytime in Android settings. Without it the rest of Tepera works.» — кнопки «I agree» / «Not now».
+- EN: «To show ideas over feeds, Tepera needs Accessibility. **Why:** Tepera learns which app is open to offer an idea or a pause in your hour, dim the screen after 5 minutes and, if you turn on Berserk mode, block a feed you stay in too long. **What Tepera sees:** Only the name of the app that's currently open. **What Tepera doesn't see or do:** It does not read messages, text or passwords and taps nothing for you. It only takes you to the home screen: when you tap "Leave", or when Berserk mode (off by default) ends a stay in a feed. **Where the data goes:** Nowhere. It all stays on your phone. You can turn it off anytime in Android settings. Without it the rest of Tepera works.» — кнопки «I agree» / «Not now».
 - UA: те саме в `values-uk/strings.xml` (`a11y_disclosure_*`, кнопки «Погоджуюсь» / «Не зараз»).
 
-Показується як другий крок онбордингу (`AccessibilityOnboardingStep`, після Welcome у режимі v3), один раз; далі — лише з Налаштувань → Digital detox → Apps with a delay → Turn on і з перемикача режиму v3. Тим, хто оновився, — один раз з Home. Тексти тут і в застосунку мають збігатися; якщо міняєш один — міняй обидва.
+Показується як останній крок онбордингу (`AccessibilityOnboardingStep`, режим v3: Welcome → години → доступ до статистики → стрічки → розкриття; з 01.12.2026), один раз; після «Не зараз» на доступі до статистики не показується одразу, замість цього — тиха картка на Головній (`A11yPromptCard`); далі — лише з Налаштувань → Digital detox → Apps with a delay → Turn on і з перемикача режиму v3. Тим, хто оновився, — один раз з Home. Тексти тут і в застосунку мають збігатися; якщо міняєш один — міняй обидва.
 
 ## 4. Сценарій відео — як знято фактично (10.11.2026, build 37; ≈ 3 хв; English; субтитри вшиті в кадр)
 
@@ -87,7 +88,7 @@
 | # | Кадр | Субтитр (скорочено) | ~час |
 |---|---|---|---|
 | 1 | Перший запуск: Welcome | «First launch: the Welcome screen explains what Tepera is» | 7 с |
-| 2 | Розкриття (другий крок онбордингу), текст повністю на екрані | «Prominent disclosure, shown before any permission is requested» | 10 с |
+| 2 | Розкриття (останній крок онбордингу, після годин, доступу до статистики й стрічок), текст повністю на екрані | «Prominent disclosure, shown before the Accessibility permission is requested» | 10 с |
 | 3 | **Відмова:** «Not now» → вибір Calculator і Clock, Home | «"Not now" enables nothing» | 13 с |
 | 4 | **Повторне розкриття:** Налаштування → Digital detox → Apps with a delay → Accessibility → «Turn on» → те саме розкриття | «The same disclosure is shown first…» | 31 с |
 | 5 | **Згода:** «I agree» → системна сторінка «Tepera: pauses and ideas» → перемикач → діалог → «Allow» → On | «The user turns the switch on themselves» | 14 с |
