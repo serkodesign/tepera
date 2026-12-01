@@ -665,7 +665,9 @@
 
     <!-- v3.0 MVP, stage 3: onboarding L1-L2, home screen L3/L4 (Figma "App concept", page v3.0). -->
     <string name="v3_welcome_title">You do not pick up your phone by accident</string>
-    <string name="v3_welcome_body">Usually at the same hours. Tepera finds yours within a week and suggests something else then. The rest of the day it stays quiet.</string>
+    <string name="v3_welcome_body">Usually at the same hours. Tepera finds yours from your phone history and offers something else instead of the feed right then. The rest of the day it stays quiet.</string>
+    <string name="v3_welcome_example_label">Example · 23:00</string>
+    <string name="v3_welcome_example_text">Instead of the feed: a 10-minute walk, or stretch and make some tea.</string>
     <string name="v3_welcome_start">Start</string>
     <string name="v3_access_title">To find your hours, Tepera needs access to usage statistics</string>
     <string name="v3_access_sees_title">What Tepera sees</string>
@@ -685,6 +687,13 @@
     <string name="v3_dialog_close">Got it</string>
     <string name="v3_feeds_continue">Continue</string>
     <string name="v3_feeds_none">I don\'t use any of these</string>
+    <string name="v3_first_title">When do you usually scroll?</string>
+    <string name="v3_first_title_found">I already found your hours</string>
+    <string name="v3_first_found_body">From your phone history. At these times Tepera will offer something else instead of the feed.</string>
+    <string name="v3_first_ask">Pick an hour when feeds pull you in most. It starts working right away, and you can change it later.</string>
+    <string name="v3_first_peak_option">%1$s, your busiest time</string>
+    <string name="v3_first_preset_format">%1$s · %2$s</string>
+    <string name="v3_first_later">Decide later</string>
     <plurals name="v3_feeds_selected_count">
         <item quantity="one">%d app selected</item>
         <item quantity="other">%d apps selected</item>

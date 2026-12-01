@@ -682,7 +682,9 @@
 
     <!-- v3.0 MVP, Етап 3: онбординг L1–L2, головний екран L3/L4 (Figma "App concept", сторінка v3.0). -->
     <string name="v3_welcome_title">Ти береш телефон не випадково</string>
-    <string name="v3_welcome_body">Зазвичай в ті самі години. За тиждень Tepera знайде твої й запропонує щось інше саме тоді. Решту дня мовчить.</string>
+    <string name="v3_welcome_body">Зазвичай в ті самі години. Tepera знаходить твої за історією телефона й саме тоді пропонує щось інше замість стрічки. Решту дня мовчить.</string>
+    <string name="v3_welcome_example_label">Приклад · 23:00</string>
+    <string name="v3_welcome_example_text">Замість стрічки: 10 хвилин прогулянки або розтяжка й чай.</string>
     <string name="v3_welcome_start">Почати</string>
     <string name="v3_access_title">Щоб знайти твої години, потрібен доступ до статистики використання</string>
     <string name="v3_access_sees_title">Що Tepera бачить</string>
@@ -702,6 +704,13 @@
     <string name="v3_dialog_close">Зрозуміло</string>
     <string name="v3_feeds_continue">Далі</string>
     <string name="v3_feeds_none">Я такими не користуюсь</string>
+    <string name="v3_first_title">Коли ти зазвичай скролиш?</string>
+    <string name="v3_first_title_found">Твої години вже знайдено</string>
+    <string name="v3_first_found_body">За історією телефона. У цей час Tepera запропонує щось інше замість стрічки.</string>
+    <string name="v3_first_ask">Обери годину, коли стрічки затягують найбільше. Вона запрацює одразу, змінити її можна пізніше.</string>
+    <string name="v3_first_peak_option">%1$s, найбільше часу</string>
+    <string name="v3_first_preset_format">%1$s · %2$s</string>
+    <string name="v3_first_later">Вирішу пізніше</string>
     <plurals name="v3_feeds_selected_count">
         <item quantity="one">Обрано %d застосунок</item>
         <item quantity="few">Обрано %d застосунки</item>

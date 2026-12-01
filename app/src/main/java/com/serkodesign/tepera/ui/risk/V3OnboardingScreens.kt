@@ -73,6 +73,19 @@ fun V3WelcomeScreen(onStart: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyLarge
                 )
+                // Що людина отримає: приклад картки ідеї, а не абстрактна обіцянка.
+                TeperaCard {
+                    Text(
+                        text = stringResource(R.string.v3_welcome_example_label),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Text(
+                        text = stringResource(R.string.v3_welcome_example_text),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
             }
             M3Button(
                 type = M3ButtonType.Filled,
