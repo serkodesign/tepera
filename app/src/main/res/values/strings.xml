@@ -695,6 +695,9 @@
     <string name="v3_first_peak_option">%1$s, your busiest time</string>
     <string name="v3_first_preset_format">%1$s · %2$s</string>
     <string name="v3_first_later">Decide later</string>
+    <string name="v3_first_reminder_note">Tepera may remind you about this hour once, tomorrow.</string>
+    <string name="v3_day2_title">Your hour is today</string>
+    <string name="v3_day2_body">%1$s. An idea is ready for it.</string>
     <plurals name="v3_feeds_selected_count">
         <item quantity="one">%d app selected</item>
         <item quantity="other">%d apps selected</item>

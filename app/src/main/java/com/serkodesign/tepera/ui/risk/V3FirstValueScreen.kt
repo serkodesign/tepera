@@ -1,5 +1,10 @@
 package com.serkodesign.tepera.ui.risk
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,12 +30,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
+import com.serkodesign.tepera.data.Day2ReminderWorker
 import com.serkodesign.tepera.data.FoundWindowsNotifier
 import com.serkodesign.tepera.data.repository.ScanOutcome
 import com.serkodesign.tepera.domain.risk.DayType
@@ -92,6 +102,8 @@ class V3FirstValueViewModel(private val app: TeperaApp) : ViewModel() {
     fun addWindow(startMinute: Int, endMinute: Int, onAdded: () -> Unit) {
         viewModelScope.launch {
             app.riskWindowRepository.createManual(startMinute, endMinute, DayType.ALL)
+            // Одне тихе нагадування завтра (лише якщо службу доступності не ввімкнено на той момент — перевіряє сам воркер).
+            Day2ReminderWorker.schedule(app, startMinute)
             onAdded()
         }
     }
@@ -117,6 +129,25 @@ fun V3FirstValueScreen(onDone: () -> Unit) {
     val app = LocalContext.current.applicationContext as TeperaApp
     val viewModel: V3FirstValueViewModel = viewModel(factory = V3FirstValueViewModel.Factory(app))
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+
+    // Годину створюємо в будь-якому разі; дозвіл на сповіщення (Android 13+) просимо саме тут, бо лише тут зрозуміло, навіщо:
+    // одне нагадування завтра. Відмова нічого не ламає.
+    var pendingPick by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        pendingPick?.let { (s, e) -> viewModel.addWindow(s, e, onDone) }
+        pendingPick = null
+    }
+    val pick: (Int, Int) -> Unit = { s, e ->
+        val needsPermission = Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            pendingPick = s to e
+            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            viewModel.addWindow(s, e, onDone)
+        }
+    }
 
     Scaffold(containerColor = Color.Transparent) { padding ->
         if (state.loading) {
@@ -176,18 +207,22 @@ fun V3FirstValueScreen(onDone: () -> Unit) {
                         peak?.let { (s, e) ->
                             TeperaButton(
                                 text = stringResource(R.string.v3_first_peak_option, formatWindowTime(s, e)),
-                                onClick = { viewModel.addWindow(s, e, onDone) },
+                                onClick = { pick(s, e) },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
                         PRESET_HOURS.forEach { p ->
                             TeperaButton(
                                 text = stringResource(R.string.v3_first_preset_format, stringResource(p.labelRes), formatWindowTime(p.startMinute, p.endMinute)),
-                                onClick = { viewModel.addWindow(p.startMinute, p.endMinute, onDone) },
+                                onClick = { pick(p.startMinute, p.endMinute) },
                                 type = TeperaButtonType.Secondary,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
+                        Text(
+                            stringResource(R.string.v3_first_reminder_note),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
             }
