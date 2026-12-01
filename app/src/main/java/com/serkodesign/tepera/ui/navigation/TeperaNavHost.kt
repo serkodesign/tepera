@@ -125,7 +125,7 @@ import com.serkodesign.tepera.ui.risk.RiskHomeScreen
 import com.serkodesign.tepera.ui.risk.WindowWhyScreen
 import com.serkodesign.tepera.ui.risk.WindowEditorScreen
 import com.serkodesign.tepera.ui.risk.V3AccessScreen
-import com.serkodesign.tepera.ui.risk.V3FirstValueScreen
+import com.serkodesign.tepera.ui.risk.V3HoursScreen
 import com.serkodesign.tepera.ui.risk.V3WelcomeScreen
 import com.serkodesign.tepera.ui.settings.SettingsGroup
 import com.serkodesign.tepera.ui.settings.SettingsGroupScreen
@@ -178,7 +178,7 @@ private object Routes {
     const val V3_WELCOME = "v3_welcome"
     const val V3_ACCESS = "v3_access"
     const val V3_FEEDS = "v3_feeds"
-    const val V3_FIRST_VALUE = "v3_first_value"
+    const val V3_HOURS = "v3_hours"
     const val V3_WHY = "v3_why/{windowId}"
     const val V3_WINDOW_NEW = "v3_window_new"
     const val V3_WINDOW_EDIT = "v3_window_edit/{windowId}"
@@ -211,7 +211,7 @@ private object Routes {
     // (доки для них не було Figma-фрейму), тепер стилізовані за зразком уже готових екранів
     // (Налаштування/Категорії), без окремого фрейму для кожного.
     val GRADIENT_ROUTES = BOTTOM_NAV_ROUTES + setOf(
-        SETTINGS, SETTINGS_GROUP, TRACKING_SETTINGS, CATEGORIES, EXCLUSION_LIST, BACKUP_RESTORE, STATS_SHARE, ABOUT, LANGUAGE_SETTINGS, RISK_SPIKE, FEED_PICKER, FEED_OPENING, BERSERK_SETTINGS, TESTER_STATS, V3_WELCOME, V3_ACCESS, V3_FEEDS, V3_FIRST_VALUE, V3_WHY, V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATES, GATE_SCHEDULE, WIDGET_SETTINGS,
+        SETTINGS, SETTINGS_GROUP, TRACKING_SETTINGS, CATEGORIES, EXCLUSION_LIST, BACKUP_RESTORE, STATS_SHARE, ABOUT, LANGUAGE_SETTINGS, RISK_SPIKE, FEED_PICKER, FEED_OPENING, BERSERK_SETTINGS, TESTER_STATS, V3_WELCOME, V3_ACCESS, V3_FEEDS, V3_HOURS, V3_WHY, V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATES, GATE_SCHEDULE, WIDGET_SETTINGS,
         ADD_ENTRY, ADD_ENTRY_WITH_CATEGORY, EDIT_ENTRY,
         ONBOARDING, CATEGORY_ONBOARDING, ONLINE_ESTIMATE_ONBOARDING, TARGET_ONBOARDING,
         WELCOME_ONBOARDING, GATES_ONBOARDING, A11Y_ONBOARDING, GATE_PAUSE, KNOWLEDGE_BASE, KNOWLEDGE_SCROLLING, CATEGORY_HISTORY, CALENDAR
@@ -860,9 +860,9 @@ fun TeperaNavHost(
                     generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
                 }
                 androidx.activity.compose.BackHandler { activity?.finish() }
-                // Розкриття служби доступності тепер ПІСЛЯ першої цінності (доступ до статистики → стрічки → перша година),
-                // а не одразу після вітання: людина вже бачила, навіщо це, і його видно в звичайному потоці до самого дозволу.
-                V3WelcomeScreen(onStart = { navController.navigate(Routes.V3_ACCESS) })
+                // Порядок: вітання → години (працюють без дозволів) → доступ до статистики («щоб знайти ще») → стрічки →
+                // розкриття служби доступності (збірка beta) → Головна. Вітання лишається в стеку, тож «назад» веде на нього.
+                V3WelcomeScreen(onStart = { navController.navigate(Routes.V3_HOURS) })
             }
             composable(Routes.V3_ACCESS) {
                 V3AccessScreen(
@@ -888,35 +888,26 @@ fun TeperaNavHost(
                     onBack = { navController.popBackStack() },
                     onDone = {
                         onboardingScope.launch {
-                            val noFeeds = (appContext as com.serkodesign.tepera.TeperaApp).feedAppRepository.packages().isEmpty()
-                            if (noFeeds) {
-                                // Без стрічок нема чого показувати з історії й для чого обирати годину: одразу на Головну.
-                                settingsStore.setV3OnboardingSeen(true)
-                                if (!navController.popBackStack(Routes.HOME, inclusive = false)) navController.popBackStack()
-                            } else {
-                                navController.navigate(Routes.V3_FIRST_VALUE) { popUpTo(Routes.V3_FEEDS) { inclusive = true } }
-                            }
-                        }
-                    }
-                )
-            }
-            composable(Routes.V3_FIRST_VALUE) {
-                V3FirstValueScreen(
-                    onDone = {
-                        onboardingScope.launch {
                             settingsStore.setV3OnboardingSeen(true)
-                            // Збірка зі службою доступності: після першої години пропонуємо її (ідея поверх стрічки).
+                            // Збірка зі службою доступності: після годин і стрічок пропонуємо її (ідея поверх стрічки).
                             val a11yPending = com.serkodesign.tepera.util.GateAccessibility.isAvailable &&
                                 !com.serkodesign.tepera.util.A11yConsentStore.isAccepted(appContext) &&
                                 !settingsStore.a11yOnboardingSeen.first()
                             if (a11yPending) {
-                                navController.navigate(Routes.A11Y_ONBOARDING) { popUpTo(Routes.V3_FIRST_VALUE) { inclusive = true } }
+                                navController.navigate(Routes.A11Y_ONBOARDING) { popUpTo(Routes.V3_FEEDS) { inclusive = true } }
                             } else {
                                 // Завжди на Home, незалежно від того, чи Welcome ще в стеку.
                                 if (!navController.popBackStack(Routes.HOME, inclusive = false)) navController.popBackStack()
                             }
                         }
                     }
+                )
+            }
+            composable(Routes.V3_HOURS) {
+                V3HoursScreen(
+                    // Далі — доступ до статистики. Крок лишається в стеку: «назад» з доступу веде на нього, а не на вітання
+                    // (повторне підтвердження тієї самої години дубліката не створює).
+                    onDone = { navController.navigate(Routes.V3_ACCESS) }
                 )
             }
             composable(
@@ -1050,7 +1041,7 @@ private fun analyticsOnboardingStepFor(route: String): OnboardingStep? = when (r
     Routes.ONLINE_ESTIMATE_ONBOARDING -> OnboardingStep.ONLINE_ESTIMATE
     Routes.TARGET_ONBOARDING -> OnboardingStep.TARGET
     Routes.V3_FEEDS -> OnboardingStep.FEEDS
-    Routes.V3_FIRST_VALUE -> OnboardingStep.FIRST_VALUE
+    Routes.V3_HOURS -> OnboardingStep.HOURS
     Routes.ONBOARDING, Routes.V3_ACCESS -> OnboardingStep.PERMISSIONS
     Routes.GATES_ONBOARDING -> OnboardingStep.GATES
     else -> null

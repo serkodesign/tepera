@@ -37,7 +37,7 @@ fun AccessibilityDisclosureScreen(onAgree: () -> Unit, onDismiss: () -> Unit, st
                 .fillMaxSize()
                 .safeDrawingPadding()
                 .padding(horizontal = TeperaSpacing.screenHorizontal)
-                .padding(top = 24.dp, bottom = 16.dp)
+                .padding(top = 16.dp, bottom = 16.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -47,7 +47,7 @@ fun AccessibilityDisclosureScreen(onAgree: () -> Unit, onDismiss: () -> Unit, st
             ) {
                 Text(
                     text = stringResource(R.string.a11y_disclosure_title),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 DisclosureSection(R.string.a11y_disclosure_why_label, R.string.a11y_disclosure_why)
