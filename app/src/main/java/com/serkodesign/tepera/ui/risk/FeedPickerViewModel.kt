@@ -37,7 +37,27 @@ class FeedPickerViewModel(private val app: TeperaApp) : ViewModel() {
         }
     }
 
+    private var touched = false
+    private var preselected = false
+
+    /**
+     * Онбординг: підказані застосунки відмічаємо заздалегідь (людина може зняти), щоб «Далі» не вело на порожню Головну.
+     * Один раз за екран, лише поки нічого не обрано й нічого не чіпали руками.
+     */
+    fun preselectSuggestedOnce() {
+        val s = _state.value
+        if (preselected || touched || s.loading || s.suggested.isEmpty() || s.feed.isNotEmpty()) return
+        preselected = true
+        viewModelScope.launch {
+            s.apps.filter { it.packageName in s.suggested }.forEach {
+                app.feedAppRepository.setConfirmed(it.packageName, it.label, true)
+            }
+            _state.update { it.copy(feed = app.feedAppRepository.packages()) }
+        }
+    }
+
     fun toggle(info: InstalledAppInfo) {
+        touched = true
         viewModelScope.launch {
             val on = info.packageName !in _state.value.feed
             app.feedAppRepository.setConfirmed(info.packageName, info.label, on)

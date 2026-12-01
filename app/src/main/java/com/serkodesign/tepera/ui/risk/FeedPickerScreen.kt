@@ -14,6 +14,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -41,6 +43,7 @@ import com.serkodesign.tepera.ui.theme.M3ListItem
 import com.serkodesign.tepera.ui.theme.TeperaIcons
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
 import com.serkodesign.tepera.ui.theme.TeperaButton
+import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaHint
 import com.serkodesign.tepera.ui.theme.TeperaLoadingIndicator
 import com.serkodesign.tepera.ui.theme.TeperaSearchField
@@ -64,6 +67,8 @@ fun FeedPickerScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var searchFocused by remember { mutableStateOf(false) }
     val searchActive = searchFocused || query.isNotEmpty()
+    // Лише в онбордингу (є onDone): підказані застосунки вже відмічені, коли їх пораховано.
+    if (onDone != null) LaunchedEffect(state.loading, state.suggested) { viewModel.preselectSuggestedOnce() }
 
     Scaffold(containerColor = Color.Transparent) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -137,11 +142,28 @@ fun FeedPickerScreen(
                 }
             }
             if (onDone != null) {
-                TeperaButton(
-                    text = stringResource(R.string.v3_feeds_continue),
-                    onClick = onDone,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)
-                )
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (state.feed.isNotEmpty()) {
+                        Text(
+                            pluralStringResource(R.plurals.v3_feeds_selected_count, state.feed.size, state.feed.size),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
+                    }
+                    // Без жодного обраного «Далі» вела б на Головну з карткою «Обери застосунки» — людина б вважала, що все готово.
+                    TeperaButton(
+                        text = stringResource(R.string.v3_feeds_continue),
+                        onClick = onDone,
+                        enabled = state.feed.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    TeperaButton(
+                        text = stringResource(R.string.v3_feeds_none),
+                        onClick = onDone,
+                        type = TeperaButtonType.Tertiary,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }

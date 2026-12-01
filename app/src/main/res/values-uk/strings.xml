@@ -692,10 +692,22 @@
     <string name="v3_access_not_needed_title">Що не потрібно</string>
     <string name="v3_access_not_needed_body">Без геолокації й мікрофона. Спеціальні можливості — лише якщо сам увімкнеш пізніше.</string>
     <string name="v3_access_grant">Надати доступ</string>
+    <string name="v3_access_skip">Не зараз</string>
+    <string name="v3_access_steps_title">Що буде далі</string>
+    <string name="v3_access_steps_body">Відкриється системний список застосунків. Знайди в ньому Tepera, увімкни перемикач (доступ до статистики) і повернись сюди.</string>
+    <string name="v3_access_retry_title">Схоже, ще не ввімкнено</string>
+    <string name="v3_access_retry_body">У списку натисни Tepera й увімкни дозвіл. Потім повернись. Якщо не бачиш Tepera, прокрути нижче або скористайся пошуком.</string>
     <string name="v3_access_details">Що саме збирається</string>
     <string name="v3_access_details_text">Tepera читає лише час, коли застосунки з твого списку були на екрані: назву, початок і кінець. Вміст екрана не читається, усе лишається на телефоні.</string>
     <string name="v3_dialog_close">Зрозуміло</string>
     <string name="v3_feeds_continue">Далі</string>
+    <string name="v3_feeds_none">Я такими не користуюсь</string>
+    <plurals name="v3_feeds_selected_count">
+        <item quantity="one">Обрано %d застосунок</item>
+        <item quantity="few">Обрано %d застосунки</item>
+        <item quantity="many">Обрано %d застосунків</item>
+        <item quantity="other">Обрано %d застосунку</item>
+    </plurals>
     <string name="v3_home_label_observing">Спостерігаю</string>
     <string name="v3_home_label_today">Сьогодні</string>
     <string name="v3_home_day_format">День %1$d з %2$d</string>

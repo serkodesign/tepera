@@ -675,10 +675,20 @@
     <string name="v3_access_not_needed_title">What is not needed</string>
     <string name="v3_access_not_needed_body">No location, no microphone. Accessibility only if you turn it on yourself later.</string>
     <string name="v3_access_grant">Grant access</string>
+    <string name="v3_access_skip">Not now</string>
+    <string name="v3_access_steps_title">What happens next</string>
+    <string name="v3_access_steps_body">A system list of apps opens. Find Tepera in it, turn on the switch (usage access), then come back here.</string>
+    <string name="v3_access_retry_title">Doesn\'t look turned on yet</string>
+    <string name="v3_access_retry_body">In the list, tap Tepera and switch on the permission. Then come back. If you can\'t find it, scroll down or use search.</string>
     <string name="v3_access_details">What exactly is collected</string>
     <string name="v3_access_details_text">Tepera reads only when apps from your list were on screen: name, start and end. Screen content is not read; everything stays on your phone.</string>
     <string name="v3_dialog_close">Got it</string>
     <string name="v3_feeds_continue">Continue</string>
+    <string name="v3_feeds_none">I don\'t use any of these</string>
+    <plurals name="v3_feeds_selected_count">
+        <item quantity="one">%d app selected</item>
+        <item quantity="other">%d apps selected</item>
+    </plurals>
     <string name="v3_home_label_observing">Observing</string>
     <string name="v3_home_label_today">Today</string>
     <string name="v3_home_day_format">Day %1$d of %2$d</string>

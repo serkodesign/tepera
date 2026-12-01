@@ -856,6 +856,13 @@ fun TeperaNavHost(
             }
             composable(Routes.V3_ACCESS) {
                 V3AccessScreen(
+                    // «Не зараз»: онбординг закрито, Головна покаже картку «Потрібен доступ» і поверне сюди, коли людина готова.
+                    onSkip = {
+                        onboardingScope.launch {
+                            settingsStore.setV3OnboardingSeen(true)
+                            if (!navController.popBackStack(Routes.HOME, inclusive = false)) navController.popBackStack()
+                        }
+                    },
                     onGranted = {
                         // Сам екран доступу теж прибираємо зі стека: після кроку розкриття Welcome уже знятий, і без цього
                         // «Продовжити» на виборі застосунків поверталось на V3_ACCESS, який одразу відкривав вибір знову.

@@ -91,18 +91,24 @@ fun V3WelcomeScreen(onStart: () -> Unit) {
  * екран сам іде далі.
  */
 @Composable
-fun V3AccessScreen(onGranted: () -> Unit) {
+fun V3AccessScreen(onGranted: () -> Unit, onSkip: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext as TeperaApp
     var details by remember { mutableStateOf(false) }
     var resumes by remember { mutableIntStateOf(0) }
+    // Людина вже відкривала системний список, але повернулась без доступу: підказуємо, що саме шукати.
+    var openedSettings by remember { mutableStateOf(false) }
+    var returnedWithout by remember { mutableStateOf(false) }
 
     LifecycleResumeEffect(Unit) {
         resumes++
         onPauseOrDispose {}
     }
     LaunchedEffect(resumes) {
-        if (resumes > 0 && app.balanceRepository.hasUsageAccess()) onGranted()
+        if (resumes > 0) {
+            if (app.balanceRepository.hasUsageAccess()) onGranted()
+            else if (openedSettings) returnedWithout = true
+        }
     }
 
     Scaffold(containerColor = Color.Transparent) { padding ->
@@ -122,11 +128,32 @@ fun V3AccessScreen(onGranted: () -> Unit) {
                 InfoBlock(TeperaSymbols.Check, R.string.v3_access_not_needed_title, R.string.v3_access_not_needed_body)
             }
             Column(Modifier.padding(vertical = TeperaSpacing.s), verticalArrangement = Arrangement.spacedBy(TeperaSpacing.betweenButtons)) {
+                // Системний список довгий і без підказки: що саме знайти й увімкнути. Поза прокруткою, щоб було видно завжди.
+                Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.xxs)) {
+                    Text(
+                        stringResource(if (returnedWithout) R.string.v3_access_retry_title else R.string.v3_access_steps_title),
+                        color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        stringResource(if (returnedWithout) R.string.v3_access_retry_body else R.string.v3_access_steps_body),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall
+                    )
+                }
                 M3Button(
                     type = M3ButtonType.Filled,
                     size = M3ButtonSize.M,
                     text = stringResource(R.string.v3_access_grant),
-                    onClick = { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
+                    onClick = {
+                        openedSettings = true
+                        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                M3Button(
+                    type = M3ButtonType.Text,
+                    size = M3ButtonSize.S,
+                    text = stringResource(R.string.v3_access_skip),
+                    onClick = onSkip,
                     modifier = Modifier.fillMaxWidth()
                 )
                 M3Button(
