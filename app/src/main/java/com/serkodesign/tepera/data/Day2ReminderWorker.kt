@@ -13,6 +13,7 @@ import androidx.work.WorkerParameters
 import com.serkodesign.tepera.MainActivity
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
+import com.serkodesign.tepera.analytics.track
 import com.serkodesign.tepera.util.GateAccessibility
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -90,6 +91,7 @@ class Day2ReminderWorker(context: Context, params: WorkerParameters) : Coroutine
                 .build()
             try {
                 NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+                context.track(com.serkodesign.tepera.analytics.AnalyticsEvent.Day2ReminderShown)
             } catch (e: SecurityException) {
                 // Дозвіл відкликали між перевіркою й відправкою.
             }

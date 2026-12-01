@@ -868,6 +868,7 @@ fun TeperaNavHost(
                 V3AccessScreen(
                     // «Не зараз»: онбординг закрито, Головна покаже картку «Потрібен доступ» і поверне сюди, коли людина готова.
                     onSkip = {
+                        appContext.analytics.track(AnalyticsEvent.OnboardingAccessSkipped)
                         onboardingScope.launch {
                             settingsStore.setV3OnboardingSeen(true)
                             if (!navController.popBackStack(Routes.HOME, inclusive = false)) navController.popBackStack()

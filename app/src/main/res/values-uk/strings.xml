@@ -714,7 +714,7 @@
     <string name="v3_first_found_body">За історією телефона. У цей час Tepera запропонує щось інше замість стрічки.</string>
     <string name="v3_first_ask">Обери години, коли стрічки затягують найбільше, скільки потрібно. Вони запрацюють одразу, змінити їх можна пізніше.</string>
     <string name="v3_analysis_title">Що далі</string>
-    <string name="v3_analysis_body">Крім обраних тобою годин, Tepera кілька днів спостерігатиме, як ти користуєшся обраними застосунками, і потім сама запропонує, коли обмежувати до них доступ.</string>
+    <string name="v3_analysis_body">Крім обраних тобою годин, Tepera кілька днів спостерігатиме, як ти користуєшся обраними застосунками, і потім сама знайде ще години та запропонує для них ідеї.</string>
     <string name="v3_first_peak_option">%1$s, найбільше часу</string>
     <string name="v3_first_preset_format">%1$s · %2$s</string>
     <string name="v3_first_later">Вирішу пізніше</string>

@@ -10,6 +10,15 @@ fun intentionBucketFor(minutes: Int): IntentionBucket = when (minutes) {
     else -> IntentionBucket.OTHER
 }
 
+/** Кількість обраних годин → бакет (точне число назовні не йде); `auto` — години знайшла сама Tepera. */
+fun hoursChosenBucketFor(count: Int, auto: Boolean = false): HoursChosenBucket = when {
+    auto -> HoursChosenBucket.AUTO
+    count <= 0 -> HoursChosenBucket.NONE
+    count == 1 -> HoursChosenBucket.ONE
+    count == 2 -> HoursChosenBucket.TWO
+    else -> HoursChosenBucket.THREE_PLUS
+}
+
 fun puzzleTypeFor(kind: QuickPuzzles.Kind): PuzzleType = when (kind) {
     QuickPuzzles.Kind.ARITHMETIC -> PuzzleType.MATH
     QuickPuzzles.Kind.SCHULTE -> PuzzleType.SCHULTE

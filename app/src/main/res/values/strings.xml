@@ -697,7 +697,7 @@
     <string name="v3_first_found_body">From your phone history. At these times Tepera will offer something else instead of the feed.</string>
     <string name="v3_first_ask">Pick the hours when feeds pull you in most, as many as you need. They start working right away, and you can change them later.</string>
     <string name="v3_analysis_title">What happens next</string>
-    <string name="v3_analysis_body">Besides the hours you picked, Tepera will watch for a few days how you use the apps you chose, and then suggest on its own when to limit access to them.</string>
+    <string name="v3_analysis_body">Besides the hours you picked, Tepera will watch for a few days how you use the apps you chose, and then find more hours on its own and suggest ideas for them.</string>
     <string name="v3_first_peak_option">%1$s, your busiest time</string>
     <string name="v3_first_preset_format">%1$s · %2$s</string>
     <string name="v3_first_later">Decide later</string>

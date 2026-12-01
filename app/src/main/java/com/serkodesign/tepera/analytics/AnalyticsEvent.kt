@@ -21,6 +21,10 @@ enum class IntentionBucket { MIN_5, MIN_15, MIN_30, OTHER }
 enum class ConsentAnswer { YES, NO, LATER }
 enum class SoftExitOutcome { LEFT, CONTINUED }
 enum class PuzzleType { SUDOKU, MATH, SCHULTE, DIGITS, SEQUENCE, INTENTION, OTHER }
+/** Скільки годин скролінгу людина обрала на кроці онбордингу (`AUTO` — Tepera вже знайшла їх сама з історії). */
+enum class HoursChosenBucket { NONE, ONE, TWO, THREE_PLUS, AUTO }
+/** Відповідь на розкриття Спеціальних можливостей в онбордингу (увімкнення самої служби фіксує `AccessibilityServiceEnabled`). */
+enum class A11yDisclosureOutcome { AGREED, LATER }
 enum class WidgetKind {
     BUTTONS_1X1, BUTTONS_2X1, BUTTONS_4X1, ONLINE_RING, ORB, NEXT_HOUR, IDEA,
     ACTIVE_NOW, SKIP_TODAY, GATE_PAUSE, ADD_ENTRY, WEEK, PAUSES
@@ -37,6 +41,14 @@ sealed class AnalyticsEvent(
     class OnboardingStepCompleted(step: OnboardingStep) :
         AnalyticsEvent("onboarding_step_completed", Category.A_OWN_UI, mapOf("step" to step.key()))
     object OnboardingCompleted : AnalyticsEvent("onboarding_completed", Category.A_OWN_UI)
+    /** «Не зараз» на екрані доступу до статистики (людина пішла далі без дозволу). */
+    object OnboardingAccessSkipped : AnalyticsEvent("onboarding_access_skipped", Category.A_OWN_UI)
+    class OnboardingHoursChosen(bucket: HoursChosenBucket) :
+        AnalyticsEvent("onboarding_hours_chosen", Category.A_OWN_UI, mapOf("bucket" to bucket.key()))
+    class A11yDisclosureAnswered(outcome: A11yDisclosureOutcome) :
+        AnalyticsEvent("a11y_disclosure_answered", Category.A_OWN_UI, mapOf("outcome" to outcome.key()))
+    /** Одноразове нагадування наступного дня було показано (щоб порівняти з поверненнями в застосунок). */
+    object Day2ReminderShown : AnalyticsEvent("day2_reminder_shown", Category.A_OWN_UI)
     object AccessibilityServiceEnabled : AnalyticsEvent("accessibility_service_enabled", Category.A_OWN_UI)
     object UsageAccessGranted : AnalyticsEvent("usage_access_granted", Category.A_OWN_UI)
     /** Вікно скролінгу додано (замість «плану якщо-то», якого в застосунку нема). */

@@ -15,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.serkodesign.tepera.analytics.A11yDisclosureOutcome
+import com.serkodesign.tepera.analytics.AnalyticsEvent
+import com.serkodesign.tepera.analytics.track
 import com.serkodesign.tepera.util.A11yConsentStore
 import com.serkodesign.tepera.util.A11yFeatureState
 import com.serkodesign.tepera.util.GateAccessibility
@@ -152,10 +155,14 @@ fun AccessibilityOnboardingStep(settingsStore: com.serkodesign.tepera.data.local
     AccessibilityDisclosureScreen(
         onAgree = {
             A11yConsentStore.accept(context)
+            context.track(AnalyticsEvent.A11yDisclosureAnswered(A11yDisclosureOutcome.AGREED))
             GateAccessibility.openSettings(context)
             awaitingService = true
         },
-        onDismiss = onDone,
+        onDismiss = {
+            context.track(AnalyticsEvent.A11yDisclosureAnswered(A11yDisclosureOutcome.LATER))
+            onDone()
+        },
         statusMessage = if (notEnabledYet) stringResource(R.string.a11y_disclosure_not_enabled) else null
     )
 }

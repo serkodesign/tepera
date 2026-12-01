@@ -10,6 +10,10 @@ class AnalyticsEventTest {
         AnalyticsEvent.OnboardingStarted,
         AnalyticsEvent.OnboardingStepCompleted(OnboardingStep.PERMISSIONS),
         AnalyticsEvent.OnboardingCompleted,
+        AnalyticsEvent.OnboardingAccessSkipped,
+        AnalyticsEvent.OnboardingHoursChosen(HoursChosenBucket.TWO),
+        AnalyticsEvent.A11yDisclosureAnswered(A11yDisclosureOutcome.LATER),
+        AnalyticsEvent.Day2ReminderShown,
         AnalyticsEvent.AccessibilityServiceEnabled,
         AnalyticsEvent.UsageAccessGranted,
         AnalyticsEvent.WindowAdded(true),
@@ -60,7 +64,7 @@ class AnalyticsEventTest {
             ),
             b
         )
-        assertEquals(19, all.count { it.category == Category.A_OWN_UI })
+        assertEquals(23, all.count { it.category == Category.A_OWN_UI })
     }
 
     @Test
@@ -92,6 +96,15 @@ class AnalyticsEventTest {
 }
 
 class AnalyticsMappingTest {
+    @Test
+    fun hours_chosen_counts_map_to_buckets() {
+        assertEquals(HoursChosenBucket.NONE, hoursChosenBucketFor(0))
+        assertEquals(HoursChosenBucket.ONE, hoursChosenBucketFor(1))
+        assertEquals(HoursChosenBucket.TWO, hoursChosenBucketFor(2))
+        assertEquals(HoursChosenBucket.THREE_PLUS, hoursChosenBucketFor(5))
+        assertEquals(HoursChosenBucket.AUTO, hoursChosenBucketFor(0, auto = true))
+    }
+
     @Test
     fun intention_minutes_map_to_buckets() {
         assertEquals(IntentionBucket.MIN_5, intentionBucketFor(5))

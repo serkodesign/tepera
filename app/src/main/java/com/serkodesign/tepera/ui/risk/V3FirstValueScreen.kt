@@ -37,6 +37,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
+import com.serkodesign.tepera.analytics.AnalyticsEvent
+import com.serkodesign.tepera.analytics.hoursChosenBucketFor
+import com.serkodesign.tepera.analytics.track
 import com.serkodesign.tepera.data.Day2ReminderWorker
 import com.serkodesign.tepera.data.FoundWindowsNotifier
 import com.serkodesign.tepera.data.repository.ScanOutcome
@@ -101,6 +104,7 @@ class V3FirstValueViewModel(private val app: TeperaApp) : ViewModel() {
 
     /** Обрані години (одна чи кілька): ручні вікна, працюють одразу, як і створені на Головній. */
     fun addWindows(hours: List<Pair<Int, Int>>, onAdded: () -> Unit) {
+        app.track(AnalyticsEvent.OnboardingHoursChosen(hoursChosenBucketFor(hours.size)))
         viewModelScope.launch {
             hours.forEach { (s, e) -> app.riskWindowRepository.createManual(s, e, DayType.ALL) }
             // Одне тихе нагадування завтра про найранішу з обраних (лише якщо службу доступності не ввімкнено на той момент —
@@ -108,6 +112,11 @@ class V3FirstValueViewModel(private val app: TeperaApp) : ViewModel() {
             hours.minOfOrNull { it.first }?.let { Day2ReminderWorker.schedule(app, it) }
             onAdded()
         }
+    }
+
+    /** Крок пройдено без власного вибору: або години вже знайдено самою Tepera, або людина відклала. */
+    fun trackNoPick(found: Boolean) {
+        app.track(AnalyticsEvent.OnboardingHoursChosen(hoursChosenBucketFor(0, auto = found)))
     }
 
     class Factory(private val app: TeperaApp) : ViewModelProvider.Factory {
@@ -256,7 +265,7 @@ fun V3FirstValueScreen(onDone: () -> Unit) {
                 val hasPick = found.isEmpty() && selected.isNotEmpty()
                 TeperaButton(
                     text = stringResource(if (found.isNotEmpty() || hasPick) R.string.v3_feeds_continue else R.string.v3_first_later),
-                    onClick = if (hasPick) confirm else onDone,
+                    onClick = if (hasPick) confirm else ({ viewModel.trackNoPick(found.isNotEmpty()); onDone() }),
                     type = if (found.isNotEmpty() || hasPick) TeperaButtonType.Primary else TeperaButtonType.Tertiary,
                     modifier = Modifier.fillMaxWidth()
                 )
