@@ -160,10 +160,10 @@ fun RiskHomeScreen(
     // Картки-підказки (що далі, Спеціальні можливості): показуємо по одній і не поверх туру. Спочатку картки, тур — коли їх
     // закрито: три шари підказок на першому екрані забагато.
     var analysisDismissed by remember { mutableStateOf(isAnalysisHintDismissed(tutorialContext)) }
-    val showAnalysis = ready && !analysisDismissed &&
-        state.windows.any { it.isManual } && state.windows.none { !it.isManual }
     val a11yPrompt = rememberA11yPromptState()
-    val showA11yPrompt = ready && !showAnalysis && a11yPrompt.wanted
+    val showA11yPrompt = ready && a11yPrompt.wanted
+    val showAnalysis = ready && !showA11yPrompt && !analysisDismissed &&
+        state.windows.any { it.isManual } && state.windows.none { !it.isManual }
     val hintCardVisible = showAnalysis || showA11yPrompt
     LaunchedEffect(ready, hintCardVisible) {
         if (ready && !hintCardVisible && !TutorialStore.isSeen(tutorialContext, TutorialStore.HOME_CHAIN)) {
@@ -207,13 +207,13 @@ fun RiskHomeScreen(
                             }
                         }
                     }
-                    // Лише власні години й нічого знайденого самою Tepera: пояснюємо, що спостереження триває й що буде далі.
-                    if (showAnalysis) {
-                        AnalysisHintCard(onDismissed = { analysisDismissed = true })
-                    } else if (showA11yPrompt) {
-                        // Без служби доступності ідея не з'являється поверх стрічки: тихо нагадуємо, як її ввімкнути (лише beta).
-                        // Лише після того, як закрито попередню підказку: дві картки поспіль на першому екрані — забагато.
+                    // Спершу Спеціальні можливості: без служби ідея не з'являється поверх стрічки (лише beta). Наступна підказка —
+                    // лише після того, як цю закрито чи службу ввімкнено: дві картки поспіль на першому екрані — забагато.
+                    if (showA11yPrompt) {
                         A11yPromptCard(onDismiss = a11yPrompt.dismiss)
+                    } else if (showAnalysis) {
+                        // Лише власні години й нічого знайденого самою Tepera: пояснюємо, що спостереження триває й що буде далі.
+                        AnalysisHintCard(onDismissed = { analysisDismissed = true })
                     }
                     // Паузи — лише коли є що назвати, одразу під карткою ідеї.
                     // Близькість: паузи (про минуле) не пов'язані з карткою ідеї — 12 + 12 = 24 від неї.
