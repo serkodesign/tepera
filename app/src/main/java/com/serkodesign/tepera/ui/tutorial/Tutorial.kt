@@ -185,6 +185,6 @@ fun TutorialHintCard(@StringRes title: Int, @StringRes body: Int, onDismiss: () 
         body = stringResource(body),
         modifier = modifier
     ) {
-        TeperaButton(stringResource(R.string.tutorial_got_it), onClick = onDismiss, type = TeperaButtonType.Secondary)
+        TeperaButton(stringResource(R.string.tutorial_got_it), onClick = onDismiss, type = TeperaButtonType.Secondary, modifier = Modifier.weight(1f))
     }
 }

@@ -1,5 +1,6 @@
 package com.serkodesign.tepera.ui.risk
 
+import androidx.compose.ui.Modifier
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,7 +35,8 @@ fun AnalysisHintCard(onDismissed: () -> Unit) {
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_DISMISSED, true).apply()
                 onDismissed()
             },
-            type = TeperaButtonType.Secondary
+            type = TeperaButtonType.Secondary,
+            modifier = Modifier.weight(1f)
         )
     }
 }

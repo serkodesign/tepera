@@ -1,5 +1,9 @@
 package com.serkodesign.tepera.ui.risk
 
+import com.serkodesign.tepera.ui.theme.TeperaCardVariant
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -44,7 +48,6 @@ import com.serkodesign.tepera.ui.theme.M3ButtonSize
 import com.serkodesign.tepera.ui.theme.M3ButtonType
 import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.TeperaDialog
-import com.serkodesign.tepera.ui.theme.TeperaIcons
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
 
@@ -124,10 +127,14 @@ fun V3AccessScreen(onGranted: () -> Unit, onSkip: () -> Unit) {
         }
     }
 
+    val scroll = rememberScrollState()
+    // «Ще не ввімкнено» стоїть під картками: на малому екрані без прокрутки людина його не побачила б.
+    LaunchedEffect(returnedWithout) { if (returnedWithout) scroll.animateScrollTo(scroll.maxValue) }
+
     Scaffold(containerColor = Color.Transparent) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = TeperaSpacing.screenHorizontal)) {
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = TeperaSpacing.s),
+                Modifier.weight(1f).verticalScroll(scroll).padding(top = TeperaSpacing.s),
                 verticalArrangement = Arrangement.spacedBy(TeperaSpacing.betweenCards)
             ) {
                 Text(
@@ -136,22 +143,22 @@ fun V3AccessScreen(onGranted: () -> Unit, onSkip: () -> Unit) {
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.semantics { heading() }
                 )
-                InfoBlock(TeperaIcons.Smartphone, R.string.v3_access_sees_title, R.string.v3_access_sees_body)
-                InfoBlock(TeperaSymbols.PhonelinkOff, R.string.v3_access_lives_title, R.string.v3_access_lives_body)
-                InfoBlock(TeperaSymbols.Check, R.string.v3_access_not_needed_title, R.string.v3_access_not_needed_body)
-            }
-            Column(Modifier.padding(vertical = TeperaSpacing.s), verticalArrangement = Arrangement.spacedBy(TeperaSpacing.betweenButtons)) {
-                // Системний список довгий і без підказки: що саме знайти й увімкнути. Поза прокруткою, щоб було видно завжди.
-                Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.xxs)) {
-                    Text(
-                        stringResource(if (returnedWithout) R.string.v3_access_retry_title else R.string.v3_access_steps_title),
-                        color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall
-                    )
-                    Text(
-                        stringResource(if (returnedWithout) R.string.v3_access_retry_body else R.string.v3_access_steps_body),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall
+                // Картки — одна група з тим самим кроком 6dp, що списки в Налаштуваннях і на виборі застосунків.
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // Довідкове, не дія: перша картка того ж вигляду, тап відкриває пояснення.
+                    InfoBlock(TeperaSymbols.Info, R.string.v3_access_details, onClick = { details = true })
+                    InfoBlock(TeperaSymbols.Smartphone, R.string.v3_access_sees_title, R.string.v3_access_sees_body)
+                    InfoBlock(TeperaSymbols.PhonelinkOff, R.string.v3_access_lives_title, R.string.v3_access_lives_body)
+                    InfoBlock(TeperaSymbols.Check, R.string.v3_access_not_needed_title, R.string.v3_access_not_needed_body)
+                    // Системний список довгий і без підказки: що саме знайти й увімкнути. Прокручується разом із картками.
+                    InfoBlock(
+                        TeperaSymbols.ChevronRight,
+                        if (returnedWithout) R.string.v3_access_retry_title else R.string.v3_access_steps_title,
+                        if (returnedWithout) R.string.v3_access_retry_body else R.string.v3_access_steps_body
                     )
                 }
+            }
+            Column(Modifier.padding(vertical = TeperaSpacing.s), verticalArrangement = Arrangement.spacedBy(TeperaSpacing.betweenButtons)) {
                 M3Button(
                     type = M3ButtonType.Filled,
                     size = M3ButtonSize.M,
@@ -167,13 +174,6 @@ fun V3AccessScreen(onGranted: () -> Unit, onSkip: () -> Unit) {
                     size = M3ButtonSize.S,
                     text = stringResource(R.string.v3_access_skip),
                     onClick = onSkip,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                M3Button(
-                    type = M3ButtonType.Text,
-                    size = M3ButtonSize.S,
-                    text = stringResource(R.string.v3_access_details),
-                    onClick = { details = true },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -196,18 +196,26 @@ fun V3AccessScreen(onGranted: () -> Unit, onSkip: () -> Unit) {
  * `titleSmall` + пояснення `bodySmall` у картці `M3Card`.
  */
 @Composable
-private fun InfoBlock(icon: ImageVector, titleRes: Int, bodyRes: Int) {
-    TeperaCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(TeperaSpacing.m), verticalAlignment = Alignment.Top) {
+private fun InfoBlock(icon: ImageVector, titleRes: Int, bodyRes: Int? = null, onClick: (() -> Unit)? = null) {
+    val clickable = if (onClick == null) Modifier else
+        Modifier.clip(RoundedCornerShape(TeperaCardVariant.Standard.radius)).clickable(role = Role.Button, onClick = onClick)
+    TeperaCard(modifier = clickable) {
+        Row(horizontalArrangement = Arrangement.spacedBy(TeperaSpacing.m), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                // Білий 15% — за рішенням власника.
+                Modifier.size(36.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TeperaSpacing.xxs)) {
                 Text(stringResource(titleRes), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(bodyRes), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                bodyRes?.let {
+                    Text(stringResource(it), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            if (onClick != null) {
+                Icon(TeperaSymbols.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

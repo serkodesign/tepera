@@ -1,5 +1,6 @@
 package com.serkodesign.tepera.ui.risk
 
+import androidx.compose.ui.Modifier
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -37,8 +38,8 @@ fun A11yPromptCard(onDismiss: () -> Unit) {
         title = stringResource(R.string.a11y_prompt_title),
         body = stringResource(R.string.a11y_prompt_body)
     ) {
-        TeperaButton(text = stringResource(R.string.a11y_prompt_dismiss), onClick = onDismiss, type = TeperaButtonType.Tertiary)
-        TeperaButton(text = stringResource(R.string.a11y_prompt_enable), onClick = request)
+        TeperaButton(text = stringResource(R.string.a11y_prompt_dismiss), onClick = onDismiss, type = TeperaButtonType.Secondary, modifier = Modifier.weight(1f))
+        TeperaButton(text = stringResource(R.string.a11y_prompt_enable), onClick = request, modifier = Modifier.weight(1f))
     }
 }
 
