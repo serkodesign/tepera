@@ -695,7 +695,7 @@
     <string name="v3_first_title">When do you usually scroll?</string>
     <string name="v3_first_ask">Pick the hours when feeds pull you in most, as many as you need. You can change them later.</string>
     <string name="v3_analysis_title">What happens next</string>
-    <string name="v3_analysis_body">Besides the hours you picked, Tepera will watch for a few days how you use the apps you chose, and then find more hours on its own and suggest ideas for them.</string>
+    <string name="v3_analysis_body">Tepera will watch for a few days, then suggest more hours and ideas.</string>
     <string name="v3_first_preset_format">%1$s · %2$s</string>
     <string name="v3_first_later">Decide later</string>
     <string name="v3_first_other_time">Other time…</string>
