@@ -1,5 +1,7 @@
 package com.serkodesign.tepera.ui.gates
 
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -134,6 +136,8 @@ fun GatesScreen(
     var searchFocused by remember { mutableStateOf(false) }
     // Пошук активний (в фокусі або є запит) — решта екрана зникає, видача одразу під полем (M3 expanded search).
     val searchActive = searchFocused || query.isNotEmpty()
+    // Рядки під липким пошуком — джерела його розмиття.
+    val searchHaze = remember { HazeState() }
     var pendingApp by remember { mutableStateOf<InstalledAppInfo?>(null) }
     var instructionApp by remember { mutableStateOf<InstalledAppInfo?>(null) }
     var pinFailed by remember { mutableStateOf(false) }
@@ -228,7 +232,8 @@ fun GatesScreen(
                             placeholder = stringResource(R.string.search_apps_placeholder),
                             modifier = Modifier.padding(vertical = 8.dp),
                             active = searchActive,
-                            onFocusChange = { searchFocused = it }
+                            onFocusChange = { searchFocused = it },
+                            hazeState = searchHaze
                         )
                     }
 
@@ -260,30 +265,34 @@ fun GatesScreen(
 
                     // Розділ «Застосунки з затримкою» (і порожній стан) не показуємо, поки там нема жодного застосунку.
                     if (visibleGates.isNotEmpty()) {
-                        item { GlassSectionHeader(stringResource(R.string.gates_section_active)) }
+                        item { Box(Modifier.hazeSource(searchHaze)) { GlassSectionHeader(stringResource(R.string.gates_section_active)) } }
                     }
                     items(visibleGates, key = { it.gate.packageName }) { gateState ->
-                        GateRow(
-                            gateState = gateState,
-                            onMarkHandled = { viewModel.markOriginalIconHandled(gateState.gate.packageName) },
-                            onRemove = { viewModel.removeGate(gateState.gate.packageName) },
-                            onDelayChange = { viewModel.setDelaySeconds(gateState.gate.packageName, it) }
-                        )
+                        Box(Modifier.hazeSource(searchHaze)) {
+                            GateRow(
+                                gateState = gateState,
+                                onMarkHandled = { viewModel.markOriginalIconHandled(gateState.gate.packageName) },
+                                onRemove = { viewModel.removeGate(gateState.gate.packageName) },
+                                onDelayChange = { viewModel.setDelaySeconds(gateState.gate.packageName, it) }
+                            )
+                        }
                     }
 
                     if (!searchActive || visibleApps.isNotEmpty()) {
-                        item { GlassSectionHeader(stringResource(R.string.gates_section_add)) }
+                        item { Box(Modifier.hazeSource(searchHaze)) { GlassSectionHeader(stringResource(R.string.gates_section_add)) } }
                     }
                     items(visibleApps, key = { it.packageName }) { app ->
-                        GlassRow(
-                            label = app.label,
-                            onClick = { pendingApp = app },
-                            leading = { AppIcon(app) },
-                            // "+" справа — підказка, що тап додає застосунок (весь рядок клікабельний, іконка декоративна).
-                            trailing = {
-                                Icon(TeperaSymbols.Add, contentDescription = null, tint = TeperaPalette.buttonBrand)
-                            }
-                        )
+                        Box(Modifier.hazeSource(searchHaze)) {
+                            GlassRow(
+                                label = app.label,
+                                onClick = { pendingApp = app },
+                                leading = { AppIcon(app) },
+                                // "+" справа — підказка, що тап додає застосунок (весь рядок клікабельний, іконка декоративна).
+                                trailing = {
+                                    Icon(TeperaSymbols.Add, contentDescription = null, tint = TeperaPalette.buttonBrand)
+                                }
+                            )
+                        }
                     }
                 }
             }

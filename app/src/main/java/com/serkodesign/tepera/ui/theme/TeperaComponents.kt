@@ -1,5 +1,9 @@
 package com.serkodesign.tepera.ui.theme
 
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.asPaddingValues
@@ -733,8 +737,29 @@ fun TeperaSearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
     active: Boolean = false,
-    onFocusChange: (Boolean) -> Unit = {}
+    onFocusChange: (Boolean) -> Unit = {},
+    hazeState: HazeState? = null
 ) {
+    // Матове скло під полем, коли список проїжджає під ним: непрозора підкладка кольору теми ховає чіткий
+    // оригінал, поверх — розмиті рядки (джерела — [hazeState]) і напівпрозора заливка поля.
+    val isDark = TeperaPalette.colors.isDark
+    val backdrop = TeperaPalette.colors.backgroundTop ?: MaterialTheme.colorScheme.background
+    val fill = when {
+        isDark -> Color.White.copy(alpha = 0.10f)
+        hazeState != null -> TeperaPalette.cardActive.copy(alpha = 0.65f)
+        else -> TeperaPalette.cardActive
+    }
+    val blur = if (hazeState == null) Modifier else Modifier.hazeEffect(
+        state = hazeState,
+        style = HazeStyle(
+            backgroundColor = backdrop,
+            tint = null,
+            blurRadius = 24.dp,
+            noiseFactor = 0f,
+            // Де розмиття недоступне (старі Android) — майже непрозора підкладка, щоб текст не проглядав.
+            fallbackTint = HazeTint(backdrop.copy(alpha = 0.95f))
+        )
+    )
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val focusSink = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -755,7 +780,8 @@ fun TeperaSearchField(
             .clip(RoundedCornerShape(28.dp))
             // Білий, як картки (cardActive): у світлій темі — білий, у темній — колір карток, а не сірий inputSurface.
             // Темна тема (за рішенням власника): білий 10% замість кольору карток.
-            .background(if (TeperaPalette.colors.isDark) Color.White.copy(alpha = 0.10f) else TeperaPalette.cardActive)
+            .then(blur)
+            .background(fill)
             .padding(start = 16.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)

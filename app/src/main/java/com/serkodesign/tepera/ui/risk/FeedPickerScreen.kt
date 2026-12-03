@@ -1,5 +1,7 @@
 package com.serkodesign.tepera.ui.risk
 
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +71,8 @@ fun FeedPickerScreen(
     val searchActive = searchFocused || query.isNotEmpty()
     // Лише в онбордингу (є onDone): підказані застосунки вже відмічені, коли їх пораховано.
     if (onDone != null) LaunchedEffect(state.loading, state.suggested) { viewModel.preselectSuggestedOnce() }
+    // Рядки під липким пошуком — джерела його розмиття.
+    val searchHaze = remember { HazeState() }
 
     Scaffold(containerColor = Color.Transparent) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -116,27 +120,27 @@ fun FeedPickerScreen(
                         }
                         // Пошук і список застосунків — нижче налаштувань; у списку, щоб прокручувались разом.
                         stickyHeader(key = "search") {
-                            // Без власного фону: колір теми не збігається з градієнтом екрана й вигляд плашки під полем.
                             TeperaSearchField(
                                 query = query,
                                 onQueryChange = { query = it },
                                 placeholder = stringResource(R.string.search_apps_placeholder),
                                 modifier = Modifier.padding(vertical = 8.dp),
                                 active = searchActive,
-                                onFocusChange = { searchFocused = it }
+                                onFocusChange = { searchFocused = it },
+                                hazeState = searchHaze
                             )
                         }
                         if (selected.isNotEmpty()) {
-                            item { GlassSectionHeader(stringResource(R.string.v3_feed_section_selected)) }
-                            items(selected, key = { "sel_" + it.packageName }) { FeedRow(it, it.packageName in state.feed) { viewModel.toggle(it) } }
+                            item { Box(Modifier.hazeSource(searchHaze)) { GlassSectionHeader(stringResource(R.string.v3_feed_section_selected)) } }
+                            items(selected, key = { "sel_" + it.packageName }) { Box(Modifier.hazeSource(searchHaze)) { FeedRow(it, it.packageName in state.feed) { viewModel.toggle(it) } } }
                         }
                         if (suggested.isNotEmpty()) {
-                            item { GlassSectionHeader(stringResource(R.string.v3_feed_section_suggested)) }
-                            items(suggested, key = { "s_" + it.packageName }) { FeedRow(it, it.packageName in state.feed) { viewModel.toggle(it) } }
+                            item { Box(Modifier.hazeSource(searchHaze)) { GlassSectionHeader(stringResource(R.string.v3_feed_section_suggested)) } }
+                            items(suggested, key = { "s_" + it.packageName }) { Box(Modifier.hazeSource(searchHaze)) { FeedRow(it, it.packageName in state.feed) { viewModel.toggle(it) } } }
                         }
                         if (others.isNotEmpty()) {
-                            item { GlassSectionHeader(stringResource(R.string.v3_feed_section_all)) }
-                            items(others, key = { it.packageName }) { FeedRow(it, it.packageName in state.feed) { viewModel.toggle(it) } }
+                            item { Box(Modifier.hazeSource(searchHaze)) { GlassSectionHeader(stringResource(R.string.v3_feed_section_all)) } }
+                            items(others, key = { it.packageName }) { Box(Modifier.hazeSource(searchHaze)) { FeedRow(it, it.packageName in state.feed) { viewModel.toggle(it) } } }
                         }
                     }
                 }

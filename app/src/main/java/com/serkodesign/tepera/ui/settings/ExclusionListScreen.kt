@@ -1,5 +1,7 @@
 package com.serkodesign.tepera.ui.settings
 
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.Image
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -76,23 +78,13 @@ fun ExclusionListScreen(
     var searchFocused by remember { mutableStateOf(false) }
     // Пошук активний (в фокусі або є запит) — решта екрана зникає, видача одразу під полем (M3 expanded search).
     val searchActive = searchFocused || query.isNotEmpty()
+    // Рядки під липким пошуком — джерела його розмиття.
+    val searchHaze = remember { HazeState() }
 
     Scaffold(containerColor = Color.Transparent) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             if (!searchActive) {
                 GlassScreenHeader(title = stringResource(R.string.exclusion_list_screen_title), onBack = onBack)
-            }
-
-            // Пошук — закріплений угорі (поза списком, що прокручується): швидко знайти застосунок серед сотні.
-            if (!loading && apps.isNotEmpty()) {
-                TeperaSearchField(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = stringResource(R.string.search_apps_placeholder),
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    active = searchActive,
-                    onFocusChange = { searchFocused = it }
-                )
             }
 
             when {
@@ -122,10 +114,22 @@ fun ExclusionListScreen(
                                 )
                             }
                         }
+                        // Пошук — під підказкою, липкий (як на інших екранах із пошуком).
+                        stickyHeader(key = "search") {
+                            TeperaSearchField(
+                                query = query,
+                                onQueryChange = { query = it },
+                                placeholder = stringResource(R.string.search_apps_placeholder),
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                active = searchActive,
+                                onFocusChange = { searchFocused = it },
+                                hazeState = searchHaze
+                            )
+                        }
                         if (excluded.isNotEmpty()) {
-                            item { GlassSectionHeader(stringResource(R.string.exclusion_list_section_excluded)) }
+                            item { Box(Modifier.hazeSource(searchHaze)) { GlassSectionHeader(stringResource(R.string.exclusion_list_section_excluded)) } }
                             items(excluded, key = { it.packageName }) { app ->
-                                AppRow(app = app, isExcluded = true, onToggle = { viewModel.setExcluded(app, false) })
+                                Box(Modifier.hazeSource(searchHaze)) { AppRow(app = app, isExcluded = true, onToggle = { viewModel.setExcluded(app, false) }) }
                             }
                         }
                         if (excluded.isEmpty() && others.isEmpty()) {
@@ -138,9 +142,9 @@ fun ExclusionListScreen(
                                 )
                             }
                         } else if (others.isNotEmpty()) {
-                            item { GlassSectionHeader(stringResource(R.string.exclusion_list_section_all)) }
+                            item { Box(Modifier.hazeSource(searchHaze)) { GlassSectionHeader(stringResource(R.string.exclusion_list_section_all)) } }
                             items(others, key = { it.packageName }) { app ->
-                                AppRow(app = app, isExcluded = false, onToggle = { viewModel.setExcluded(app, true) })
+                                Box(Modifier.hazeSource(searchHaze)) { AppRow(app = app, isExcluded = false, onToggle = { viewModel.setExcluded(app, true) }) }
                             }
                         }
                     }
