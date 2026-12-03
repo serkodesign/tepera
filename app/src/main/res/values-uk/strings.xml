@@ -710,7 +710,7 @@
     <string name="v3_feeds_continue">Далі</string>
     <string name="v3_feeds_none">Я такими не користуюсь</string>
     <string name="v3_first_title">Коли ти зазвичай скролиш?</string>
-    <string name="v3_first_ask">Обери години, коли стрічки затягують найбільше, скільки потрібно. Вони запрацюють одразу, змінити їх можна пізніше.</string>
+    <string name="v3_first_ask">Обери години, коли стрічки затягують найбільше, скільки потрібно. Змінити їх можна пізніше.</string>
     <string name="v3_analysis_title">Що далі</string>
     <string name="v3_analysis_body">Крім обраних тобою годин, Tepera кілька днів спостерігатиме, як ти користуєшся обраними застосунками, і потім сама знайде ще години та запропонує для них ідеї.</string>
     <string name="v3_first_preset_format">%1$s · %2$s</string>
@@ -732,6 +732,9 @@
     <string name="v3_home_label_observing">Спостерігаю</string>
     <string name="v3_home_label_today">Сьогодні</string>
     <string name="v3_home_day_format">День %1$d з %2$d</string>
+    <string name="v3_home_show_time_title">Показати, скільки часу йде на стрічки</string>
+    <string name="v3_home_show_time_body">Для цього Tepera потрібен доступ до статистики. Далі обереш, які застосунки вважати стрічками.</string>
+    <string name="v3_home_show_time_action">Показати</string>
     <string name="v3_home_need_access_title">Потрібен доступ до статистики</string>
     <string name="v3_home_need_access_body">Без нього Tepera не бачить, коли ти у стрічках.</string>
     <string name="v3_home_need_feeds_title">Обери застосунки-стрічки</string>
@@ -1004,23 +1007,6 @@
     <string name="widget_preview_online_value">2:10 год</string>
     <string name="widget_preview_orb_value">5:40</string>
     <!-- 1.2.1: вікно «Що змінилось» для оновлених користувачів (відносно 1.0.5) -->
-    <string name="whats_new_title">Tepera стала іншою</string>
-    <string name="whats_new_intro">Ми багато змінили з версії 1.0.5. Коротко:</string>
-    <string name="whats_new_home_lead">Нова Головна</string>
-    <string name="whats_new_home_body">картка наступної години скролінгу, сьогоднішні години й тиждень коротко.</string>
-    <string name="whats_new_hours_lead">Години скролінгу</string>
-    <string name="whats_new_hours_body">ти обираєш застосунки-стрічки й години, коли зазвичай застрягаєш у скролінгу.</string>
-    <string name="whats_new_pause_lead">М’яка пауза в момент відкриття стрічки</string>
-    <string name="whats_new_pause_body">підказка, приглушення екрана й, за бажанням, Берсерк-режим з екраном блоку для стрічок. Потрібен дозвіл Спеціальних можливостей — необов’язковий, вирішуєш сам.</string>
-    <string name="whats_new_detox_lead">Цифровий детокс у Налаштуваннях</string>
-    <string name="whats_new_detox_body">відстеження, застосунки з затримкою, налаштування приглушення.</string>
-    <string name="whats_new_stats_lead">Оновлена Статистика</string>
-    <string name="whats_new_stats_body">вчорашній день стрічкою, окремий рядок «Решта дня».</string>
-    <string name="whats_new_look_lead">Оформлення</string>
-    <string name="whats_new_look_body">світла й темна теми, тема за часом доби, настрій «Світанок».</string>
-    <string name="whats_new_widgets_lead">Віджетів стало менше, але кращих</string>
-    <string name="whats_new_widgets_body">кілька старих віджетів зникли.</string>
-    <string name="whats_new_confirm">Зрозуміло</string>
 
     <!-- Туторіал підказками (14.11.2026) -->
     <string name="tutorial_step_counter">%1$d з %2$d</string>

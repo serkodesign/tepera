@@ -209,7 +209,11 @@ fun RiskWindowCard(window: RiskWindowUi, onOpenWhy: () -> Unit, modifier: Modifi
         else -> recurrence
     }
     val part = stringResource(partOfDayRes(window.partOfDay))
-    val meta = if (window.appLabels.isEmpty()) {
+    // Своя година, про яку ще нема жодних даних (напр. без доступу до статистики): «0 хв» і порожні крапки вводили б в оману.
+    val noData = window.isManual && window.observedDays == 0
+    val meta = if (noData) {
+        part
+    } else if (window.appLabels.isEmpty()) {
         stringResource(R.string.v3_card_meta_no_apps, part, window.avgMinutes)
     } else {
         stringResource(R.string.v3_card_meta_format, part, window.appLabels.joinToString(", "), window.avgMinutes)
@@ -248,7 +252,7 @@ fun RiskWindowCard(window: RiskWindowUi, onOpenWhy: () -> Unit, modifier: Modifi
             ) {
                 // Без Spacer із вагою: він ділив би вільне місце навпіл із бейджем і обрізав його («4 з 7 днів» → «4 з 7»).
                 M3RecurrenceBadge(chip, modifier = Modifier.weight(1f, fill = false).padding(end = TeperaSpacing.m))
-                if (!window.isDisabled && window.dots.isNotEmpty()) M3RecurrenceDots(window.dots, dotsDescription)
+                if (!noData && !window.isDisabled && window.dots.isNotEmpty()) M3RecurrenceDots(window.dots, dotsDescription)
             }
         }
         if (window.isDisabled) {

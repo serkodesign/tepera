@@ -186,12 +186,15 @@ fun RiskHomeScreen(
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when {
                         state.loading -> HomeSkeleton()
-                        !state.hasAccess -> NoticeCard(
-                            R.string.v3_home_need_access_title, R.string.v3_home_need_access_body, R.string.v3_access_grant, onOpenAccess
-                        )
-                        state.feedCount == 0 -> NoticeCard(
-                            R.string.v3_home_need_feeds_title, R.string.v3_home_need_feeds_body, R.string.v3_feed_picker_action, onOpenFeedPicker
-                        )
+                        // Без доступу чи стрічок: обрана година вже видима, а під нею — тиха пропозиція, що це відкриє.
+                        !state.hasAccess || state.feedCount == 0 -> {
+                            if (heroWindow != null && heroOcc != null) NextHourCard(heroWindow, heroOcc, now, logicalToday)
+                            if (!state.hasAccess) NoticeCard(
+                                R.string.v3_home_show_time_title, R.string.v3_home_show_time_body, R.string.v3_home_show_time_action, onOpenAccess
+                            ) else NoticeCard(
+                                R.string.v3_home_need_feeds_title, R.string.v3_home_need_feeds_body, R.string.v3_feed_picker_action, onOpenFeedPicker
+                            )
+                        }
                         observing -> ObservingContent(
                             state, categories, onAddWindow, vm::addManualWindow, Modifier.tutorialTarget(targets, "observing")
                         )
@@ -224,13 +227,13 @@ fun RiskHomeScreen(
                     }
                 }
             }
-            if (ready) {
+            if (ready || (!state.loading && state.windows.isNotEmpty())) {
                 // 2. Години скролінгу каруселлю з «+»: ручні вікна видно й у тиждень спостереження.
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.padding(horizontal = 16.dp)) {
                         WindowsHeader(onAddWindow, addModifier = Modifier.tutorialTarget(targets, "add"))
                     }
-                    if (state.windows.isEmpty() && !observing) {
+                    if (ready && state.windows.isEmpty() && !observing) {
                         Text(
                             stringResource(if (state.disabledWindows.isNotEmpty()) R.string.v3_windows_all_off else R.string.v3_windows_empty),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -171,13 +171,9 @@ class SettingsStore(private val context: Context) {
     val widgetSuggestionSeen: Flow<Boolean> = context.settingsDataStore.data
         .map { it[WIDGET_SUGGESTION_SEEN_KEY] ?: false }
 
-    /** 1.2.1: вікно «Що змінилось» для оновлених користувачів показується рівно раз. */
+    /** Прапорець колишнього вікна «Що змінилось» 1.2.1: лише читається, щоб відрізнити тих, хто оновився з 1.1+ (TutorialStore). */
     val whatsNew121Seen: Flow<Boolean> = context.settingsDataStore.data
         .map { it[WHATS_NEW_121_SEEN_KEY] ?: false }
-
-    suspend fun setWhatsNew121Seen() {
-        context.settingsDataStore.edit { it[WHATS_NEW_121_SEEN_KEY] = true }
-    }
 
     suspend fun setWidgetSuggestionSeen() {
         context.settingsDataStore.edit { it[WIDGET_SUGGESTION_SEEN_KEY] = true }

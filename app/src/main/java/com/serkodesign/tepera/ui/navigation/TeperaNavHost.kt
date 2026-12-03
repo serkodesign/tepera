@@ -506,23 +506,7 @@ fun TeperaNavHost(
                     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize())
                 } else if (BuildConfig.V3_MVP && v3Mode == true) {
                     val v3Seen by settingsStore.v3OnboardingSeen.collectAsState(initial = null)
-                    // 1.2.1: оновленим користувачам спершу «Що змінилось», потім звичайний хід (вітання/онбординг).
-                    val whatsNewSeen by settingsStore.whatsNew121Seen.collectAsState(initial = null)
-                    val isUpdatedInstall = remember {
-                        runCatching {
-                            val info = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
-                            info.lastUpdateTime > info.firstInstallTime
-                        }.getOrDefault(false)
-                    }
-                    val whatsNewScope = rememberCoroutineScope()
-                    // Свіжа установка: нічого показувати, лише закриваємо прапорець.
-                    LaunchedEffect(whatsNewSeen) { if (whatsNewSeen == false && !isUpdatedInstall) settingsStore.setWhatsNew121Seen() }
-                    if (whatsNewSeen == false && isUpdatedInstall) {
-                        com.serkodesign.tepera.ui.onboarding.WhatsNewDialog(
-                            onDismiss = { whatsNewScope.launch { settingsStore.setWhatsNew121Seen() } }
-                        )
-                    }
-                    LaunchedEffect(v3Seen, whatsNewSeen) { if (v3Seen == false && whatsNewSeen == true) navController.navigate(Routes.V3_WELCOME) }
+                    LaunchedEffect(v3Seen) { if (v3Seen == false) navController.navigate(Routes.V3_WELCOME) }
                     // Той, хто вже пройшов онбординг до появи кроку з розкриттям, бачить його один раз (без згоди й без «Не зараз» раніше).
                     val a11ySeen by settingsStore.a11yOnboardingSeen.collectAsState(initial = true)
                     LaunchedEffect(v3Seen, a11ySeen) {
@@ -589,7 +573,7 @@ fun TeperaNavHost(
                         val a11yPending = com.serkodesign.tepera.util.GateAccessibility.isAvailable &&
                             !settingsStore.a11yOnboardingSeen.first() &&
                             !com.serkodesign.tepera.util.A11yConsentStore.isAccepted(appContext)
-                        settingsStore.v3OnboardingSeen.first() && settingsStore.whatsNew121Seen.first() && !a11yPending
+                        settingsStore.v3OnboardingSeen.first() && !a11yPending
                     } else {
                         nextOnboardingRoute(settingsStore, balanceRepository, appContext) == null
                     }
@@ -860,8 +844,8 @@ fun TeperaNavHost(
                     generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
                 }
                 androidx.activity.compose.BackHandler { activity?.finish() }
-                // Порядок: вітання → години (працюють без дозволів) → доступ до статистики («щоб знайти ще») → стрічки →
-                // розкриття служби доступності (збірка beta) → Головна. Вітання лишається в стеку, тож «назад» веде на нього.
+                // Порядок (варіант «пізні дозволи»): вітання → години → Головна. Доступ до статистики й стрічки людина відкриває
+                // сама з картки на Головній, службу доступності пропонує тиха картка там же. «Назад» з годин веде на вітання.
                 V3WelcomeScreen(onStart = { navController.navigate(Routes.V3_HOURS) })
             }
             composable(Routes.V3_ACCESS) {
@@ -908,9 +892,15 @@ fun TeperaNavHost(
             }
             composable(Routes.V3_HOURS) {
                 V3HoursScreen(
-                    // Далі — доступ до статистики. Крок лишається в стеку: «назад» з доступу веде на нього, а не на вітання
-                    // (повторне підтвердження тієї самої години дубліката не створює).
-                    onDone = { navController.navigate(Routes.V3_ACCESS) },
+                    // Онбординг завершено тут, без жодного дозволу на статистику.
+                    onDone = {
+                        onboardingScope.launch {
+                            // Спершу «розкриття побачене»: інакше Головна сама перекинула б на крок служби доступності.
+                            settingsStore.setA11yOnboardingSeen()
+                            settingsStore.setV3OnboardingSeen(true)
+                            navController.popBackStack(Routes.HOME, inclusive = false)
+                        }
+                    },
                     onOtherTime = { navController.navigate(Routes.V3_WINDOW_NEW) }
                 )
             }
