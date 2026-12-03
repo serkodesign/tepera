@@ -211,13 +211,8 @@ fun RiskWindowCard(window: RiskWindowUi, onOpenWhy: () -> Unit, modifier: Modifi
     val part = stringResource(partOfDayRes(window.partOfDay))
     // Своя година, про яку ще нема жодних даних (напр. без доступу до статистики): «0 хв» і порожні крапки вводили б в оману.
     val noData = window.isManual && window.observedDays == 0
-    val meta = if (noData) {
-        part
-    } else if (window.appLabels.isEmpty()) {
-        stringResource(R.string.v3_card_meta_no_apps, part, window.avgMinutes)
-    } else {
-        stringResource(R.string.v3_card_meta_format, part, window.appLabels.joinToString(", "), window.avgMinutes)
-    }
+    val meta = if (noData || window.appLabels.isEmpty()) part
+    else stringResource(R.string.v3_card_meta_format, part, window.appLabels.joinToString(", "))
     val applicable = window.dots.count { it != DotState.NOT_APPLICABLE }
     val dotsDescription = stringResource(R.string.v3_card_dots_cd, window.dots.count { it == DotState.HIT }, applicable)
     // Дизайн-система v3.1 (3.3 плану): M3Card, час titleLarge + бейдж повторюваності праворуч, мета bodySmall і крапки
@@ -241,7 +236,8 @@ fun RiskWindowCard(window: RiskWindowUi, onOpenWhy: () -> Unit, modifier: Modifi
                 Spacer(Modifier.weight(1f))
                 Icon(TeperaSymbols.ChevronRight, contentDescription = null, tint = secondary, modifier = Modifier.size(24.dp))
             }
-            Text(meta, style = MaterialTheme.typography.bodySmall, color = secondary)
+            if (noData) Text(meta, style = MaterialTheme.typography.bodyMedium, color = secondary)
+            else FactChip(meta, stringResource(R.string.v3_card_avg_value, window.avgMinutes), Modifier.padding(top = TeperaSpacing.s))
             // Бейдж повторюваності — в одному рядку з крапками, а не поруч із часом (специфікація 3.3): картки каруселі
             // вузькі (~260dp), і в одному ряді з часом і шевроном бейдж обрізається. Без FlowRow: карусель вирівнює
             // висоту через IntrinsicSize.Max, а FlowRow дає для нього хибну висоту (картка обрізалась знизу).

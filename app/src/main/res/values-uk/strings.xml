@@ -761,8 +761,8 @@
     <string name="v3_windows_empty">Стабільних годин не знайшов, і це нормально. Перевірю ще тиждень.</string>
     <string name="v3_card_recurrence_days">%1$d з %2$d днів</string>
     <string name="v3_card_recurrence_weekdays">%1$d з %2$d буднів</string>
-    <string name="v3_card_meta_format">%1$s · %2$s · ~%3$d хв</string>
-    <string name="v3_card_meta_no_apps">%1$s · ~%2$d хв</string>
+    <string name="v3_card_meta_format">%1$s · %2$s</string>
+    <string name="v3_card_avg_value">~%1$d хв</string>
     <string name="v3_card_no_plan">Плану ще немає</string>
     <string name="v3_part_morning">Вранці</string>
     <string name="v3_part_lunch">Обід</string>
@@ -1003,7 +1003,8 @@
     <string name="v2_today_was">Сьогодні вже було</string>
     <string name="v2_today_next">Далі сьогодні</string>
     <string name="v2_today_all">Сьогодні</string>
-    <string name="v2_row_fact">%1$d хв у стрічках\nзазвичай %2$d</string>
+    <string name="v2_row_in_feeds">у стрічках</string>
+    <string name="v2_row_usual">зазвичай</string>
     <string name="widget_preview_online_value">2:10 год</string>
     <string name="widget_preview_orb_value">5:40</string>
     <!-- 1.2.1: вікно «Що змінилось» для оновлених користувачів (відносно 1.0.5) -->

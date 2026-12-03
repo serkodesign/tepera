@@ -740,8 +740,8 @@
     <string name="v3_windows_empty">No stable hours found, and that\'s fine. I\'ll check again next week.</string>
     <string name="v3_card_recurrence_days">%1$d of %2$d days</string>
     <string name="v3_card_recurrence_weekdays">%1$d of %2$d weekdays</string>
-    <string name="v3_card_meta_format">%1$s · %2$s · ~%3$d min</string>
-    <string name="v3_card_meta_no_apps">%1$s · ~%2$d min</string>
+    <string name="v3_card_meta_format">%1$s · %2$s</string>
+    <string name="v3_card_avg_value">~%1$d min</string>
     <string name="v3_card_no_plan">No plan yet</string>
     <string name="v3_part_morning">Morning</string>
     <string name="v3_part_lunch">Lunch</string>
@@ -982,7 +982,8 @@
     <string name="v2_today_was">Earlier today</string>
     <string name="v2_today_next">Later today</string>
     <string name="v2_today_all">Today</string>
-    <string name="v2_row_fact">%1$d min in feeds\nusually %2$d</string>
+    <string name="v2_row_in_feeds">in feeds</string>
+    <string name="v2_row_usual">usually</string>
     <string name="widget_preview_online_value">2:10 h</string>
     <string name="widget_preview_orb_value">5:40</string>
     <!-- 1.2.1: "What changed" dialog for updated users (compared with 1.0.5) -->

@@ -335,7 +335,7 @@ private fun WeekBar(label: String, minutes: Double, scale: Double, color: androi
 
 /** Рядок години сьогодні (`today/row`): час 48dp (Title Medium), назва й підпис, шеврон; веде в «Чому саме це вікно». */
 @Composable
-private fun TodayRow(window: RiskWindowUi, supporting: String, onClick: () -> Unit) {
+private fun TodayRow(window: RiskWindowUi, onClick: () -> Unit, supporting: @Composable () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
@@ -348,7 +348,7 @@ private fun TodayRow(window: RiskWindowUi, supporting: String, onClick: () -> Un
         )
         Column(Modifier.weight(1f)) {
             Text(stringResource(partOfDayRes(window.partOfDay)), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-            Text(supporting, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            supporting()
         }
         M3Chevron()
     }
@@ -390,11 +390,15 @@ internal fun TodayRows(
                 M3ListGroup {
                     passed.forEachIndexed { i, (w, _, _) ->
                         if (i > 0) M3ListDivider()
-                        TodayRow(
-                            w,
-                            stringResource(R.string.v2_row_fact, (w.todayMinutes ?: 0.0).roundToInt(), w.avgMinutes),
-                            onClick = { onOpenWhy(w.id) }
-                        )
+                        TodayRow(w, onClick = { onOpenWhy(w.id) }) {
+                            Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                FactChip(
+                                    stringResource(R.string.v2_row_in_feeds),
+                                    stringResource(R.string.minutes_short_format, (w.todayMinutes ?: 0.0).roundToInt())
+                                )
+                                FactChip(stringResource(R.string.v2_row_usual), stringResource(R.string.minutes_short_format, w.avgMinutes))
+                            }
+                        }
                     }
                 }
             }
@@ -405,7 +409,12 @@ internal fun TodayRows(
                 M3ListGroup {
                     upcoming.forEachIndexed { i, (w, _, _) ->
                         if (i > 0) M3ListDivider()
-                        TodayRow(w, formatWindowTime(w.startMinute, w.endMinute), onClick = { onOpenWhy(w.id) })
+                        TodayRow(w, onClick = { onOpenWhy(w.id) }) {
+                            Text(
+                                formatWindowTime(w.startMinute, w.endMinute), style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
