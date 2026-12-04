@@ -54,9 +54,9 @@ android {
         buildConfigField("String", "POSTHOG_KEY", "\"\"")
     }
 
-    // Тестова збірка з воротами через Accessibility: окремий flavor, щоб основний реліз не мав ані сервісу, ані дозволу
-    // (Play жорстко перевіряє AccessibilityService). applicationId однаковий — той самий google-services.json.
-    // УВАГА: з flavor-ами `bundleRelease` збирає обидва; для Play — `bundleStandardRelease`.
+    // `production` — основна версія для Play (`bundleProductionRelease`), `beta` — тестові збірки (`bundleBetaRelease`).
+    // Код і ресурси обох однакові: спільна папка `src/full` (див. sourceSets). `standard` застарів і не випускається.
+    // УВАГА: applicationId один на всіх, тож versionCode має бути унікальним і зростати спільно для production і beta.
     flavorDimensions += "distribution"
     productFlavors {
         create("standard") {
@@ -64,12 +64,18 @@ android {
             buildConfigField("boolean", "GATE_ACCESSIBILITY", "false")
             buildConfigField("boolean", "V3_MVP", "false")
         }
+        create("production") {
+            dimension = "distribution"
+            versionName = "1.5.2"
+            versionCode = 64
+            buildConfigField("boolean", "GATE_ACCESSIBILITY", "true")
+            buildConfigField("boolean", "V3_MVP", "true")
+        }
         create("beta") {
             dimension = "distribution"
             versionName = "1.5.2"
             versionCode = 64
             buildConfigField("boolean", "GATE_ACCESSIBILITY", "true")
-            // v3.0 MVP (docs/CLAUDE-CODE-PLAN-v3-MVP.md): збір слотів і службовий екран годин ризику — лише в beta.
             buildConfigField("boolean", "V3_MVP", "true")
         }
     }
@@ -101,8 +107,16 @@ android {
         }
     }
 
-    // Схеми Room для MigrationTest (androidTest).
     sourceSets {
+        // Служба доступності, Берсерк і підказка поверх стрічки — спільні для production і beta.
+        listOf("production", "beta").forEach { flavor ->
+            getByName(flavor) {
+                java.srcDir("src/full/java")
+                res.srcDir("src/full/res")
+                manifest.srcFile("src/full/AndroidManifest.xml")
+            }
+        }
+        // Схеми Room для MigrationTest (androidTest).
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
     }
 

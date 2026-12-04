@@ -1695,3 +1695,8 @@ Samsung S23 (Android 16), Motorola G84 5G (Android 15), Huawei P9 (Android 8), S
   `docs/CHANGELOG-1.5.2.md`. На цьому Mac у `local.properties` НЕМАЄ `posthog.apiKey`, тож віддалена аналітика в цих збірках вимкнена.
 - **Не перевірено:** release-AAB (R8) на пристрої не запускався; світла тема й англійська нових екранів; відступ 12dp у «Сьогодні вже було» наживо не бачили;
   відео Спеціальних можливостей для Play показує старий порядок онбордингу.
+
+## Flavor `production` і `beta` (04.12.2026, рішення власника) — СКАСОВУЄ всі згадки про `bundleStandardRelease` і `app/src/beta`
+`production` — основна версія для Play (`sh gradlew bundleProductionRelease`); `beta` — тестові збірки (`bundleBetaRelease`). Код і ресурси
+однакові, спільна папка `app/src/full` (колишня `app/src/beta`). `applicationId` один, тож `versionCode` унікальний і зростає спільно для обох.
+Старт: обидва 1.5.2 (64); 1.5.2 (64) у Play завантажена ще зі збірки `beta`, тож наступний реліз — від 65. `standard` застарів і не випускається.
