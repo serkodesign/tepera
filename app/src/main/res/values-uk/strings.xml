@@ -1100,7 +1100,7 @@
     <string name="widget_week_label">Цей тиждень</string>
     <string name="widget_week_description">Твої години скролінгу за тиждень. Прихований, доки сам не ввімкнеш</string>
     <string name="widget_pauses_label">Паузи без телефону</string>
-    <string name="widget_pauses_description">Паузи, які ще можна назвати. Прихований, доки сам не ввімкнеш</string>
+    <string name="widget_pauses_description">Паузи без телефону за добу: кількість і найдовша</string>
     <string name="widget_next_now">Зараз</string>
     <string name="widget_next_in_format">За %1$s</string>
     <string name="widget_next_tomorrow_format">Завтра · %1$s</string>
@@ -1122,9 +1122,9 @@
     <string name="widget_week_title">Цей тиждень</string>
     <string name="widget_week_empty">Даних ще замало</string>
     <string name="widget_pauses_count">Пауз: %1$d</string>
-    <string name="widget_pauses_hint">можна назвати</string>
-    <string name="widget_pauses_none">Усе названо</string>
-    <string name="widget_pauses_none_hint">Спокійно</string>
+    <string name="widget_pauses_longest">найдовша %1$s</string>
+    <string name="widget_pauses_none">Пауз не було</string>
+    <string name="widget_pauses_none_hint">за добу</string>
     <string name="widget_ph_short">Zzz…</string>
     <string name="widget_ph_next_title">Віджет у відпустці</string>
     <string name="widget_ph_next_body">Дрімає до годин скролінгу.</string>

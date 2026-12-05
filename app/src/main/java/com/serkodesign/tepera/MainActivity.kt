@@ -29,8 +29,6 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         // FR-4.1: тап по кнопці категорії на віджеті. FR-4.4: тап по Quick Settings tile.
-        const val EXTRA_OPEN_ADD_ENTRY = "open_add_entry"
-        const val EXTRA_CATEGORY_ID = "category_id"
         // CC-8: тап по тижневому сповіщенню — відкрити Home з карткою підсумку тижня.
         const val EXTRA_OPEN_WEEKLY_SUMMARY = "open_weekly_summary"
     }
@@ -82,8 +80,6 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         )
         val app = application as TeperaApp
-        val categoryId = intent.getStringExtra(EXTRA_CATEGORY_ID)
-        val openAddEntry = intent.getBooleanExtra(EXTRA_OPEN_ADD_ENTRY, false) || categoryId != null
         pendingGateRequest = gateRequestFromIntent(intent)
         skipNextOpen = savedInstanceState != null || pendingGateRequest != null
         handleWeeklySummaryIntent(intent)
@@ -110,8 +106,6 @@ class MainActivity : ComponentActivity() {
                         gateRepository = app.gateRepository,
                         gateEventRepository = app.gateEventRepository,
                         cardHistoryRepository = app.cardHistoryRepository,
-                        pendingOpenAddEntry = openAddEntry,
-                        pendingCategoryId = categoryId,
                         pendingGateTargetPackage = pendingGateRequest?.packageName,
                         pendingGateRequestNonce = pendingGateRequest?.nonce,
                         pendingWeeklySummaryNonce = weeklySummaryNonce,
@@ -173,10 +167,6 @@ class MainActivity : ComponentActivity() {
                 app.gateRepository.toggleTodayPause()
                 refreshShortcuts()
             }
-            AppShortcuts.ACTION_DIARY ->
-                pendingShortcutRequest = ShortcutScreenRequest(ShortcutScreen.DIARY, System.nanoTime())
-            AppShortcuts.ACTION_ADD_ENTRY ->
-                pendingShortcutRequest = ShortcutScreenRequest(ShortcutScreen.ADD_ENTRY, System.nanoTime())
             AppShortcuts.ACTION_STATS ->
                 pendingShortcutRequest = ShortcutScreenRequest(ShortcutScreen.STATS, System.nanoTime())
             else -> return

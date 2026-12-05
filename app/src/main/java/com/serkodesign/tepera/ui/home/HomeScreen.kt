@@ -541,8 +541,6 @@ fun HomeScreen(
                 onDismissGateEventsSummary = gateEventsSummaryViewModel::dismiss,
                 welcomeBackState = welcomeBackState,
                 onDismissWelcomeBack = welcomeBackViewModel::dismiss,
-                onWidgetAdded = { widgetScope.launch { settingsStore.setWidgetSuggestionSeen() } },
-                onDismissWidgetSuggestion = { widgetScope.launch { settingsStore.setWidgetSuggestionSeen() } }
             )
 
             // Те саме, що Налаштування → Категорії → "Додати свою категорію" (FR-2.2, ліміт 2).

@@ -46,7 +46,6 @@ import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
 import com.serkodesign.tepera.data.SuggestionPicker
 import com.serkodesign.tepera.data.local.entity.CategoryEntity
-import com.serkodesign.tepera.data.startPlannedCategoryTimer
 import com.serkodesign.tepera.data.suggestionTextRes
 import com.serkodesign.tepera.domain.risk.ActivitySuggestions
 import com.serkodesign.tepera.domain.risk.NextWindow
@@ -62,131 +61,6 @@ import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.LocalDateTime
 import java.util.Locale
-
-/** Скільки діє обіцянка після «Почати» (та сама, що в листі плану поверх стрічки). */
-private const val COMMITMENT_MINUTES = 30
-
-private val HeroCream = Color(0xFFFEFFEF)
-private val HeroCreamText = Color(0xFF062924)
-
-/**
- * Герой головного екрана, коли година скролінгу триває зараз: відлік до кінця з тихою смугою, ОДНА ідея «що зробити
- * замість» і одна головна дія — «Почати: <активність>» (запускає таймер і ставить обіцянку, як «Так, роблю це» на листі
- * плану). «Інша ідея» міняє пропозицію на місці. Якщо людина вже обрала ідею — показуємо її без кнопок: рішення прийнято.
- * Поза тижнем спостереження (там ідей не показуємо взагалі).
- */
-@Composable
-fun IdeaHero(
-    windowId: String,
-    occurrence: NextWindow.Occurrence,
-    now: LocalDateTime,
-    categories: List<CategoryEntity>
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var suggestion by remember(windowId) { mutableStateOf<ActivitySuggestions.Suggestion?>(null) }
-    var shown by remember(windowId) { mutableStateOf(emptySet<ActivitySuggestions.Id>()) }
-    var committed by remember(windowId) { mutableStateOf<ActivitySuggestions.Id?>(null) }
-    LaunchedEffect(windowId) {
-        committed = PlanOverlayStore.activeCommitment(context)
-        if (committed == null) {
-            suggestion = SuggestionPicker.pickFor(context, windowId)
-            shown = setOfNotNull(suggestion?.id)
-        }
-    }
-
-    val onDark = TeperaPalette.textOnDark
-    val total = Duration.between(occurrence.startAt, occurrence.endAt).toMinutes().coerceAtLeast(1)
-    val passed = Duration.between(occurrence.startAt, now).toMinutes().coerceIn(0, total)
-    val left = (total - passed).coerceAtLeast(0)
-
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).heroMoodBackground()
-            .then(if (TeperaPalette.colors.isDawn) Modifier.border(1.dp, TeperaPalette.heroBorder, RoundedCornerShape(32.dp)) else Modifier)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.v3_next_label_inside), color = onDark.copy(alpha = 0.8f), fontSize = 14.sp, lineHeight = 20.sp)
-            Text(
-                stringResource(R.string.v3_next_until_format, clock(occurrence.endAt)), color = onDark,
-                fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Medium,
-                modifier = Modifier.semantics { heading() }
-            )
-            Text(
-                stringResource(R.string.v3_hero_left_format, durationText(left)), color = onDark.copy(alpha = 0.8f),
-                fontSize = 14.sp, lineHeight = 20.sp
-            )
-        }
-        // Тиха смуга минулого часу години: без кольорових порогів і без підпису.
-        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(onDark.copy(alpha = 0.18f))) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(passed.toFloat() / total).background(onDark.copy(alpha = 0.7f)))
-        }
-
-        val picked = suggestion
-        val committedId = committed
-        when {
-            committedId != null -> Text(
-                stringResource(R.string.v3_hero_committed_format, stringResource(suggestionTextRes(committedId))),
-                color = onDark, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium
-            )
-            picked != null -> {
-                Text(
-                    stringResource(suggestionTextRes(picked.id)), color = onDark, fontSize = 22.sp, lineHeight = 28.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                val categoryName = categories.firstOrNull { it.id == picked.categoryId }?.let { categoryDisplayName(it) }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    HeroButton(
-                        text = if (categoryName != null) stringResource(R.string.v3_hero_start_format, categoryName) else stringResource(R.string.v3_hero_do_it),
-                        filled = true,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        PlanOverlayStore.recordAccepted(context)
-                        PlanOverlayStore.setCommitment(context, picked.id, System.currentTimeMillis() + COMMITMENT_MINUTES * 60_000L)
-                        committed = picked.id
-                        picked.categoryId?.let { categoryId -> scope.launch { startPlannedCategoryTimer(context, categoryId, COMMITMENT_MINUTES) } }
-                    }
-                    HeroButton(text = stringResource(R.string.v3_sg_another), filled = false) {
-                        PlanOverlayStore.recordDeclined(context, picked.id)
-                        scope.launch {
-                            SuggestionPicker.pickFor(context, windowId, exclude = shown)?.let { next ->
-                                shown = shown + next.id
-                                suggestion = next
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Кнопка на темному герої: кремова заливка (головна) або контур; ≥48dp за висотою. */
-@Composable
-private fun HeroButton(text: String, filled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
-    // «Світанок» бере кольори з теми; класичний вигляд лишається буквально як був (кремова кнопка на темному hero).
-    val dawn = TeperaPalette.colors.isDawn
-    val filledBg = if (dawn) TeperaPalette.heroCta else HeroCream
-    val filledText = if (dawn) TeperaPalette.heroCtaText else HeroCreamText
-    val plainBg = if (dawn) TeperaPalette.heroTrack else Color.White.copy(alpha = 0.12f)
-    val plainText = if (dawn) TeperaPalette.textOnDark else HeroCream
-    Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .clip(shape)
-            .then(if (filled) Modifier.background(filledBg) else Modifier.background(plainBg))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text, color = if (filled) filledText else plainText, fontSize = 14.sp, lineHeight = 20.sp,
-            fontWeight = FontWeight.Medium, maxLines = 2
-        )
-    }
-}
 
 /**
  * Ряд чіпів активностей: один тап — старт або зупинка таймера (одночасно йде лише один), активний чіп залитий. Час

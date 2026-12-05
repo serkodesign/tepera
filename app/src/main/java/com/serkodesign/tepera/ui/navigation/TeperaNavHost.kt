@@ -135,7 +135,6 @@ import com.serkodesign.tepera.ui.settings.SettingsGroupScreen
 import com.serkodesign.tepera.ui.settings.SettingsScreen
 import com.serkodesign.tepera.ui.settings.TrackingSettingsScreen
 import com.serkodesign.tepera.ui.stats.StatsScreen
-import com.serkodesign.tepera.ui.settings.WidgetSettingsScreen
 import com.serkodesign.tepera.ui.splash.SplashScreen
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaButtonSize
@@ -190,7 +189,6 @@ private object Routes {
     const val STATS = "stats"
     const val DIARY = "diary"
     const val GATES = "gates"
-    const val WIDGET_SETTINGS = "widget_settings"
     const val KNOWLEDGE_BASE = "knowledge_base"
     const val CALENDAR = "calendar"
     const val KNOWLEDGE_SCROLLING = "knowledge_scrolling"
@@ -209,7 +207,7 @@ private object Routes {
     // (доки для них не було Figma-фрейму), тепер стилізовані за зразком уже готових екранів
     // (Налаштування/Категорії), без окремого фрейму для кожного.
     val GRADIENT_ROUTES = BOTTOM_NAV_ROUTES + setOf(
-        SETTINGS_GROUP, TRACKING_SETTINGS, CATEGORIES, EXCLUSION_LIST, BACKUP_RESTORE, STATS_SHARE, ABOUT, LANGUAGE_SETTINGS, RISK_SPIKE, FEED_PICKER, FEED_OPENING, BERSERK_SETTINGS, TESTER_STATS, V3_WELCOME, V3_ACCESS, V3_FEEDS, V3_HOURS, V3_WHY, V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATE_SCHEDULE, WIDGET_SETTINGS,
+        SETTINGS_GROUP, TRACKING_SETTINGS, CATEGORIES, EXCLUSION_LIST, BACKUP_RESTORE, STATS_SHARE, ABOUT, LANGUAGE_SETTINGS, RISK_SPIKE, FEED_PICKER, FEED_OPENING, BERSERK_SETTINGS, TESTER_STATS, V3_WELCOME, V3_ACCESS, V3_FEEDS, V3_HOURS, V3_WHY, V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATE_SCHEDULE,
         ADD_ENTRY, ADD_ENTRY_WITH_CATEGORY, EDIT_ENTRY,
         ONBOARDING, CATEGORY_ONBOARDING, ONLINE_ESTIMATE_ONBOARDING, TARGET_ONBOARDING,
         WELCOME_ONBOARDING, GATES_ONBOARDING, A11Y_ONBOARDING, GATE_PAUSE, KNOWLEDGE_BASE, KNOWLEDGE_SCROLLING, CATEGORY_HISTORY, CALENDAR
@@ -246,19 +244,15 @@ fun TeperaNavHost(
     gateEventRepository: GateEventRepository,
     cardHistoryRepository: CardHistoryRepository,
     navController: NavHostController = rememberNavController(),
-    // FR-4.1/4.4: тап по кнопці категорії на віджеті або по Quick Settings tile відкриває
-    // MainActivity з цим "натяком" — обробляється один раз при вході, не при кожній рекомпозиції.
-    pendingOpenAddEntry: Boolean = false,
-    pendingCategoryId: String? = null,
     // T-5 (tepera-dev-spec.md): тап по закріпленому ярлику воріт (T-4). pendingGateRequestNonce —
-    // ключ LaunchedEffect: на відміну від pendingOpenAddEntry (обробляється раз при вході),
+    // ключ LaunchedEffect: на відміну від разових дій при вході,
     // ворота можуть відкриватись повторно з ТИМ САМИМ packageName (MainActivity.onNewIntent()) —
     // без унікального nonce на кожен тап LaunchedEffect(pendingGateTargetPackage) не перезапустився
     // б, якщо застосунок збігається з попереднім.
     pendingGateTargetPackage: String? = null,
     pendingGateRequestNonce: Long? = null,
     pendingWeeklySummaryNonce: Long? = null,
-    // Ярлик "Щоденник"/"Статистика" (довгий тап по іконці). Nonce — як у воріт: повторний тап по
+    // Ярлик "Статистика" (довгий тап по іконці). Nonce — як у воріт: повторний тап по
     // тому самому ярлику має знову перейти на екран.
     pendingShortcutScreen: ShortcutScreen? = null,
     pendingShortcutNonce: Long? = null
@@ -284,13 +278,6 @@ fun TeperaNavHost(
     fun skipSplash() {
         if (navController.currentDestination?.route == Routes.SPLASH) {
             navController.navigate(Routes.HOME) { popUpTo(Routes.SPLASH) { inclusive = true } }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        if (pendingOpenAddEntry) {
-            skipSplash()
-            navController.navigate(Routes.addEntry(pendingCategoryId))
         }
     }
 
@@ -323,23 +310,11 @@ fun TeperaNavHost(
         }
     }
 
-    // Ярлик "Щоденник"/"Статистика": перехід як тап по вкладці навбару (та сама схема popUpTo/restoreState).
+    // Ярлик "Статистика": перехід як тап по вкладці навбару (та сама схема popUpTo/restoreState).
     LaunchedEffect(pendingShortcutNonce) {
-        val screen = pendingShortcutScreen ?: return@LaunchedEffect
+        if (pendingShortcutScreen == null) return@LaunchedEffect
         skipSplash()
-        if (screen == ShortcutScreen.ADD_ENTRY) {
-            // Форма запису — повноекранний маршрут (як з кнопки на Головній), не вкладка: без popUpTo/restoreState.
-            navController.navigate(Routes.addEntry())
-            return@LaunchedEffect
-        }
-        navController.navigate(
-            when (screen) {
-                // Щоденника більше нема: старий ярлик веде на першу вкладку.
-                ShortcutScreen.DIARY -> Routes.HOME
-                ShortcutScreen.STATS -> Routes.STATS
-                ShortcutScreen.ADD_ENTRY -> return@LaunchedEffect
-            }
-        ) {
+        navController.navigate(Routes.STATS) {
             popUpTo(Routes.HOME) { saveState = true }
             launchSingleTop = true
             restoreState = true
@@ -645,9 +620,6 @@ fun TeperaNavHost(
                     editingEntryId = entry.arguments?.getString("entryId")
                 )
             }
-            composable(Routes.WIDGET_SETTINGS) {
-                WidgetSettingsScreen(onBack = { navController.popBackStack() })
-            }
             composable(Routes.CATEGORIES) {
                 CategoriesScreen(
                     repository = categoryRepository,
@@ -772,7 +744,6 @@ fun TeperaNavHost(
                     onOpenGates = { navController.navigate(Routes.GATES) },
                     onOpenGroup = { navController.navigate("settings_group/${it.name}") },
                     onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
-                    onOpenWidgetSettings = { navController.navigate(Routes.WIDGET_SETTINGS) },
                     onOpenKnowledgeBase = { navController.navigate(Routes.KNOWLEDGE_BASE) },
                     onOpenAbout = { navController.navigate(Routes.ABOUT) },
                     onOpenFeedPicker = { navController.navigate(Routes.FEED_PICKER) },

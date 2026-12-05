@@ -59,11 +59,8 @@ import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.runtime.rememberCoroutineScope
 import com.serkodesign.tepera.data.SuggestionPicker
-import com.serkodesign.tepera.data.local.entity.CategoryEntity
-import com.serkodesign.tepera.data.startPlannedCategoryTimer
 import com.serkodesign.tepera.data.suggestionTextRes
 import com.serkodesign.tepera.domain.risk.ActivitySuggestions
-import com.serkodesign.tepera.ui.category.categoryDisplayName
 import com.serkodesign.tepera.util.PlanOverlayStore
 import kotlinx.coroutines.launch
 import com.serkodesign.tepera.ui.home.BalanceViewModel
@@ -107,7 +104,6 @@ fun RiskHomeScreen(
     val app = LocalContext.current.applicationContext as TeperaApp
     val vm: RiskHomeViewModel = viewModel(factory = RiskHomeViewModel.Factory(app))
     val state by vm.state.collectAsState()
-    val categories by app.categoryRepository.observeActiveCategories().collectAsState(initial = emptyList())
 
     val balanceViewModel: BalanceViewModel = viewModel(
         factory = BalanceViewModel.Factory(
@@ -187,7 +183,7 @@ fun RiskHomeScreen(
                             )
                         }
                         observing -> ObservingContent(
-                            state, categories, onAddWindow, vm::addManualWindow, Modifier.tutorialTarget(targets, "observing")
+                            state, onAddWindow, vm::addManualWindow, Modifier.tutorialTarget(targets, "observing")
                         )
                         else -> {
                             // 1. Картка ідеї: наступна година (або та, що триває; коли сьогодні все — перша завтра).
@@ -340,7 +336,6 @@ private fun NoticeCard(titleRes: Int, bodyRes: Int, buttonRes: Int, onClick: () 
 @Composable
 private fun ObservingContent(
     state: RiskHomeState,
-    categories: List<CategoryEntity>,
     onAddWindow: () -> Unit,
     onMakeWindow: (Int, Int) -> Unit,
     cardModifier: Modifier = Modifier
@@ -394,7 +389,7 @@ private fun ObservingContent(
         }
     }
     // Дія без жодних даних: ідея «що зробити замість стрічки» за порою доби (без листа поверх стрічки й нагадувань).
-    ObservingIdeaCard(categories)
+    ObservingIdeaCard()
     // Щойно людина сама створила першу годину (навіть вимкнену), «Не хочеш чекати» більше не потрібна.
     if ((state.windows + state.disabledWindows).none { it.isManual }) TeperaCard {
         // Поки збираються дані, годину можна обрати самому — стрічки працюватимуть у неї вже зараз.
@@ -413,15 +408,11 @@ private fun ObservingContent(
 internal fun feedDuration(minutes: Int): String =
     if (minutes < 60) stringResource(R.string.minutes_short_format, minutes) else formatBalanceDuration(minutes)
 
-/** Скільки хвилин триває обіцянка після «Почати» — як на листі плану й картці-герої. */
-private const val OBSERVING_IDEA_MINUTES = 30
-
 /**
- * Одна ідея «замість скролу» на екрані спостереження: пора доби — за поточним часом. «Почати» (лише коли в ідеї є
- * категорія) запускає звичайний тап-таймер; обіцянку й лічильники листа не чіпаємо — це не втручання, а тиха пропозиція.
+ * Одна ідея «замість скролу» на екрані спостереження: пора доби — за поточним часом. Лише текст і «Інша ідея».
  */
 @Composable
-private fun ObservingIdeaCard(categories: List<CategoryEntity>) {
+private fun ObservingIdeaCard() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var suggestion by remember { mutableStateOf<ActivitySuggestions.Suggestion?>(null) }
@@ -434,16 +425,7 @@ private fun ObservingIdeaCard(categories: List<CategoryEntity>) {
     TeperaCard {
         Text(stringResource(R.string.v3_observing_idea_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         Text(stringResource(suggestionTextRes(picked.id)), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, lineHeight = 22.sp)
-        val category = categories.firstOrNull { it.id == picked.categoryId }
-        // Назви категорій довгі («Хобі/Творчість»): кнопки одна під одною на всю ширину, а не в ряд з обрізанням.
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            if (category != null) {
-                TeperaButton(
-                    text = stringResource(R.string.v3_hero_start_format, categoryDisplayName(category)),
-                    onClick = { scope.launch { startPlannedCategoryTimer(context, category.id, OBSERVING_IDEA_MINUTES) } },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
             TeperaButton(
                 text = stringResource(R.string.v3_sg_another),
                 onClick = {

@@ -70,43 +70,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Jetpack Glance-віджет (FR-4.1) — ряд кнопок 4x1 (SizeMode.Exact) -->
-        <receiver
-            android:name=".widget.TeperaWidgetReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/life_balance_widget_info" />
-        </receiver>
-
-        <!-- 1x1: одна кнопка категорії (перша з обраних у налаштуваннях віджета) -->
-        <receiver
-            android:name=".widget.TeperaWidget1x1Receiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/life_balance_widget_1x1_info" />
-        </receiver>
-
-        <!-- 2x1: дві кнопки категорій -->
-        <receiver
-            android:name=".widget.TeperaWidget2x1Receiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/life_balance_widget_2x1_info" />
-        </receiver>
-
-
         <!-- Інформаційні віджети (Figma "Widgets v2") — widget/InfoWidgets.kt -->
         <receiver
             android:name=".widget.InfoOnlineRing2x1Receiver"
@@ -155,17 +118,6 @@
                 android:resource="@xml/widget_info_idea" />
         </receiver>
         <receiver
-            android:name=".widget.RunningTimerWidgetReceiver"
-            android:exported="false"
-            android:label="@string/widget_timer_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_timer" />
-        </receiver>
-        <receiver
             android:name=".widget.QuietTodayWidgetReceiver"
             android:exported="false"
             android:label="@string/widget_quiet_label">
@@ -186,17 +138,6 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_gate" />
-        </receiver>
-        <receiver
-            android:name=".widget.AddEntryWidgetReceiver"
-            android:exported="false"
-            android:label="@string/widget_add_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_add" />
         </receiver>
         <receiver
             android:name=".widget.WeekWidgetReceiver"
@@ -220,18 +161,6 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_pauses" />
         </receiver>
-
-        <!-- Quick Settings Tile (FR-4.4) -->
-        <service
-            android:name=".widget.QuickLogTileService"
-            android:exported="true"
-            android:icon="@drawable/ic_tile_add"
-            android:label="@string/tile_quick_add"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
 
     </application>
 </manifest>

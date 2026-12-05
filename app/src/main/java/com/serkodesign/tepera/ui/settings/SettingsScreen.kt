@@ -91,7 +91,6 @@ fun SettingsGroupScreen(
     onOpenGates: () -> Unit,
     onOpenGroup: (SettingsGroup) -> Unit,
     onOpenCategories: () -> Unit,
-    onOpenWidgetSettings: () -> Unit,
     onOpenKnowledgeBase: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenFeedPicker: () -> Unit,
@@ -250,12 +249,6 @@ fun SettingsGroupScreen(
                     )
                 }
                 ExtraAnimationsToggle()
-                if (!v3Active) GlassRow(
-                    label = stringResource(R.string.settings_widget_action),
-                    onClick = onOpenWidgetSettings,
-                    leading = { TeperaIconCircle(TeperaSymbols.Widgets) },
-                    trailing = { NavChevron() }
-                )
             }
 
             SettingsGroup.ABOUT -> {

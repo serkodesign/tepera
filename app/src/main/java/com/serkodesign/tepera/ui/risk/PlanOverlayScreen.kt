@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.sp
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
 import com.serkodesign.tepera.data.SuggestionPicker
-import com.serkodesign.tepera.data.startPlannedCategoryTimer
 import com.serkodesign.tepera.data.suggestionTextRes
 import com.serkodesign.tepera.data.repository.GateRepository
 import com.serkodesign.tepera.domain.risk.ActivitySuggestions
@@ -96,7 +95,6 @@ fun PlanOverlayScreen(
     val scope = rememberCoroutineScope()
     var content by remember { mutableStateOf<OverlayContent?>(null) }
     var shown by remember { mutableStateOf(emptySet<ActivitySuggestions.Id>()) }
-    var choosingDuration by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(false) }
     var solving by remember { mutableStateOf(false) }
 
@@ -136,17 +134,14 @@ fun PlanOverlayScreen(
     fun commit(idea: ActivitySuggestions.Id, minutes: Int) =
         PlanOverlayStore.setCommitment(context, idea, System.currentTimeMillis() + minutes * 60_000L)
 
-    fun accept(minutes: Int) {
+    // «Так, роблю це»: обіцянка на 30 хв і вихід зі стрічки — без вибору тривалості й без таймера.
+    fun accept() {
         val suggestion = content?.suggestion ?: return
-        val categoryId = suggestion.categoryId ?: return
         onDecided()
         PlanOverlayStore.recordAccepted(context)
-        context.track(AnalyticsEvent.IntentionSelected(intentionBucketFor(minutes)))
-        commit(suggestion.id, minutes)
-        scope.launch {
-            startPlannedCategoryTimer(context, categoryId, minutes)
-            leave()
-        }
+        context.track(AnalyticsEvent.IntentionSelected(intentionBucketFor(DEFAULT_COMMITMENT_MINUTES)))
+        commit(suggestion.id, DEFAULT_COMMITMENT_MINUTES)
+        leave()
     }
 
     fun anotherIdea() {
@@ -178,7 +173,7 @@ fun PlanOverlayScreen(
     }
 
     BackHandler(enabled = content != null && !finished) {
-        if (choosingDuration) choosingDuration = false else if (solving) solving = false else {
+        if (solving) solving = false else {
             PlanOverlayStore.recordLeft(context)
             leave()
         }
@@ -204,15 +199,10 @@ fun PlanOverlayScreen(
                 onLeave = { onDecided(); leave() },
                 onOpenFive = { if (c.puzzles > 0) solving = true else openForFiveMinutes() }
             )
-        } else if (choosingDuration) {
-            DurationStep(onPick = ::accept, onBack = { choosingDuration = false })
         } else {
             SuggestionStep(
                 suggestion = c.suggestion,
-                onYes = {
-                    if (c.suggestion.categoryId != null) choosingDuration = true
-                    else { onDecided(); PlanOverlayStore.recordAccepted(context); context.track(AnalyticsEvent.IntentionSelected(intentionBucketFor(DEFAULT_COMMITMENT_MINUTES))); commit(c.suggestion.id, DEFAULT_COMMITMENT_MINUTES); leave() }
-                },
+                onYes = ::accept,
                 onAnother = ::anotherIdea,
                 onOpenFive = { if (c.puzzles > 0) solving = true else openForFiveMinutes() }
             )
@@ -222,7 +212,7 @@ fun PlanOverlayScreen(
 
 /**
  * Тестовий перегляд листа плану (екран тестувальників, beta): той самий вигляд, що й справжній, але з вигаданими даними,
- * без вікон ризику й без запису в статистику. [kind]: "idea", "duration", "watching", "puzzle".
+ * без вікон ризику й без запису в статистику. [kind]: "idea", "watching", "puzzle".
  */
 @Composable
 fun PlanOverlayPreview(kind: String, onClose: () -> Unit) {
@@ -234,7 +224,6 @@ fun PlanOverlayPreview(kind: String, onClose: () -> Unit) {
             subtitle = "22:40–00:10"
         )
         when (kind) {
-            "duration" -> DurationStep(onPick = { onClose() }, onBack = onClose)
             "watching" -> WatchingStep(suggestion, onLeave = onClose, onOpenFive = onClose)
             "puzzle" -> PuzzleStep(total = 2, level = QuickPuzzles.Level.NORMAL, onAllSolved = onClose, onLeave = onClose, trackEvents = false)
             else -> SuggestionStep(suggestion, onYes = onClose, onAnother = onClose, onOpenFive = onClose)
@@ -323,25 +312,6 @@ private fun WatchingStep(
         M3Button(M3ButtonType.Filled, M3ButtonSize.M, stringResource(R.string.v3_watch_leave), onLeave, Modifier.fillMaxWidth())
         M3Button(M3ButtonType.Text, M3ButtonSize.S, stringResource(R.string.v3_overlay_open_five), onOpenFive, Modifier.fillMaxWidth())
     }
-}
-
-/** Другий крок для пропозиції з категорією: на скільки запускати таймер. Зупинка — вчасно воркером або кнопкою «Закінчив» на Home. */
-@Composable
-private fun DurationStep(onPick: (Int) -> Unit, onBack: () -> Unit) {
-    Text(
-        stringResource(R.string.v3_sg_duration_title), color = MaterialTheme.colorScheme.onSurface,
-        style = MaterialTheme.typography.headlineSmall, modifier = Modifier.fillMaxWidth().semantics { heading() }
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(TeperaSpacing.s), modifier = Modifier.fillMaxWidth()) {
-        DURATIONS_MINUTES.forEach { minutes ->
-            M3Button(
-                M3ButtonType.Tonal, M3ButtonSize.S,
-                if (minutes >= 60) stringResource(R.string.v3_dur_hours, minutes / 60) else stringResource(R.string.v3_dur_minutes, minutes),
-                { onPick(minutes) }, Modifier.weight(1f)
-            )
-        }
-    }
-    M3Button(M3ButtonType.Text, M3ButtonSize.S, stringResource(R.string.v3_sg_duration_back), onBack, Modifier.fillMaxWidth())
 }
 
 private fun resolveLabel(pm: PackageManager, packageName: String): String = try {

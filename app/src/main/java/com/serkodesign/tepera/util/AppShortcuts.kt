@@ -9,11 +9,11 @@ import com.serkodesign.tepera.MainActivity
 import com.serkodesign.tepera.R
 
 /** Екран, куди веде ярлик (без залежності від приватних маршрутів NavHost). */
-enum class ShortcutScreen { DIARY, STATS, ADD_ENTRY }
+enum class ShortcutScreen { STATS }
 
 /**
  * Ярлики застосунку (довгий тап по іконці Tepera): "Пауза затримки" / "Відновити затримку",
- * "Щоденник", "Статистика".
+ * "Статистика".
  *
  * Динамічні, а не статичні (`res/xml/shortcuts.xml`): статичний ярлик не може змінити назву й
  * іконку зі станом паузи. Перебудовуються з [refresh] при запуску/поверненні в застосунок і після
@@ -23,16 +23,11 @@ enum class ShortcutScreen { DIARY, STATS, ADD_ENTRY }
 object AppShortcuts {
 
     const val ACTION_PAUSE_TOGGLE = "com.serkodesign.tepera.shortcut.PAUSE_TOGGLE"
-    const val ACTION_DIARY = "com.serkodesign.tepera.shortcut.DIARY"
     const val ACTION_STATS = "com.serkodesign.tepera.shortcut.STATS"
-    /** Лише з віджета «Додати запис» (не динамічний ярлик): відкриває форму запису. */
-    const val ACTION_ADD_ENTRY = "com.serkodesign.tepera.shortcut.ADD_ENTRY"
-
     private const val ID_PAUSE = "tepera_pause_gates"
-    private const val ID_DIARY = "tepera_diary"
     private const val ID_STATS = "tepera_stats"
 
-    /** Перебудовує всі три ярлики під поточну мову застосунку та стан паузи воріт. */
+    /** Перебудовує обидва ярлики під поточну мову застосунку та стан паузи воріт. */
     fun refresh(context: Context, gatePaused: Boolean) {
         val pauseLabel = context.getString(
             if (gatePaused) R.string.shortcut_resume_gates else R.string.shortcut_pause_gates
@@ -41,12 +36,8 @@ object AppShortcuts {
         val shortcuts = listOf(
             shortcut(context, ID_PAUSE, pauseLabel, pauseIcon, ACTION_PAUSE_TOGGLE, rank = 0),
             shortcut(
-                context, ID_DIARY, context.getString(R.string.diary_screen_title),
-                R.drawable.ic_shortcut_diary, ACTION_DIARY, rank = 1
-            ),
-            shortcut(
                 context, ID_STATS, context.getString(R.string.stats_screen_title),
-                R.drawable.ic_shortcut_stats, ACTION_STATS, rank = 2
+                R.drawable.ic_shortcut_stats, ACTION_STATS, rank = 1
             )
         )
         ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)

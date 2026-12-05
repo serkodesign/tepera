@@ -2,6 +2,7 @@ package com.serkodesign.tepera.widget
 
 import android.content.Context
 import com.serkodesign.tepera.TeperaApp
+import com.serkodesign.tepera.data.GapDetectionConfig
 import com.serkodesign.tepera.data.local.entity.isPausedAt
 import com.serkodesign.tepera.domain.risk.ActivitySuggestions
 import com.serkodesign.tepera.domain.risk.HeatGrid
@@ -41,6 +42,8 @@ internal class WeekInfo(val baseline: Double?, val current: Double?, val referen
     /** Число для великого тексту. */
     val big: Double? get() = if (reference) baseline else current
 }
+
+internal class PauseTotals(val count: Int, val longestMinutes: Int)
 
 internal object ActionWidgetData {
 
@@ -106,11 +109,18 @@ internal object ActionWidgetData {
     }
 
     /**
-     * Скільки пауз без телефону за останню добу ще не названо. Лише те, що Tepera вже знайшла (скан паузи йде, коли
-     * відкривають застосунок), тож віджет нічого не сканує сам.
+     * Паузи без телефону за останню добу: кількість і найдовша, той самий скан, що на Статистиці. `null` — пауз не
+     * було або немає доступу до статистики.
      */
-    suspend fun unnamedPauses(app: TeperaApp, nowMillis: Long = System.currentTimeMillis()): Int =
-        app.pauseRepository.getUnresolvedGaps(nowMillis - 24 * 3_600_000L, nowMillis).size
+    suspend fun pauses(app: TeperaApp, nowMillis: Long = System.currentTimeMillis()): PauseTotals? {
+        if (!app.balanceRepository.hasUsageAccess()) return null
+        val config = GapDetectionConfig.forSensitivity(app.settingsStore.gapSensitivity.first())
+        val gaps = app.pauseRepository.scan(
+            nowMillis - 24 * 3_600_000L, nowMillis, app.sleepWindowRepository.getEnabledWindows(), config
+        ).gaps
+        val longest = gaps.maxOfOrNull { it.durationMinutes } ?: return null
+        return PauseTotals(gaps.size, longest)
+    }
 }
 
 /**

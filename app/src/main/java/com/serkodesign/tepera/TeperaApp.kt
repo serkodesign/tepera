@@ -1,13 +1,10 @@
 package com.serkodesign.tepera
 
 import android.app.Application
-import android.os.Build
-import android.util.Log
 import androidx.core.content.pm.PackageInfoCompat
-import androidx.glance.appwidget.GlanceAppWidgetManager
-import com.serkodesign.tepera.widget.TeperaWidgetReceiver
 import androidx.room.Room
 import com.serkodesign.tepera.data.DefaultCategories
+import com.serkodesign.tepera.data.toggleCategoryTimer
 import com.serkodesign.tepera.data.local.ActiveTimerStore
 import com.serkodesign.tepera.data.WeeklySummaryWorker
 import com.serkodesign.tepera.data.local.AppDatabase
@@ -295,6 +292,10 @@ class TeperaApp : Application() {
         applicationScope.launch {
             if (settingsStore.weeklySummaryEnabled.first()) WeeklySummaryWorker.ensureScheduled(this@TeperaApp)
         }
+        // Таймерів активностей більше нема: той, що лишився від старої версії, зупиняємо зі збереженням запису.
+        applicationScope.launch {
+            activeTimerStore.activeTimers.first().keys.forEach { toggleCategoryTimer(activeTimerStore, activityRepository, it) }
+        }
         // D-25: щоденні фонові знімки скасовано; прибираємо роботу, яку могли запланувати ранні збірки.
         androidx.work.WorkManager.getInstance(this).cancelUniqueWork("daily_snapshot")
         // v3.0 MVP: збір слотів лише в beta-збірці; без списку стрічок воркер нічого не робить.
@@ -304,7 +305,6 @@ class TeperaApp : Application() {
             NudgeChannel.create(this)
         }
         com.serkodesign.tepera.data.AnalyticsCleanupWorker.schedule(this)
-        registerWidgetPreviewIfNeeded()
     }
 
     /** Початкові дані, безпечні до повторного виклику щозапуску (див. [onCreate]); після [wipeAllData] викликаються ще раз. */
@@ -374,42 +374,4 @@ class TeperaApp : Application() {
         android.os.Process.killProcess(android.os.Process.myPid())
     }
 
-    /**
-     * Генероване прев'ю віджета для меню віджетів (Android 15+/API 35, Glance 1.2.0
-     * `setWidgetPreviews` → `TeperaWidget.providePreview`). **Система скидає згенеровані прев'ю при
-     * оновленні застосунку**, тож ключ реєстрації — [WIDGET_PREVIEW_VERSION] + час останнього
-     * оновлення пакета (`lastUpdateTime`), а не лише версія. Виклик обмежений системою за частотою
-     * (кілька на годину) і при перевищенні повертає ненульовий результат замість помилки — тому успіх запам'ятовується
-     * ОКРЕМО для кожного провайдера, а невдалий повторюється при наступному запуску.
-     * Генерується лише для 4x1 (11.11.2026; 4x2 прибрано 23.11.2026): решта віджетів (1x1, 2x1, Online-кільце, орб) має статичний
-     * `previewLayout` — менше викликів під ліміт, а генероване прев'ю 2x1 малювало кнопки одна на одній.
-     * На Android 12–14 діє `previewLayout`, нижче — `previewImage`.
-     */
-    private fun registerWidgetPreviewIfNeeded() {
-        if (Build.VERSION.SDK_INT < 35) return
-        val lastUpdate = packageManager.getPackageInfo(packageName, 0).lastUpdateTime
-        val key = "$WIDGET_PREVIEW_VERSION:$lastUpdate"
-        val prefs = getSharedPreferences("widget_prefs", MODE_PRIVATE)
-        applicationScope.launch {
-            val manager = GlanceAppWidgetManager(this@TeperaApp)
-            val receivers = listOf(
-                "preview_key_4x1" to TeperaWidgetReceiver::class,
-            )
-            for ((prefKey, receiver) in receivers) {
-                if (prefs.getString(prefKey, null) == key) continue
-                runCatching { manager.setWidgetPreviews(receiver) }
-                    .onSuccess { result ->
-                        Log.i("WidgetPreview", "${receiver.simpleName}=$result")
-                        // Результат — кількість ВІДХИЛЕНИХ викликів (rate-limited): 0 = успіх, > 0 = ліміт частоти
-                        // (Glance пише "setWidgetPreview call ... was rate-limited") — повторимо при наступному запуску.
-                        if (result.toString() == "0") prefs.edit().putString(prefKey, key).apply()
-                    }
-                    .onFailure { Log.w("WidgetPreview", "setWidgetPreviews failed", it) }
-            }
-        }
-    }
-
-    private companion object {
-        const val WIDGET_PREVIEW_VERSION = 7
-    }
 }

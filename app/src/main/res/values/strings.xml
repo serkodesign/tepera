@@ -1079,7 +1079,7 @@
     <string name="widget_week_label">This week</string>
     <string name="widget_week_description">Your scroll hours this week. Hidden until you switch it on</string>
     <string name="widget_pauses_label">Phone-free pauses</string>
-    <string name="widget_pauses_description">Pauses you can still name. Hidden until you switch it on</string>
+    <string name="widget_pauses_description">Pauses without the phone in the last day: how many and the longest</string>
     <string name="widget_next_now">Now</string>
     <string name="widget_next_in_format">In %1$s</string>
     <string name="widget_next_tomorrow_format">Tomorrow · %1$s</string>
@@ -1101,9 +1101,9 @@
     <string name="widget_week_title">This week</string>
     <string name="widget_week_empty">Not enough data yet</string>
     <string name="widget_pauses_count">Pauses: %1$d</string>
-    <string name="widget_pauses_hint">you can name them</string>
-    <string name="widget_pauses_none">All named</string>
-    <string name="widget_pauses_none_hint">Calm</string>
+    <string name="widget_pauses_longest">longest %1$s</string>
+    <string name="widget_pauses_none">No pauses</string>
+    <string name="widget_pauses_none_hint">in the last day</string>
     <string name="widget_ph_short">Zzz…</string>
     <string name="widget_ph_next_title">Widget on holiday</string>
     <string name="widget_ph_next_body">Napping until scroll hours.</string>

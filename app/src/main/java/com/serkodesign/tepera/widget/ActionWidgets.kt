@@ -45,14 +45,10 @@ import com.serkodesign.tepera.BuildConfig
 import com.serkodesign.tepera.MainActivity
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
-import com.serkodesign.tepera.data.DefaultCategories
 import com.serkodesign.tepera.data.SuggestionPicker
-import com.serkodesign.tepera.data.local.entity.CategoryEntity
 import com.serkodesign.tepera.data.suggestionTextRes
 import com.serkodesign.tepera.domain.risk.ActivitySuggestions
 import com.serkodesign.tepera.domain.risk.PartOfDay
-import com.serkodesign.tepera.ui.category.categoryColor
-import com.serkodesign.tepera.ui.category.categoryDisplayName
 import com.serkodesign.tepera.ui.risk.partOfDayRes
 import com.serkodesign.tepera.util.AppShortcuts
 import com.serkodesign.tepera.util.PlanOverlayStore
@@ -81,9 +77,7 @@ internal data class ActionState(
     val showWeek: Boolean = false,
     val week: WeekInfo? = null,
     val showPauses: Boolean = false,
-    val pauses: Int = 0,
-    val categories: List<CategoryEntity> = emptyList(),
-    val timers: Map<String, Long> = emptyMap()
+    val pauses: PauseTotals? = null
 )
 
 abstract class ActionWidget : GlanceAppWidget() {
@@ -122,7 +116,7 @@ abstract class ActionWidget : GlanceAppWidget() {
         val showWeek = wantsWeek
         val week = if (v3 && wantsWeek && showWeek) safely { ActionWidgetData.week(app) } else null
         val showPauses = wantsPauses
-        val pauses = if (wantsPauses && showPauses) safely { ActionWidgetData.unnamedPauses(app) } ?: 0 else 0
+        val pauses = if (wantsPauses && showPauses) safely { ActionWidgetData.pauses(app) } else null
         return ActionState(
             v3 = v3, next = next, idea = nextIdea, gatePaused = gatePaused,
             showWeek = showWeek, week = week, showPauses = showPauses, pauses = pauses
@@ -132,22 +126,17 @@ abstract class ActionWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as TeperaApp
         // РџРѕС‡Р°С‚РєРѕРІС– Р·РЅР°С‡РµРЅРЅСЏ Р·Р°РІР°РЅС‚Р°Р¶СѓСЋС‚СЊСЃСЏ Р”Рћ РїРµСЂС€РѕРіРѕ РєР°РґСЂСѓ (РїСЂРёС‡РёРЅР° вЂ” Сѓ TeperaWidget.provideGlance).
-        val initial = load(context, app).copy(
-            categories = app.categoryRepository.observeActiveCategories().first(),
-            timers = app.activeTimerStore.activeTimers.first()
-        )
+        val initial = load(context, app)
         val startTick = WidgetLiveData.refreshTick.value
         val startActionTick = WidgetLiveData.actionTick.value
         provideContent {
             val tick by WidgetLiveData.refreshTick.collectAsState()
             val actionTick by WidgetLiveData.actionTick.collectAsState()
-            val categories by app.categoryRepository.observeActiveCategories().collectAsState(initial = initial.categories)
-            val timers by app.activeTimerStore.activeTimers.collectAsState(initial = initial.timers)
             val loaded by produceState(initialValue = initial, tick, actionTick) {
                 if (tick != startTick || actionTick != startActionTick) value = load(context, app)
             }
             GlanceTheme {
-                Content(context, loaded.copy(categories = categories, timers = timers))
+                Content(context, loaded)
             }
         }
     }
@@ -426,38 +415,6 @@ class IdeaAnotherAction : ActionCallback {
 
 // ---------- 3. РўСЂРёРІР°С” Р·Р°СЂР°Р· (2x1) ----------
 
-class RunningTimerWidget : ActionWidget() {
-
-    override fun previewState(): ActionState {
-        val reading = DefaultCategories.all.first { it.id == DefaultCategories.READING_ID }
-        return ActionState(v3 = true, categories = listOf(reading), timers = mapOf(reading.id to 0L))
-    }
-
-    @Composable
-    override fun Content(context: Context, state: ActionState) {
-        val colors = infoColors(context)
-        val running = state.categories.firstOrNull { it.id in state.timers }
-        Capsule(context, colors, 12.dp) {
-            if (running == null) {
-                Column(modifier = GlanceModifier.defaultWeight()) {
-                    InfoText(context.getString(R.string.widget_timer_idle), if (isNarrow(LocalSize.current.width)) 13 else 14, colors.text, FontWeight.Bold, maxLines = 2)
-                    InfoText(context.getString(R.string.widget_timer_idle_hint), if (isNarrow(LocalSize.current.width)) 11 else 12, colors.sub, FontWeight.Medium)
-                }
-            } else {
-                Dot(categoryColor(running.colorHex), 14.dp)
-                Spacer(modifier = GlanceModifier.width(8.dp))
-                Column(modifier = GlanceModifier.defaultWeight()) {
-                    InfoText(categoryDisplayName(running, context), 15, colors.text, FontWeight.Bold)
-                    InfoText(context.getString(R.string.widget_info_running), 12, colors.sub, FontWeight.Medium)
-                }
-                TimerButton(context, colors, running.id, running = true, size = 44.dp)
-            }
-        }
-    }
-}
-
-// ---------- 4. РќРµ СЃСЊРѕРіРѕРґРЅС– (1x1) ----------
-
 class QuietTodayWidget : ActionWidget() {
     override val wantsNext = true
 
@@ -531,57 +488,6 @@ class GatePauseTodayAction : ActionCallback {
 
 // ---------- 6. Р”РѕРґР°С‚Рё Р·Р°РїРёСЃ (1x1 / 2x1) ----------
 
-class AddEntryWidget : ActionWidget() {
-
-    @Composable
-    override fun Content(context: Context, state: ActionState) {
-        val colors = infoColors(context)
-        val open = actionStartActivity(Intent(context, MainActivity::class.java).setAction(AppShortcuts.ACTION_ADD_ENTRY))
-        val width = LocalSize.current.width
-        if (width < 110.dp) {
-            // 1x1: РѕРґРЅР° Р·Р°Р»РёРІРЅР° РєРЅРѕРїРєР° В«+В».
-            val d = minOf(CAPSULE_HEIGHT, width, LocalSize.current.height)
-            Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Box(modifier = GlanceModifier.size(d).clickable(open), contentAlignment = Alignment.Center) {
-                    Image(
-                        provider = ImageProvider(R.drawable.widget_circle_solid),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(glanceColor(colors.btn)),
-                        modifier = GlanceModifier.size(d)
-                    )
-                    Image(
-                        provider = ImageProvider(R.drawable.ic_widget_info_add),
-                        contentDescription = context.getString(R.string.widget_add_text),
-                        colorFilter = ColorFilter.tint(glanceColor(colors.btnIcon)),
-                        modifier = GlanceModifier.size(30.dp)
-                    )
-                }
-            }
-        } else {
-            Capsule(context, colors, 14.dp, action = open) {
-                Box(modifier = GlanceModifier.size(44.dp), contentAlignment = Alignment.Center) {
-                    Image(
-                        provider = ImageProvider(R.drawable.widget_circle_solid),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(glanceColor(colors.btn)),
-                        modifier = GlanceModifier.size(44.dp)
-                    )
-                    Image(
-                        provider = ImageProvider(R.drawable.ic_widget_info_add),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(glanceColor(colors.btnIcon)),
-                        modifier = GlanceModifier.size(24.dp)
-                    )
-                }
-                Spacer(modifier = GlanceModifier.width(10.dp))
-                InfoText(context.getString(R.string.widget_add_text), 16, colors.text, FontWeight.Bold, GlanceModifier.defaultWeight(), maxLines = 2)
-            }
-        }
-    }
-}
-
-// ---------- 7. Р¦РµР№ С‚РёР¶РґРµРЅСЊ (4x1) ----------
-
 class WeekWidget : ActionWidget() {
     override val wantsWeek = true
 
@@ -641,7 +547,7 @@ class WeekWidget : ActionWidget() {
 class PausesWidget : ActionWidget() {
     override val wantsPauses = true
 
-    override fun previewState() = ActionState(v3 = true, showPauses = true, pauses = 2)
+    override fun previewState() = ActionState(v3 = true, showPauses = true, pauses = PauseTotals(2, 95))
 
     @Composable
     override fun Content(context: Context, state: ActionState) {
@@ -656,10 +562,11 @@ class PausesWidget : ActionWidget() {
                 Badge(colors, R.drawable.ic_widget_info_pause)
                 Spacer(modifier = GlanceModifier.width(10.dp))
             }
-            if (state.pauses > 0) {
+            val pauses = state.pauses
+            if (pauses != null) {
                 Column(modifier = GlanceModifier.defaultWeight()) {
-                    InfoText(context.getString(R.string.widget_pauses_count, state.pauses), if (isNarrow(width)) 15 else 17, colors.text, FontWeight.Bold)
-                    InfoText(context.getString(R.string.widget_pauses_hint), if (isNarrow(width)) 11 else 12, colors.sub, FontWeight.Medium)
+                    InfoText(context.getString(R.string.widget_pauses_count, pauses.count), if (isNarrow(width)) 15 else 17, colors.text, FontWeight.Bold)
+                    InfoText(context.getString(R.string.widget_pauses_longest, formatDuration(context, pauses.longestMinutes)), if (isNarrow(width)) 11 else 12, colors.sub, FontWeight.Medium)
                 }
             } else {
                 Column(modifier = GlanceModifier.defaultWeight()) {
@@ -675,10 +582,8 @@ class PausesWidget : ActionWidget() {
 
 class NextHourWidgetReceiver : TrackedWidgetReceiver(com.serkodesign.tepera.analytics.WidgetKind.NEXT_HOUR) { override val glanceAppWidget: GlanceAppWidget = NextHourWidget() }
 class IdeaWidgetReceiver : TrackedWidgetReceiver(com.serkodesign.tepera.analytics.WidgetKind.IDEA) { override val glanceAppWidget: GlanceAppWidget = IdeaWidget() }
-class RunningTimerWidgetReceiver : TrackedWidgetReceiver(com.serkodesign.tepera.analytics.WidgetKind.ACTIVE_NOW) { override val glanceAppWidget: GlanceAppWidget = RunningTimerWidget() }
 class QuietTodayWidgetReceiver : TrackedWidgetReceiver(com.serkodesign.tepera.analytics.WidgetKind.SKIP_TODAY) { override val glanceAppWidget: GlanceAppWidget = QuietTodayWidget() }
 class GatePauseWidgetReceiver : TrackedWidgetReceiver(com.serkodesign.tepera.analytics.WidgetKind.GATE_PAUSE) { override val glanceAppWidget: GlanceAppWidget = GatePauseWidget() }
-class AddEntryWidgetReceiver : TrackedWidgetReceiver(com.serkodesign.tepera.analytics.WidgetKind.ADD_ENTRY) { override val glanceAppWidget: GlanceAppWidget = AddEntryWidget() }
 class WeekWidgetReceiver : TrackedWidgetReceiver(com.serkodesign.tepera.analytics.WidgetKind.WEEK) { override val glanceAppWidget: GlanceAppWidget = WeekWidget() }
 class PausesWidgetReceiver : TrackedWidgetReceiver(com.serkodesign.tepera.analytics.WidgetKind.PAUSES) { override val glanceAppWidget: GlanceAppWidget = PausesWidget() }
 
@@ -687,10 +592,8 @@ suspend fun updateAllActionWidgets(context: Context) {
     WidgetLiveData.actionTick.value++
     updateWidgetInstances(context, NextHourWidget(), NextHourWidgetReceiver::class.java)
     updateWidgetInstances(context, IdeaWidget(), IdeaWidgetReceiver::class.java)
-    updateWidgetInstances(context, RunningTimerWidget(), RunningTimerWidgetReceiver::class.java)
     updateWidgetInstances(context, QuietTodayWidget(), QuietTodayWidgetReceiver::class.java)
     updateWidgetInstances(context, GatePauseWidget(), GatePauseWidgetReceiver::class.java)
-    updateWidgetInstances(context, AddEntryWidget(), AddEntryWidgetReceiver::class.java)
     updateWidgetInstances(context, WeekWidget(), WeekWidgetReceiver::class.java)
     updateWidgetInstances(context, PausesWidget(), PausesWidgetReceiver::class.java)
 }

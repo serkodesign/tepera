@@ -6,9 +6,7 @@ import androidx.lifecycle.viewModelScope
 import android.content.Context
 import com.serkodesign.tepera.TeperaApp
 import com.serkodesign.tepera.data.FoundWindowsNotifier
-import com.serkodesign.tepera.data.local.entity.CategoryEntity
 import com.serkodesign.tepera.data.local.entity.isPausedAt
-import com.serkodesign.tepera.data.toggleCategoryTimer
 import com.serkodesign.tepera.data.WeeklySummaryWorker
 import com.serkodesign.tepera.util.PlanOverlayStore
 import com.serkodesign.tepera.data.NudgeScheduler
@@ -28,7 +26,6 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -99,10 +96,7 @@ data class RiskHomeState(
      * Скільки завершених діб минуло після тижня спостереження (Головна v2): менше за тиждень — картка тижня показує лише
      * «Точку відліку», бо порівнювати ще нема з чим. `null` — періоду ще нема.
      */
-    val daysSinceObservation: Int? = null,
-    /** Показати м'яку підказку, що без сповіщень нагадувань не буде (не частіше разу на тиждень). */
-    /** Категорія, чий таймер зараз іде (запущений з підказки чи будь-де), або `null`. */
-    val activeCategory: CategoryEntity? = null
+    val daysSinceObservation: Int? = null
 )
 
 /**
@@ -113,15 +107,6 @@ data class RiskHomeState(
 class RiskHomeViewModel(private val app: TeperaApp) : ViewModel() {
     private val _state = MutableStateFlow(RiskHomeState())
     val state: StateFlow<RiskHomeState> = _state.asStateFlow()
-
-    init {
-        // Таймер, запущений з підказки, живе без міні-плеєра (у режимі v3 його нема): Home показує, що триває, і дає «Закінчив».
-        viewModelScope.launch {
-            combine(app.activeTimerStore.activeTimers, app.categoryRepository.observeActiveCategories()) { timers, categories ->
-                categories.firstOrNull { it.id in timers }
-            }.collect { category -> _state.update { it.copy(activeCategory = category) } }
-        }
-    }
 
     fun refresh() {
         viewModelScope.launch {
@@ -243,12 +228,6 @@ class RiskHomeViewModel(private val app: TeperaApp) : ViewModel() {
             app.riskWindowRepository.dismissShift(windowId)
             refresh()
         }
-    }
-
-    /** «Закінчив» на картці активної сесії: той самий тап-таймер, що зупиняє й зберігає запис (час — справжній). */
-    fun finishSession() {
-        val category = _state.value.activeCategory ?: return
-        viewModelScope.launch { toggleCategoryTimer(app.activeTimerStore, app.activityRepository, category.id) }
     }
 
     private suspend fun feedLabels(): Map<String, String> =

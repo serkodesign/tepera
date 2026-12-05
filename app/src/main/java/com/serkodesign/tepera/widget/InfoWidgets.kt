@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
@@ -20,12 +19,10 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
-import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
@@ -49,9 +46,6 @@ import androidx.glance.text.TextStyle
 import com.serkodesign.tepera.MainActivity
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
-import com.serkodesign.tepera.data.DefaultCategories
-import com.serkodesign.tepera.data.local.entity.ActivityEntryEntity
-import com.serkodesign.tepera.data.local.entity.CategoryEntity
 import com.serkodesign.tepera.ui.category.categoryColor
 import com.serkodesign.tepera.ui.category.categoryDisplayName
 import com.serkodesign.tepera.ui.home.HeroActivity
@@ -59,8 +53,6 @@ import com.serkodesign.tepera.ui.home.buildDayStructure
 import com.serkodesign.tepera.util.offlineUnloggedMinutes
 import com.serkodesign.tepera.util.roundToQuarterHour
 import com.serkodesign.tepera.util.startOfLogicalDayMillis
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -119,15 +111,8 @@ internal fun infoColors(context: Context): InfoColors {
     }
 }
 
-/** Усе, що читають інформаційні віджети; [facts] — лише в тих, що показують Online ([InfoWidget.needsFacts]). */
-internal class InfoState(
-    val facts: OnlineFacts?,
-    val entries: List<ActivityEntryEntity>,
-    val weekEntries: List<ActivityEntryEntity>,
-    val categories: List<CategoryEntity>,
-    val timers: Map<String, Long>,
-    val selectedIds: List<String>
-)
+/** Усе, що читають інформаційні віджети. */
+internal class InfoState(val facts: OnlineFacts?)
 
 abstract class InfoWidget : GlanceAppWidget() {
 
@@ -136,40 +121,20 @@ abstract class InfoWidget : GlanceAppWidget() {
     /** Чи потрібен Online від точки старту дня (важке сканування UsageEvents, кешується). */
     protected open val needsFacts: Boolean = false
 
-    /** Чи потрібні записи за останні 7 днів. */
-    protected open val needsWeek: Boolean = false
-
     @Composable
     internal abstract fun Content(context: Context, state: InfoState)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as TeperaApp
-        // Початкові значення завантажуються ДО першого кадру (причина — у TeperaWidget.provideGlance): без цього
-        // кожен collectAsState стартував би з порожнього значення, і віджет мигав би порожнім станом.
-        val midnight = startOfLogicalDayMillis()
+        // Початкові значення завантажуються ДО першого кадру: без цього віджет мигав би порожнім станом.
         val initialFacts = if (needsFacts) InfoWidgetData.facts(app) else null
-        val initialEntries = app.activityRepository.observeEntriesInRange(midnight, Long.MAX_VALUE).first()
-        val initialWeek = if (needsWeek) app.activityRepository.observeEntriesInRange(addDaysMillis(midnight, -6), Long.MAX_VALUE).first() else emptyList()
-        val initialCategories = app.categoryRepository.observeAllCategories().first()
-        val initialTimers = app.activeTimerStore.activeTimers.first()
-        val initialSelected = app.settingsStore.widgetCategoryIds.first()
         provideContent {
             val tick by WidgetLiveData.refreshTick.collectAsState()
-            val dayMidnight = remember(tick) { startOfLogicalDayMillis() }
-            val entriesFlow = remember(dayMidnight) { app.activityRepository.observeEntriesInRange(dayMidnight, Long.MAX_VALUE) }
-            val entries by entriesFlow.collectAsState(initial = initialEntries)
-            val weekFlow = remember(dayMidnight) {
-                if (needsWeek) app.activityRepository.observeEntriesInRange(addDaysMillis(dayMidnight, -6), Long.MAX_VALUE) else flowOf(emptyList())
-            }
-            val week by weekFlow.collectAsState(initial = initialWeek)
-            val categories by app.categoryRepository.observeAllCategories().collectAsState(initial = initialCategories)
-            val timers by app.activeTimerStore.activeTimers.collectAsState(initial = initialTimers)
-            val selected by app.settingsStore.widgetCategoryIds.collectAsState(initial = initialSelected)
             val facts by produceState(initialValue = initialFacts, tick) {
                 if (needsFacts) value = InfoWidgetData.facts(app)
             }
             GlanceTheme {
-                Content(context, InfoState(facts, entries, week, categories, timers, selected))
+                Content(context, InfoState(facts))
             }
         }
     }
@@ -184,13 +149,6 @@ abstract class InfoWidget : GlanceAppWidget() {
 
 private fun previewState(): InfoState {
     val now = System.currentTimeMillis()
-    val categories = DefaultCategories.all
-    val reading = categories.first { it.id == DefaultCategories.READING_ID }
-    val nature = categories.first { it.nameKey == "nature" }
-    val entries = listOf(
-        ActivityEntryEntity(categoryId = nature.id, startTime = now - 4 * 3_600_000L, durationMinutes = 50),
-        ActivityEntryEntity(categoryId = reading.id, startTime = now - 2 * 3_600_000L, durationMinutes = 25)
-    )
     val facts = OnlineFacts(
         hasUsageAccess = true,
         dayStartMillis = now - 8 * 3_600_000L,
@@ -201,7 +159,7 @@ private fun previewState(): InfoState {
         daySpanMinutes = 1020,
         targetMinutes = 180
     )
-    return InfoState(facts, entries, entries, categories, mapOf(reading.id to now), emptyList())
+    return InfoState(facts)
 }
 
 // ---------- спільні елементи ----------
@@ -269,47 +227,9 @@ internal fun Capsule(
 }
 
 @Composable
-internal fun Dot(color: Color, size: Dp = 8.dp) {
-    Image(
-        provider = ImageProvider(R.drawable.widget_circle_solid),
-        contentDescription = null,
-        colorFilter = ColorFilter.tint(glanceColor(color)),
-        modifier = GlanceModifier.size(size)
-    )
-}
-
-/** Кругла кнопка play/stop для категорії — той самий тап-таймер, що на Home і в кнопках віджета. */
-@Composable
-internal fun TimerButton(context: Context, colors: InfoColors, categoryId: String, running: Boolean, size: Dp) {
-    Box(
-        modifier = GlanceModifier.size(size).clickable(
-            actionRunCallback<ToggleCategoryTimerAction>(actionParametersOf(CATEGORY_ID_KEY to categoryId))
-        ),
-        contentAlignment = Alignment.Center
-    ) {
-        Image(
-            provider = ImageProvider(R.drawable.widget_circle_solid),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(glanceColor(colors.btn)),
-            modifier = GlanceModifier.size(size)
-        )
-        Image(
-            provider = ImageProvider(if (running) R.drawable.ic_widget_info_stop else R.drawable.ic_widget_info_play),
-            contentDescription = context.getString(if (running) R.string.category_stop_action else R.string.category_start_action),
-            colorFilter = ColorFilter.tint(glanceColor(colors.btnIcon)),
-            modifier = GlanceModifier.size(18.dp)
-        )
-    }
-}
-
-@Composable
 private fun NoAccess(context: Context, colors: InfoColors) {
     InfoText(context.getString(R.string.widget_info_no_access), 14, colors.text, FontWeight.Bold)
 }
-
-/** Кнопки активності: обрані в налаштуваннях віджета (або автоматичний порядок), без архівованих. */
-private fun widgetCategories(state: InfoState): List<CategoryEntity> =
-    categoriesForWidget(state.categories.filter { !it.isHidden }, state.selectedIds)
 
 // ---------- Online 2x1 · кільце доби ----------
 

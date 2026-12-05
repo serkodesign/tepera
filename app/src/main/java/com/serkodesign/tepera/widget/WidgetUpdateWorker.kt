@@ -1,7 +1,6 @@
 package com.serkodesign.tepera.widget
 
 import android.content.Context
-import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -23,9 +22,6 @@ class WidgetUpdateWorker(context: Context, params: WorkerParameters) : Coroutine
 
     override suspend fun doWork(): Result {
         WidgetLiveData.forceRefresh()
-        TeperaWidget().updateAll(applicationContext)
-        TeperaWidget1x1().updateAll(applicationContext)
-        TeperaWidget2x1().updateAll(applicationContext)
         updateAllInfoWidgets(applicationContext)
         // P-2/D-39 (варіант B+): дозаписує day_summaries з уже існуючого періодичного Worker-а
         // (~30 хв), не лише при відкритті застосунку — щоб розрив для довгих перерв без
@@ -58,9 +54,6 @@ class WidgetRolloverWorker(context: Context, params: WorkerParameters) : Corouti
 
     override suspend fun doWork(): Result {
         WidgetLiveData.forceRefresh()
-        TeperaWidget().updateAll(applicationContext)
-        TeperaWidget1x1().updateAll(applicationContext)
-        TeperaWidget2x1().updateAll(applicationContext)
         updateAllInfoWidgets(applicationContext)
         // P-2/D-39: саме тут день щойно "завершився" (перехід о 01:00) — природний другий
         // момент для дозапису, на додачу до регулярного WidgetUpdateWorker.
