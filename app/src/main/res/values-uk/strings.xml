@@ -650,6 +650,7 @@
 
     <!-- v3.0 MVP (docs/CLAUDE-CODE-PLAN-v3-MVP.md): години скролінгу. Поки лише в beta-збірці. -->
     <string name="v3_section_title">Години скролінгу (beta)</string>
+    <string name="v3_home_feeds_row">Застосунки-стрічки: обрано %1$d</string>
     <string name="v3_feed_picker_action">Застосунки-стрічки</string>
     <string name="v3_feed_title">Застосунки-стрічки</string>
     <string name="v3_feed_hint">Обери застосунки, де «зависаєш». Час рахується лише в них.</string>
@@ -981,7 +982,7 @@
     <string name="settings_footer_format">Tepera %1$s · твій детокс час</string>
 
     <!-- Головна v2, Figma "Tepera" 07 · Головна v2 (1081:2166) -->
-    <string name="v2_home_title">Сьогодні</string>
+    <string name="v2_home_title">Стрічки й години</string>
     <string name="v2_next_title_upcoming">%1$s · %2$s</string>
     <string name="v2_next_title_inside">%1$s · до %2$s</string>
     <string name="v2_next_section_inside">Твоя година зараз</string>
@@ -1001,8 +1002,6 @@
     <string name="v2_week_reference_title">Точка відліку</string>
     <string name="v2_week_reference_unit">на день у стрічках</string>
     <string name="v2_today_was">Сьогодні вже було</string>
-    <string name="v2_today_next">Далі сьогодні</string>
-    <string name="v2_today_all">Сьогодні</string>
     <string name="v2_row_in_feeds">у стрічках</string>
     <string name="v2_row_usual">зазвичай</string>
     <string name="widget_preview_online_value">2:10 год</string>

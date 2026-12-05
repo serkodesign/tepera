@@ -340,66 +340,38 @@ private fun TodayRow(window: RiskWindowUi, onClick: () -> Unit, supporting: @Com
 }
 
 /**
- * Сьогоднішні години рядками: «Сьогодні вже було» — факт без оцінки (хвилини в стрічках · зазвичай N); «Далі сьогодні» —
- * години, що ще попереду (крім тієї, що вже в картці зверху). Коли все минуло — один список «Сьогодні».
+ * «Сьогодні вже було»: минулі за поточну логічну добу години рядками — факт без оцінки (хвилини в стрічках · зазвичай N).
  */
 @Composable
 internal fun TodayRows(
     windows: List<RiskWindowUi>,
     now: LocalDateTime,
     logicalToday: LocalDate,
-    heroWindowId: String?,
     onOpenWhy: (String) -> Unit
 ) {
     val cutoff = RiskConfig().dayCutoffHour
-    val todays = windows.filter { !it.isPaused && it.todayMinutes != null }.map { w ->
+    val passed = windows.filter { !it.isPaused && it.todayMinutes != null }.map { w ->
         // Прохід вікна в поточній логічній добі: години до межі доби належать наступній календарній даті.
         val startDate = if (w.startMinute < cutoff * 60) logicalToday.plusDays(1) else logicalToday
         val start = startDate.atStartOfDay().plusMinutes(w.startMinute.toLong())
         val length = ((w.endMinute - w.startMinute + 1440) % 1440).toLong().let { if (it == 0L) 1440L else it }
         Triple(w, start, start.plusMinutes(length))
-    }.sortedBy { it.second }
-    val passed = todays.filter { !it.third.isAfter(now) }
-    val upcoming = todays.filter { it.second.isAfter(now) && it.first.id != heroWindowId }
-    if (passed.isEmpty() && upcoming.isEmpty()) return
+    }.filter { !it.third.isAfter(now) }.sortedBy { it.second }
+    if (passed.isEmpty()) return
 
-    // Близькість: підпис групи на 8 від свого списку; між групами 24; від попередньої картки 12 + 12 = 24 (батьківський проміжок + padding).
-    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        if (passed.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                M3GroupLabel(
-                    // Усі сьогоднішні години вже минули — один список «Сьогодні».
-                    stringResource(if (todays.none { it.third.isAfter(now) }) R.string.v2_today_all else R.string.v2_today_was),
-                    top = 0.dp, bottom = 0.dp
-                )
-                M3ListGroup {
-                    passed.forEachIndexed { i, (w, _, _) ->
-                        if (i > 0) M3ListDivider()
-                        TodayRow(w, onClick = { onOpenWhy(w.id) }) {
-                            Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                FactChip(
-                                    stringResource(R.string.v2_row_in_feeds),
-                                    stringResource(R.string.minutes_short_format, (w.todayMinutes ?: 0.0).roundToInt())
-                                )
-                                FactChip(stringResource(R.string.v2_row_usual), stringResource(R.string.minutes_short_format, w.avgMinutes))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if (upcoming.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                M3GroupLabel(stringResource(R.string.v2_today_next), top = 0.dp, bottom = 0.dp)
-                M3ListGroup {
-                    upcoming.forEachIndexed { i, (w, _, _) ->
-                        if (i > 0) M3ListDivider()
-                        TodayRow(w, onClick = { onOpenWhy(w.id) }) {
-                            Text(
-                                formatWindowTime(w.startMinute, w.endMinute), style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+    // Близькість: підпис групи на 8 від свого списку.
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        M3GroupLabel(stringResource(R.string.v2_today_was), top = 0.dp, bottom = 0.dp)
+        M3ListGroup {
+            passed.forEachIndexed { i, (w, _, _) ->
+                if (i > 0) M3ListDivider()
+                TodayRow(w, onClick = { onOpenWhy(w.id) }) {
+                    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FactChip(
+                            stringResource(R.string.v2_row_in_feeds),
+                            stringResource(R.string.minutes_short_format, (w.todayMinutes ?: 0.0).roundToInt())
+                        )
+                        FactChip(stringResource(R.string.v2_row_usual), stringResource(R.string.minutes_short_format, w.avgMinutes))
                     }
                 }
             }

@@ -633,6 +633,7 @@
 
     <!-- v3.0 MVP (docs/CLAUDE-CODE-PLAN-v3-MVP.md): scrolling hours. Beta build only for now. -->
     <string name="v3_section_title">Scrolling hours (beta)</string>
+    <string name="v3_home_feeds_row">Feed apps: %1$d selected</string>
     <string name="v3_feed_picker_action">Feed apps</string>
     <string name="v3_feed_title">Feed apps</string>
     <string name="v3_feed_hint">Choose the apps where you get stuck. Only they are counted.</string>
@@ -960,7 +961,7 @@
     <string name="settings_footer_format">Tepera %1$s · your detox time</string>
 
     <!-- Home v2, Figma "Tepera" 07 · Home v2 (1081:2166) -->
-    <string name="v2_home_title">Today</string>
+    <string name="v2_home_title">Feeds and hours</string>
     <string name="v2_next_title_upcoming">%1$s · %2$s</string>
     <string name="v2_next_title_inside">%1$s · until %2$s</string>
     <string name="v2_next_section_inside">Your hour now</string>
@@ -980,8 +981,6 @@
     <string name="v2_week_reference_title">Starting point</string>
     <string name="v2_week_reference_unit">a day in feeds</string>
     <string name="v2_today_was">Earlier today</string>
-    <string name="v2_today_next">Later today</string>
-    <string name="v2_today_all">Today</string>
     <string name="v2_row_in_feeds">in feeds</string>
     <string name="v2_row_usual">usually</string>
     <string name="widget_preview_online_value">2:10 h</string>

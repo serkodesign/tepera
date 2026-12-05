@@ -66,12 +66,13 @@ import com.serkodesign.tepera.domain.risk.ActivitySuggestions
 import com.serkodesign.tepera.ui.category.categoryDisplayName
 import com.serkodesign.tepera.util.PlanOverlayStore
 import kotlinx.coroutines.launch
-import com.serkodesign.tepera.ui.home.BalanceViewModel
 import com.serkodesign.tepera.ui.home.formatBalanceDuration
 import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.bottomNavClearance
 import com.serkodesign.tepera.ui.theme.TeperaIconButton
 import com.serkodesign.tepera.ui.theme.TeperaIcons
+import com.serkodesign.tepera.ui.theme.M3ListGroup
+import com.serkodesign.tepera.ui.theme.M3ListItem
 import com.serkodesign.tepera.ui.theme.TeperaPalette
 import com.serkodesign.tepera.ui.theme.heroMoodBackground
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
@@ -79,10 +80,6 @@ import com.serkodesign.tepera.domain.risk.NextWindow
 import com.serkodesign.tepera.domain.risk.PartOfDay
 import com.serkodesign.tepera.domain.risk.RiskHero
 import com.serkodesign.tepera.domain.risk.RiskHeroPicker
-import com.serkodesign.tepera.ui.home.PatternMiniCard
-import com.serkodesign.tepera.ui.home.PauseCard
-import com.serkodesign.tepera.ui.home.PauseViewModel
-import com.serkodesign.tepera.ui.pattern.PatternViewModel
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.time.Duration
@@ -109,24 +106,10 @@ fun RiskHomeScreen(
     val app = LocalContext.current.applicationContext as TeperaApp
     val vm: RiskHomeViewModel = viewModel(factory = RiskHomeViewModel.Factory(app))
     val state by vm.state.collectAsState()
-    // Нове бачення головного екрана: герой за пріоритетом (година → паузи → наступна година → патерн), під ним чіпи
-    // активностей і «Online сьогодні»; решта (вікна, підсумок тижня) — деталі нижче.
-    val balanceViewModel: BalanceViewModel = viewModel(
-        factory = BalanceViewModel.Factory(
-            app.balanceRepository, app.activityRepository, app.categoryRepository, app.settingsStore, app.sleepWindowRepository
-        )
-    )
-    val balanceState by balanceViewModel.uiState.collectAsState()
-    val pauseViewModel: PauseViewModel = viewModel(
-        factory = PauseViewModel.Factory(app.pauseRepository, app.balanceRepository, app.activityRepository, app.settingsStore, app.sleepWindowRepository)
-    )
-    val pauseState by pauseViewModel.uiState.collectAsState()
     val categories by app.categoryRepository.observeActiveCategories().collectAsState(initial = emptyList())
 
     LifecycleResumeEffect(Unit) {
         vm.refresh()
-        balanceViewModel.refresh()
-        pauseViewModel.refresh()
         onPauseOrDispose {}
     }
 
@@ -176,8 +159,8 @@ fun RiskHomeScreen(
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(scroll)
                 .padding(top = 12.dp, bottom = bottomNavClearance()),
-            // Порядок (рішення власника, 14.11.2026): ідея → години скролінгу (головна функція, тож одразу під ідеєю) →
-            // Online сьогодні → сьогоднішні години → тиждень у години детоксу. Активності — у Щоденнику.
+            // Порядок (перебудова структури): наступна година → рядок стрічок → години скролінгу → «Сьогодні вже було».
+            // «Online сьогодні» й тиждень — на Статистиці.
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -214,20 +197,22 @@ fun RiskHomeScreen(
                         // Лише власні години й нічого знайденого самою Tepera: пояснюємо, що спостереження триває й що буде далі.
                         AnalysisHintCard(onDismissed = { analysisDismissed = true })
                     }
-                    // Паузи — лише коли є що назвати, одразу під карткою ідеї.
-                    // Близькість: паузи (про минуле) не пов'язані з карткою ідеї — 12 + 12 = 24 від неї.
-                    if (ready && pauseState.visible) {
-                        Box(Modifier.padding(top = 12.dp)) {
-                            PauseCard(
-                                state = pauseState, categories = categories, onLabel = pauseViewModel::labelGap,
-                                onDismissGap = pauseViewModel::dismissGap, onDismissCard = pauseViewModel::dismissCard
-                            )
-                        }
+                }
+            }
+            // 2. Рядок вибору стрічок. Без доступу чи без стрічок замість нього — заклик вище.
+            if (ready) {
+                Box(Modifier.padding(horizontal = 16.dp)) {
+                    M3ListGroup {
+                        M3ListItem(
+                            title = stringResource(R.string.v3_home_feeds_row, state.feedCount),
+                            icon = TeperaIcons.OpenFeed,
+                            onClick = onOpenFeedPicker
+                        )
                     }
                 }
             }
             if (ready || (!state.loading && state.windows.isNotEmpty())) {
-                // 2. Години скролінгу каруселлю з «+»: ручні вікна видно й у тиждень спостереження.
+                // 3. Години скролінгу каруселлю з «+»: ручні вікна видно й у тиждень спостереження.
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.padding(horizontal = 16.dp)) {
                         WindowsHeader(onAddWindow, addModifier = Modifier.tutorialTarget(targets, "add"))
@@ -245,17 +230,10 @@ fun RiskHomeScreen(
                     }
                 }
             }
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // 3. Online сьогодні + тиждень у години детоксу: одна картка з двома розділами (розділювач між ними).
-                val weekOpen = state.windows.firstOrNull()?.let { w -> { onOpenWhy(w.id) } }
-                val showWeek = ready && !observing && weekHasData(state.windows, state.daysSinceObservation)
-                if (!state.loading) OnlineTodayCard(
-                    balanceState, state.feedMinutesToday,
-                    extra = if (showWeek) ({ WeekSection(state.windows, state.daysSinceObservation, weekOpen) }) else null
-                )
-                // 4. Сьогоднішні години рядками: «Сьогодні вже було» / «Далі сьогодні».
-                if (ready && !observing) {
-                    TodayRows(state.windows, now, logicalToday, heroWindowId = heroOcc?.id, onOpenWhy = onOpenWhy)
+            if (ready && !observing) {
+                // 4. Минулі за сьогодні години рядками.
+                Box(Modifier.padding(horizontal = 16.dp)) {
+                    TodayRows(state.windows, now, logicalToday, onOpenWhy = onOpenWhy)
                 }
             }
             if (ready && !observing) {
