@@ -51,6 +51,8 @@ class UsageSlotRepository(
         nowMillis: Long = System.currentTimeMillis(),
         lookbackDays: Int = 10
     ): SlotRecompute = withContext(Dispatchers.IO) {
+        // Лише debug: з тестовими даними не перераховуємо, інакше вони зникли б (debug/TestDataSeeder).
+        if (com.serkodesign.tepera.debug.TestDataSeeder.isFrozen(context)) return@withContext SlotRecompute.Done(0, nowMillis)
         feedApps.importLegacyIfEmpty(settingsStore.feedPackages.first())
         val feed = feedApps.packages()
         if (feed.isEmpty()) return@withContext SlotRecompute.Skipped

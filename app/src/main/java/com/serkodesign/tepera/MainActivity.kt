@@ -80,6 +80,11 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         )
         val app = application as TeperaApp
+        // Лише debug: тестові дані з adb (debug/TestDataSeeder).
+        if (BuildConfig.DEBUG) when (intent.getStringExtra("test_data")) {
+            "seed" -> lifecycleScope.launch { com.serkodesign.tepera.debug.TestDataSeeder.seed(app) }
+            "clear" -> lifecycleScope.launch { com.serkodesign.tepera.debug.TestDataSeeder.clear(app) }
+        }
         pendingGateRequest = gateRequestFromIntent(intent)
         skipNextOpen = savedInstanceState != null || pendingGateRequest != null
         handleWeeklySummaryIntent(intent)
