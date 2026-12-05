@@ -46,3 +46,5 @@
 - Збірка: `sh gradlew testBetaDebugUnitTest compileProductionDebugKotlin assembleBetaDebug` (до видалення `standard` —
   ще `compileStandardDebugKotlin`).
 - Крок 1 перевірено на Huawei P9 (темна тема) і емуляторі Android 17 (темна й світла). Англійську — лише на емуляторі.
+- Крок 2 перевірено на Huawei P9 (темна тема, українська): склад вкладки й рядок стрічок. «Сьогодні вже було»,
+  стан спостереження, світла тема й англійська наживо не бачені.
