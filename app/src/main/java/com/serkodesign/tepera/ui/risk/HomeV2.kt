@@ -75,29 +75,14 @@ import kotlin.math.roundToInt
 
 private val HeroShape = RoundedCornerShape(28.dp)
 
-/** `HomeHeader`: дата (Body Small) над «Сьогодні» (Headline Small) і кругла кнопка налаштувань 44dp на склі. */
+/** `HomeHeader`: дата (Body Small) над «Сьогодні» (Headline Small). Налаштування — вкладка навбару, кнопки тут нема. */
 @Composable
-internal fun HomeV2Header(date: String, onOpenSettings: () -> Unit, settingsModifier: Modifier = Modifier) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(date, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                stringResource(R.string.v2_home_title), style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() }
-            )
-        }
-        TeperaIconButton(
-            icon = TeperaIcons.Settings,
-            contentDescription = stringResource(R.string.settings_nav_action),
-            onClick = onOpenSettings,
-            modifier = Modifier.width(44.dp).then(settingsModifier),
-            shape = CircleShape,
-            containerColor = M3Extra.colors.glass,
-            contentColor = MaterialTheme.colorScheme.onSurface
+internal fun HomeV2Header(date: String) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Text(date, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(R.string.v2_home_title), style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() }
         )
     }
 }

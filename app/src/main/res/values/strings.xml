@@ -1137,4 +1137,6 @@
     <string name="stats_share_mail_subject">Tepera stats</string>
     <string name="stats_share_chooser_title">Send statistics</string>
     <string name="stats_share_no_mail_app">No app to send email found</string>
+    <string name="nav_tab_hours">Feeds and hours</string>
+    <string name="nav_tab_gates">Delayed apps</string>
 </resources>

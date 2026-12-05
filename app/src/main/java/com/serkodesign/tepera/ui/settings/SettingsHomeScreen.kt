@@ -1,5 +1,6 @@
 package com.serkodesign.tepera.ui.settings
 
+import com.serkodesign.tepera.ui.theme.bottomNavClearance
 import com.serkodesign.tepera.analytics.AnalyticsEvent
 import com.serkodesign.tepera.analytics.track
 import android.content.ActivityNotFoundException
@@ -81,7 +82,6 @@ fun SettingsScreen(
     onOpenGroup: (SettingsGroup) -> Unit,
     onOpenFeedPicker: () -> Unit,
     onOpenTracking: () -> Unit,
-    onOpenGates: () -> Unit,
     onOpenWidgetSettings: () -> Unit,
     onOpenCategories: () -> Unit,
     onOpenDataPrivacy: () -> Unit,
@@ -89,7 +89,7 @@ fun SettingsScreen(
     onOpenKnowledgeBase: () -> Unit,
     onOpenLanguage: () -> Unit,
     onOpenAbout: () -> Unit,
-    onBack: () -> Unit
+    onReplayTutorial: () -> Unit
 ) {
     val context = LocalContext.current
     val resources = androidx.compose.ui.platform.LocalResources.current
@@ -122,9 +122,9 @@ fun SettingsScreen(
 
     Scaffold(containerColor = Color.Transparent) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            GlassScreenHeader(title = stringResource(R.string.settings_screen_title), onBack = onBack)
+            GlassScreenHeader(title = stringResource(R.string.settings_screen_title), onBack = null)
             Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp),
+                Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomNavClearance()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (v3Active) {
@@ -148,8 +148,6 @@ fun SettingsScreen(
                         )
                         M3ListDivider()
                         M3ListItem(stringResource(R.string.settings_tracking_action), icon = TeperaSymbols.TrackChanges, onClick = onOpenTracking)
-                        M3ListDivider()
-                        M3ListItem(stringResource(R.string.settings_gates_action), icon = TeperaSymbols.PauseCircle, onClick = onOpenGates)
                     }
                 }
                 M3GroupLabel(stringResource(R.string.settings_group_app))
@@ -199,7 +197,7 @@ fun SettingsScreen(
                         // Скидає всі підказки; повертаємось на Головну, де ланцюжок стартує знову.
                         M3ListItem(
                             stringResource(R.string.settings_replay_tutorial), icon = TeperaSymbols.Info,
-                            onClick = { TutorialStore.reset(context); onBack() }
+                            onClick = { TutorialStore.reset(context); onReplayTutorial() }
                         )
                         M3ListDivider()
                     }

@@ -1158,4 +1158,6 @@
     <string name="stats_share_mail_subject">Tepera stats</string>
     <string name="stats_share_chooser_title">Надіслати статистику</string>
     <string name="stats_share_no_mail_app">Не знайдено застосунку для пошти</string>
+    <string name="nav_tab_hours">Стрічки й години</string>
+    <string name="nav_tab_gates">Затримки</string>
 </resources>

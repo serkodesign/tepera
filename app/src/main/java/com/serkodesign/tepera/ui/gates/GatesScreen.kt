@@ -1,5 +1,6 @@
 package com.serkodesign.tepera.ui.gates
 
+import com.serkodesign.tepera.ui.theme.bottomNavClearance
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
@@ -105,7 +106,8 @@ fun GatesScreen(
     gateRepository: GateRepository,
     installedAppsProvider: InstalledAppsProvider,
     onOpenSchedule: () -> Unit,
-    onBack: () -> Unit
+    // null — екран відкрито як вкладку нижнього навбару.
+    onBack: (() -> Unit)? = null
 ) {
     val viewModel: GatesViewModel = viewModel(
         factory = GatesViewModel.Factory(gateRepository, installedAppsProvider)
@@ -158,7 +160,7 @@ fun GatesScreen(
 
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomNavClearance()),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     if (!searchActive && GateAccessibility.isAvailable) {

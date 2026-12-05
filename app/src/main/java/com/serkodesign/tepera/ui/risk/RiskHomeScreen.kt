@@ -100,7 +100,6 @@ import java.util.Date
  */
 @Composable
 fun RiskHomeScreen(
-    onOpenSettings: () -> Unit,
     onOpenFeedPicker: () -> Unit,
     onOpenAccess: () -> Unit,
     onOpenWhy: (String) -> Unit,
@@ -176,13 +175,13 @@ fun RiskHomeScreen(
     Scaffold(containerColor = Color.Transparent) { padding ->
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(scroll)
-                .padding(top = 12.dp, bottom = 32.dp),
+                .padding(top = 12.dp, bottom = bottomNavClearance()),
             // Порядок (рішення власника, 14.11.2026): ідея → години скролінгу (головна функція, тож одразу під ідеєю) →
             // Online сьогодні → сьогоднішні години → тиждень у години детоксу. Активності — у Щоденнику.
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                HomeV2Header(headerDate, onOpenSettings, settingsModifier = Modifier.tutorialTarget(targets, "settings"))
+                HomeV2Header(headerDate)
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when {
                         state.loading -> HomeSkeleton()

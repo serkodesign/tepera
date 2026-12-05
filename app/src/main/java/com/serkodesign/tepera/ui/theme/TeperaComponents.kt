@@ -100,7 +100,8 @@ import kotlin.math.roundToInt
 @Composable
 fun GlassScreenHeader(
     title: String,
-    onBack: () -> Unit,
+    // null — екран-вкладка нижнього навбару: кнопки «назад» нема.
+    onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     trailing: @Composable () -> Unit = {}
 ) {
@@ -109,7 +110,7 @@ fun GlassScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(13.dp)
     ) {
-        TeperaIconButton(
+        if (onBack != null) TeperaIconButton(
             icon = TeperaSymbols.ArrowBack,
             contentDescription = stringResource(R.string.nav_back),
             onClick = onBack,
@@ -1300,5 +1301,5 @@ fun TeperaDialog(
  */
 @Composable
 fun bottomNavClearance(): Dp =
-    62.dp + 16.dp + androidx.compose.foundation.layout.WindowInsets.navigationBars
+    66.dp + 16.dp + androidx.compose.foundation.layout.WindowInsets.navigationBars
         .asPaddingValues().calculateBottomPadding() + 24.dp

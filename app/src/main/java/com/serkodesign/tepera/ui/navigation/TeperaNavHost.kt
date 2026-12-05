@@ -1,5 +1,8 @@
 package com.serkodesign.tepera.ui.navigation
 
+import androidx.compose.foundation.layout.size
+import com.serkodesign.tepera.ui.theme.TeperaSymbols
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.AnimatedVisibility
@@ -193,14 +196,9 @@ private object Routes {
     const val KNOWLEDGE_SCROLLING = "knowledge_scrolling"
     const val CATEGORY_HISTORY = "category_history/{categoryId}"
 
-    // Три вкладки нижнього навбару, node 2146:320 (Figma, замінив попередній фрейм 1951:4017,
-    // де третя вкладка була "pending"-іконкою без екрана) — Home, Diary, Stats, у цьому порядку
-    // (Diary — посередині, не праворуч). За прямим запитом користувача заглушку "Незабаром"
-    // прибрано, замість неї — повноцінна вкладка "Щоденник" (колишня `HistoryCard` зі Статистики).
-    // Кнопки "+" в навбарі нема: додавання часу — per-категорійне (CategoryCard.onAddTime у
-    // HomeScreen.kt) через ADD_ENTRY_WITH_CATEGORY. Налаштування відкриваються іконкою-шестернею
-    // на Home, не вкладкою навбару.
-    val BOTTOM_NAV_ROUTES = setOf(HOME, DIARY, STATS)
+    // Чотири вкладки нижнього навбару (перебудова структури, Figma «Tepera», node 1237:461): стрічки й години,
+    // застосунки з затримкою, статистика, налаштування.
+    val BOTTOM_NAV_ROUTES = setOf(HOME, GATES, STATS, SETTINGS)
 
     const val GATE_PAUSE = "gate_pause/{packageName}"
 
@@ -211,7 +209,7 @@ private object Routes {
     // (доки для них не було Figma-фрейму), тепер стилізовані за зразком уже готових екранів
     // (Налаштування/Категорії), без окремого фрейму для кожного.
     val GRADIENT_ROUTES = BOTTOM_NAV_ROUTES + setOf(
-        SETTINGS, SETTINGS_GROUP, TRACKING_SETTINGS, CATEGORIES, EXCLUSION_LIST, BACKUP_RESTORE, STATS_SHARE, ABOUT, LANGUAGE_SETTINGS, RISK_SPIKE, FEED_PICKER, FEED_OPENING, BERSERK_SETTINGS, TESTER_STATS, V3_WELCOME, V3_ACCESS, V3_FEEDS, V3_HOURS, V3_WHY, V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATES, GATE_SCHEDULE, WIDGET_SETTINGS,
+        SETTINGS_GROUP, TRACKING_SETTINGS, CATEGORIES, EXCLUSION_LIST, BACKUP_RESTORE, STATS_SHARE, ABOUT, LANGUAGE_SETTINGS, RISK_SPIKE, FEED_PICKER, FEED_OPENING, BERSERK_SETTINGS, TESTER_STATS, V3_WELCOME, V3_ACCESS, V3_FEEDS, V3_HOURS, V3_WHY, V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATE_SCHEDULE, WIDGET_SETTINGS,
         ADD_ENTRY, ADD_ENTRY_WITH_CATEGORY, EDIT_ENTRY,
         ONBOARDING, CATEGORY_ONBOARDING, ONLINE_ESTIMATE_ONBOARDING, TARGET_ONBOARDING,
         WELCOME_ONBOARDING, GATES_ONBOARDING, A11Y_ONBOARDING, GATE_PAUSE, KNOWLEDGE_BASE, KNOWLEDGE_SCROLLING, CATEGORY_HISTORY, CALENDAR
@@ -330,7 +328,8 @@ fun TeperaNavHost(
         }
         navController.navigate(
             when (screen) {
-                ShortcutScreen.DIARY -> Routes.DIARY
+                // Щоденника більше нема: старий ярлик веде на першу вкладку.
+                ShortcutScreen.DIARY -> Routes.HOME
                 ShortcutScreen.STATS -> Routes.STATS
                 ShortcutScreen.ADD_ENTRY -> return@LaunchedEffect
             }
@@ -523,7 +522,6 @@ fun TeperaNavHost(
                     // Поки онбординг не пройдено, Головну не показуємо: під «Вітанням» вона лише блимала б.
                     if (v3Seen == true) {
                         RiskHomeScreen(
-                            onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                             onOpenFeedPicker = { navController.navigate(Routes.FEED_PICKER) },
                             onOpenAccess = { navController.navigate(Routes.V3_ACCESS) },
                             onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) },
@@ -749,7 +747,6 @@ fun TeperaNavHost(
                     onOpenGroup = { navController.navigate("settings_group/${it.name}") },
                     onOpenFeedPicker = { navController.navigate(Routes.FEED_PICKER) },
                     onOpenTracking = { navController.navigate(Routes.TRACKING_SETTINGS) },
-                    onOpenGates = { navController.navigate(Routes.GATES) },
                     onOpenWidgetSettings = { navController.navigate(Routes.WIDGET_SETTINGS) },
                     onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
                     onOpenDataPrivacy = { navController.navigate(Routes.BACKUP_RESTORE) },
@@ -757,7 +754,7 @@ fun TeperaNavHost(
                     onOpenKnowledgeBase = { navController.navigate(Routes.KNOWLEDGE_BASE) },
                     onOpenLanguage = { navController.navigate(Routes.LANGUAGE_SETTINGS) },
                     onOpenAbout = { navController.navigate(Routes.ABOUT) },
-                    onBack = { navController.popBackStack() }
+                    onReplayTutorial = { navController.popBackStack(Routes.HOME, inclusive = false) }
                 )
             }
             composable(
@@ -793,8 +790,7 @@ fun TeperaNavHost(
                 GatesScreen(
                     gateRepository = gateRepository,
                     installedAppsProvider = installedAppsProvider,
-                    onOpenSchedule = { navController.navigate(Routes.GATE_SCHEDULE) },
-                    onBack = { navController.popBackStack() }
+                    onOpenSchedule = { navController.navigate(Routes.GATE_SCHEDULE) }
                 )
             }
             composable(
@@ -1100,13 +1096,6 @@ private suspend fun nextOnboardingRoute(settingsStore: SettingsStore, balanceRep
 }
 
 /**
- * "Таблетка" нижнього навбару — Figma "App concept", node 395:1011: скляний контейнер
- * (Surface/surface-card-transparent, білий 30%) заввишки 62 з радіусом 32 і відступом 6, три рівні вкладки
- * Home/Diary/Stats. Вибрана — заливка Surface/surface-brand (#006944) з іконкою й підписом
- * Surface/surface-brand-light, невибрані — суцільні білі (Surface/surface-card) з сірою іконкою. Іконки — `TeperaIcons` (SVG 1:1 з компонента "Navbar icons", node
- * 274:484). Додавання часу лишається per-категорійним (HomeScreen.CategoryCard).
- */
-/**
  * Снекбар після збереження: тихий (Monastic Style), без анімованих акцентів. Зникає сам через 4 с;
  * "Скасувати" видаляє щойно створений запис (усі його частини, якщо активність через дві доби).
  * Над нижнім навбаром, щоб не перекривати його.
@@ -1153,6 +1142,10 @@ private fun UndoSavedSnackbar(
     }
 }
 
+/**
+ * Нижній навбар — Figma «Tepera», node 1237:461: «пігулка» заввишки 66 з відступом 8, чотири рівні вкладки лише з
+ * іконками, вибрана — капсула 48 заввишки. Кольори — з теми (темна й світла).
+ */
 @Composable
 private fun TeperaBottomNavBar(
     currentRoute: String?,
@@ -1161,100 +1154,64 @@ private fun TeperaBottomNavBar(
     modifier: Modifier = Modifier,
     onReselected: (String) -> Unit
 ) {
-    // enableEdgeToEdge() (MainActivity) малює контент ПІД системними барами — без урахування
-    // WindowInsets.navigationBars "таблетка" на фіксованому bottom-відступі ховалась під
-    // системним навбаром на пристроях з високим 3-кнопковим навбаром (підтверджено на Huawei
-    // P9, EMUI) — на Samsung S23 із жестовою навігацією (тонша смуга) цього не було помітно.
-    // 8.dp зверху системного інсету — той самий подих, що раніше давав фіксований 24.dp.
+    // enableEdgeToEdge() (MainActivity) малює контент ПІД системними барами — без урахування інсету «пігулка»
+    // ховалась під 3-кнопковим системним навбаром (Huawei P9).
     val navigationBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val isDark = com.serkodesign.tepera.ui.theme.LocalTeperaColors.current.isDark
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // За прямим запитом користувача піднято на 8dp (було 8.dp над системним інсетом, тепер 16.dp).
-            .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 16.dp + navigationBarInset)
-            .height(62.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + navigationBarInset)
+            .height(66.dp)
             .clip(RoundedCornerShape(32.dp))
-            // Матове скло: сильніше розмиття (прибирає деталі контенту під навбаром, тож вкладки читаються
-            // чіткіше) + легкий шум, поверх — напівпрозорий navPillCard (білий 30%) і тонка світла кромка скла.
-            // До Android 12 (API < 31) розмиття недоступне — Haze тоді малює лише fallbackTint; без нього контент
-            // проглядає крізь скло (підтверджено на Huawei P9, Android 8), тож там фон щільніший.
+            // До Android 12 (API < 31) розмиття недоступне — Haze малює лише fallbackTint, тож там фон щільніший.
             .hazeEffect(
                 state = hazeState,
                 style = HazeStyle(
                     tint = null,
-                    blurRadius = 40.dp,
-                    noiseFactor = 0.12f,
-                    // Темна тема: темне скло (іконки невибраних вкладок світлі), світла — біле.
-                    fallbackTint = HazeTint(
-                        if (com.serkodesign.tepera.ui.theme.LocalTeperaColors.current.isDark) Color(0xFF16231F).copy(alpha = 0.9f)
-                        else Color.White.copy(alpha = 0.9f)
-                    )
+                    blurRadius = 24.dp,
+                    noiseFactor = 0f,
+                    fallbackTint = HazeTint(if (isDark) Color(0xFF1E2622) else Color.White.copy(alpha = 0.92f))
                 )
             )
-            .background(TeperaPalette.navPillCard)
-            .border(1.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(32.dp))
-            .padding(6.dp),
-        // Відступ між таблетками = внутрішній відступ контуру (6dp), як у макеті (gap-[6px]).
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        // Figma "App concept" node 274:369: три рівні частки без проміжків (justify-between).
+            .then(
+                if (isDark) Modifier.background(
+                    Brush.verticalGradient(listOf(Color(0xFF3C4A42).copy(alpha = 0.72f), Color(0xFF121714).copy(alpha = 0.92f)))
+                ) else Modifier.background(Color.White.copy(alpha = 0.55f))
+            )
+            .border(1.dp, Color.White.copy(alpha = if (isDark) 0.09f else 0.9f), RoundedCornerShape(32.dp))
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NavPillTab(
-            icon = if (currentRoute == Routes.HOME) TeperaIcons.HomeFilled else TeperaIcons.HomeOutlined,
-            label = stringResource(R.string.home_screen_title),
-            selected = currentRoute == Routes.HOME,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            // Дзеркально до останньої вкладки: зовнішній (лівий) бік 40, внутрішній 16.
-            unselectedShape = RoundedCornerShape(topStart = 40.dp, bottomStart = 40.dp, topEnd = 16.dp, bottomEnd = 16.dp),
-            onClick = {
-                if (currentRoute != Routes.HOME) {
-                    navController.navigate(Routes.HOME) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                } else {
-                    onReselected(Routes.HOME)
-                }
-            }
+        val tabs = listOf(
+            NavTabSpec(Routes.HOME, TeperaSymbols.Schedule, R.string.nav_tab_hours),
+            NavTabSpec(Routes.GATES, TeperaSymbols.PauseCircle, R.string.nav_tab_gates),
+            NavTabSpec(Routes.STATS, TeperaIcons.LeaderboardFilled, R.string.stats_nav_action),
+            NavTabSpec(Routes.SETTINGS, TeperaIcons.Settings, R.string.settings_screen_title)
         )
-        NavPillTab(
-            icon = if (currentRoute == Routes.DIARY) TeperaIcons.BallotFilled else TeperaIcons.BallotOutlined,
-            label = stringResource(R.string.diary_nav_action),
-            selected = currentRoute == Routes.DIARY,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            onClick = {
-                if (currentRoute != Routes.DIARY) {
-                    navController.navigate(Routes.DIARY) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+        tabs.forEach { tab ->
+            NavPillTab(
+                icon = tab.icon,
+                label = stringResource(tab.label),
+                selected = currentRoute == tab.route,
+                modifier = Modifier.weight(1f),
+                onClick = {
+                    if (currentRoute != tab.route) {
+                        navController.navigate(tab.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    } else {
+                        onReselected(tab.route)
                     }
-                } else {
-                    onReselected(Routes.DIARY)
                 }
-            }
-        )
-        NavPillTab(
-            icon = if (currentRoute == Routes.STATS) TeperaIcons.LeaderboardFilled else TeperaIcons.LeaderboardOutlined,
-            label = stringResource(R.string.stats_nav_action),
-            selected = currentRoute == Routes.STATS,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            unselectedShape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp, topEnd = 40.dp, bottomEnd = 40.dp),
-            onClick = {
-                if (currentRoute != Routes.STATS) {
-                    navController.navigate(Routes.STATS) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                } else {
-                    onReselected(Routes.STATS)
-                }
-            }
-        )
+            )
+        }
     }
 }
+
+private data class NavTabSpec(val route: String, val icon: ImageVector, @androidx.annotation.StringRes val label: Int)
 
 @Composable
 private fun NavPillTab(
@@ -1262,64 +1219,35 @@ private fun NavPillTab(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    unselectedShape: Shape = RoundedCornerShape(16.dp)
+    modifier: Modifier = Modifier
 ) {
-    // Оформлення за Figma "App concept" k6s4prQ9oK9x2uUvzHRghR, node 395:1011: вибрана — заливка
-    // Surface/surface-brand (#006944), радіус 40, іконка й підпис Surface/surface-brand-light (#DCF6ED);
-    // невибрана — суцільна біла заливка (Surface/surface-card), радіус 16, сіра (#505050) іконка. Анімація M3 (emphasized): колір заливки й
-    // вмісту та поява/зникнення підпису — розтягування по ширині + fade.
+    val isDark = com.serkodesign.tepera.ui.theme.LocalTeperaColors.current.isDark
     val contentColor by animateColorAsState(
-        if (selected) TeperaPalette.navPillSelectedContent else TeperaPalette.navPillUnselectedIcon,
+        when {
+            !selected -> if (isDark) Color(0xFF8C948E) else Color(0xFF505050)
+            isDark -> Color(0xFF0C1A10)
+            else -> TeperaPalette.navPillSelectedContent
+        },
         TeperaSpecs.effects(), label = "navTabContent"
     )
-    // Невибрана таблетка за макетом (347:3151): F0F3F4 з прозорістю 10%, радіус 16 (вибрана — 40).
     val fill by animateColorAsState(
-        if (selected) TeperaPalette.navPillSelected else TeperaPalette.navTabUnselectedFill,
+        when {
+            !selected -> Color.Transparent
+            isDark -> Color.White
+            else -> TeperaPalette.navPillSelected
+        },
         TeperaSpecs.effects(), label = "navTabFill"
     )
-    // Макет 347:3146/3155: вибрана — 40 з усіх боків; крайні невибрані мають 40 з ЗОВНІШНЬОГО боку
-    // контейнера (Home — ліворуч, Stats — праворуч), внутрішній бік 16; середня — 16 з усіх боків.
-    val shape = if (selected) RoundedCornerShape(40.dp) else unselectedShape
     Box(
         modifier = modifier
-            .fillMaxHeight()
-            .clip(shape)
+            .height(48.dp)
+            .clip(RoundedCornerShape(28.dp))
             .background(fill)
             // Вкладка з роллю Tab і станом selected — скрінрідер озвучує "вкладка, вибрано" (WCAG 4.1.2).
             .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier.padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(icon, contentDescription = if (selected) null else label, tint = contentColor)
-            AnimatedVisibility(
-                visible = selected,
-                enter = fadeIn(tween(TeperaMotion.SHORT4, easing = TeperaMotion.EmphasizedDecelerate)) +
-                    expandHorizontally(TeperaSpecs.spatial()),
-                exit = fadeOut(tween(TeperaMotion.SHORT3, easing = TeperaMotion.EmphasizedAccelerate)) +
-                    shrinkHorizontally(TeperaSpecs.spatial())
-            ) {
-                // maxLines/softWrap: "Щоденник" (9 символів) ледь не влазить у третину ширини
-                // навбару поруч з іконкою й переносився на 2 рядки, ламаючи висоту "таблетки"
-                // (перевірено живцем на Huawei P9) — коротші "Сьогодні"/"Огляд" цього не показали,
-                // тому в макеті це не було видно. Один рядок, з "…" як крайній запобіжник.
-                Text(
-                    label,
-                    color = contentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    softWrap = false,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = TeperaPalette.headlineFont,
-                        fontWeight = FontWeight.Medium
-                    )
-                )
-            }
-        }
+        Icon(icon, contentDescription = label, tint = contentColor, modifier = Modifier.size(24.dp))
     }
 }
 
