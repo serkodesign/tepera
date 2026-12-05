@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.serkodesign.tepera.BuildConfig
 import com.serkodesign.tepera.R
-import com.serkodesign.tepera.data.local.SettingsStore
 import com.serkodesign.tepera.ui.gates.rememberAccessibilityRequest
 import com.serkodesign.tepera.ui.theme.GlassScreenHeader
 import com.serkodesign.tepera.ui.theme.M3GroupLabel
@@ -65,17 +64,11 @@ import com.serkodesign.tepera.util.PlanOverlayStore
 import com.serkodesign.tepera.util.PlayStore
 
 /**
- * Головний екран Налаштувань — Figma "Tepera", T2 · Налаштування (1066:4191). Групи з макета: «Твої години» і «У момент
- * відкриття» (лише режим годин скролінгу, beta), «Застосунок»; решта колишніх пунктів — тими самими рядками в групі «Ще»
- * (рішення власника, 11.11.2026: нічого не зникає).
- *
- * Відхилення від макета (рішення власника): планів «якщо — то» немає, тож «план» → «ідея»; рядків «Години ризику»
- * (вікна лишаються на Головній), «Нагадування до години» і «Підтримати Tepera» поки немає.
+ * Головний екран Налаштувань — Figma "Tepera", T2 · Налаштування (1066:4191).
  */
 @Composable
 fun SettingsScreen(
-    settingsStore: SettingsStore,
-    onOpenGroup: (SettingsGroup) -> Unit,
+    onOpenAppearance: () -> Unit,
     onOpenTracking: () -> Unit,
     onOpenDataPrivacy: () -> Unit,
     onOpenProInterest: () -> Unit,
@@ -86,9 +79,6 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val resources = androidx.compose.ui.platform.LocalResources.current
-    val v3Mode by settingsStore.v3ModeEnabled.collectAsState(initial = BuildConfig.V3_MVP)
-    val v3Active = BuildConfig.V3_MVP && v3Mode
-
     var showSuggest by remember { mutableStateOf(false) }
     if (showSuggest) {
         // FR-6.4/6.5: чесне попередження, що зараз відкриється браузер (форму приймає Google).
@@ -118,11 +108,9 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // «Цифровий детокс»: що рахуємо. Стрічки й те, що відбувається при їх відкритті, — на першій вкладці.
-                if (BuildConfig.V3_MVP) {
-                    M3GroupLabel(stringResource(R.string.settings_group_hours))
-                    M3ListGroup {
-                        M3ListItem(stringResource(R.string.settings_tracking_action), icon = TeperaSymbols.TrackChanges, onClick = onOpenTracking)
-                    }
+                M3GroupLabel(stringResource(R.string.settings_group_hours))
+                M3ListGroup {
+                    M3ListItem(stringResource(R.string.settings_tracking_action), icon = TeperaSymbols.TrackChanges, onClick = onOpenTracking)
                 }
                 M3GroupLabel(stringResource(R.string.settings_group_app))
                 M3ListGroup {
@@ -136,7 +124,7 @@ fun SettingsScreen(
                     M3ListItem(
                         title = stringResource(R.string.settings_appearance_title),
                         icon = TeperaSymbols.Palette,
-                        onClick = { onOpenGroup(SettingsGroup.GENERAL) }
+                        onClick = onOpenAppearance
                     )
                     M3ListDivider()
                     M3ListItem(stringResource(R.string.settings_data_privacy_action), icon = TeperaSymbols.PrivacyTip, onClick = onOpenDataPrivacy)
@@ -161,14 +149,12 @@ fun SettingsScreen(
                         onClick = { PlayStore.openListing(context, forReview = true) }
                     )
                     M3ListDivider()
-                    if (v3Active) {
-                        // Скидає всі підказки; повертаємось на Головну, де ланцюжок стартує знову.
-                        M3ListItem(
-                            stringResource(R.string.settings_replay_tutorial), icon = TeperaSymbols.Info,
-                            onClick = { TutorialStore.reset(context); onReplayTutorial() }
-                        )
-                        M3ListDivider()
-                    }
+                    // Скидає всі підказки; повертаємось на першу вкладку, де ланцюжок стартує знову.
+                    M3ListItem(
+                        stringResource(R.string.settings_replay_tutorial), icon = TeperaSymbols.Info,
+                        onClick = { TutorialStore.reset(context); onReplayTutorial() }
+                    )
+                    M3ListDivider()
                     M3ListItem(stringResource(R.string.settings_about_action), icon = TeperaSymbols.Info, onClick = onOpenAbout)
                 }
 

@@ -72,12 +72,9 @@ import com.serkodesign.tepera.ui.theme.TeperaIcons
 import com.serkodesign.tepera.ui.theme.M3ListGroup
 import com.serkodesign.tepera.ui.theme.M3ListItem
 import com.serkodesign.tepera.ui.theme.TeperaPalette
-import com.serkodesign.tepera.ui.theme.heroMoodBackground
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
 import com.serkodesign.tepera.domain.risk.NextWindow
 import com.serkodesign.tepera.domain.risk.PartOfDay
-import com.serkodesign.tepera.domain.risk.RiskHero
-import com.serkodesign.tepera.domain.risk.RiskHeroPicker
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.time.Duration
@@ -98,8 +95,7 @@ fun RiskHomeScreen(
     onOpenFeedPicker: () -> Unit,
     onOpenAccess: () -> Unit,
     onOpenWhy: (String) -> Unit,
-    onAddWindow: () -> Unit,
-    onAddEntry: () -> Unit
+    onAddWindow: () -> Unit
 ) {
     val app = LocalContext.current.applicationContext as TeperaApp
     val vm: RiskHomeViewModel = viewModel(factory = RiskHomeViewModel.Factory(app))

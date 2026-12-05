@@ -66,7 +66,7 @@ private fun slotKey(slot: TimelineSlot): String? = when (slot) {
     is TimelineSlot.Online -> "online"
     is TimelineSlot.Pause -> "pause"
     // Решта часу — нейтральна й без назви: ні активностей, ні «Решти дня» тут більше нема.
-    is TimelineSlot.Category, is TimelineSlot.Offline, is TimelineSlot.BeforeStart, is TimelineSlot.Blank -> null
+    is TimelineSlot.Offline, is TimelineSlot.BeforeStart, is TimelineSlot.Blank -> null
 }
 
 /**
@@ -318,7 +318,7 @@ private fun slotColor(slot: TimelineSlot): Color = when (slot) {
     is TimelineSlot.Online -> TeperaPalette.onlineCard
     is TimelineSlot.Pause -> SlotPause
     is TimelineSlot.BeforeStart -> SlotBeforeStart
-    is TimelineSlot.Category, is TimelineSlot.Offline, is TimelineSlot.Blank -> SlotBlank
+    is TimelineSlot.Offline, is TimelineSlot.Blank -> SlotBlank
 }
 
 /**

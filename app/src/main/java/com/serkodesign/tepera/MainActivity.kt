@@ -90,7 +90,6 @@ class MainActivity : ComponentActivity() {
             TeperaTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     TeperaNavHost(
-                        categoryRepository = app.categoryRepository,
                         activityRepository = app.activityRepository,
                         balanceRepository = app.balanceRepository,
                         excludedAppRepository = app.excludedAppRepository,
@@ -99,13 +98,10 @@ class MainActivity : ComponentActivity() {
                         patternRepository = app.patternRepository,
                         settingsStore = app.settingsStore,
                         sleepWindowRepository = app.sleepWindowRepository,
-                        userEstimateRepository = app.userEstimateRepository,
                         unlockRepository = app.unlockRepository,
-                        activeTimerStore = app.activeTimerStore,
                         backupRepository = app.backupRepository,
                         gateRepository = app.gateRepository,
                         gateEventRepository = app.gateEventRepository,
-                        cardHistoryRepository = app.cardHistoryRepository,
                         pendingGateTargetPackage = pendingGateRequest?.packageName,
                         pendingGateRequestNonce = pendingGateRequest?.nonce,
                         pendingWeeklySummaryNonce = weeklySummaryNonce,

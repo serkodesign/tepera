@@ -1,5 +1,6 @@
 package com.serkodesign.tepera.gates
 
+import com.serkodesign.tepera.BuildConfig
 import com.serkodesign.tepera.analytics.track
 import android.accessibilityservice.AccessibilityService
 import android.app.usage.UsageEvents
@@ -9,7 +10,6 @@ import android.content.pm.PackageManager
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
-import com.serkodesign.tepera.BuildConfig
 import com.serkodesign.tepera.MainActivity
 import com.serkodesign.tepera.TeperaApp
 import com.serkodesign.tepera.data.local.entity.isPausedAt
@@ -152,7 +152,7 @@ class GateAccessibilityService : AccessibilityService() {
             PackageAction.END_SESSION -> {
                 // Налаштування, Google Play, інсталятор, діалоги дозволів: затемнення й плашка зникають одразу, нових листів нема.
                 softExit.endNow()
-                if (BuildConfig.V3_MVP) berserk.onLeft()
+                berserk.onLeft()
                 return
             }
             PackageAction.IGNORE -> {
@@ -172,11 +172,11 @@ class GateAccessibilityService : AccessibilityService() {
         if (!isRealApp) return
         softExit.restoreFromSystemSurface()
         // Берсерк-режим: заблокована стрічка — замість неї екран блокування, решту (сесія «5 хв», лист плану) пропускаємо.
-        if (BuildConfig.V3_MVP && berserk.onForeground(pkg)) {
+        if (berserk.onForeground(pkg)) {
             softExit.endNow()
             return
         }
-        if (BuildConfig.V3_MVP) softExit.onForeground(pkg, countsAsLeaving = true)
+        softExit.onForeground(pkg, countsAsLeaving = true)
         if (pkg == lastPackage) {
             lastSeenMillis[pkg] = now
             log("$pkg: той самий застосунок уже на екрані — перехід не новий")
@@ -200,7 +200,7 @@ class GateAccessibilityService : AccessibilityService() {
                 launchTepera(pkg, planWindowId = null)
                 return@launch
             }
-            if (BuildConfig.V3_MVP) showPlanIfInsideWindow(pkg)
+            showPlanIfInsideWindow(pkg)
         }
     }
 

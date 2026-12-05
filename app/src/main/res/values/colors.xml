@@ -7,8 +7,6 @@
     <!-- ui-redesign: невибрана кнопка віджета. Ресурсом, а не кольором у коді: лаунчер сам бере values-night під час
          рендеру, тож віджет одразу перемикається разом із системною темою (Glance ColorProvider(day, night) на API < 31
          запікається в момент оновлення віджета). -->
-    <color name="widget_circle_unselected">#FFFFFFFF</color>
-    <color name="widget_glyph_unselected">#FF505050</color>
     <!-- Прев'ю віджетів у меню віджетів (previewLayout), світла тема; темна — values-night/colors.xml. Значення — InfoColors. -->
     <color name="widget_preview_capsule">#E0FFFFFF</color>
     <color name="widget_preview_text">#FF003926</color>
@@ -16,6 +14,4 @@
     <color name="widget_preview_track">#1F003926</color>
     <color name="widget_preview_mint">#FFDCF6ED</color>
     <color name="widget_preview_mint_icon">#FF006944</color>
-    <color name="widget_preview_btn">#FF006944</color>
-    <color name="widget_preview_btn_icon">#FFFFFFFF</color>
 </resources>

@@ -4,7 +4,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import com.serkodesign.tepera.BuildConfig
 import com.serkodesign.tepera.TeperaApp
 import com.serkodesign.tepera.data.local.entity.isPausedAt
 import com.serkodesign.tepera.domain.risk.NudgePlanner
@@ -36,7 +35,6 @@ object NudgeScheduler {
     const val EXTRA_SCHEDULED_AT = "nudge_scheduled_at"
 
     suspend fun reschedule(context: Context, nowMillis: Long = System.currentTimeMillis()) = withContext(Dispatchers.IO) {
-        if (!BuildConfig.V3_MVP) return@withContext
         val app = context.applicationContext as TeperaApp
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val zone = ZoneId.systemDefault()

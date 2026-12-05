@@ -43,7 +43,6 @@ private val GATE_FREE_OPENS_DAY_KEY = longPreferencesKey("gate_free_opens_day")
 private val GATE_FREE_OPENS_USED_KEY = intPreferencesKey("gate_free_opens_used")
 private val WEEKLY_SUMMARY_ENABLED_KEY = booleanPreferencesKey("weekly_summary_enabled")
 private val FEED_PACKAGES_KEY = stringSetPreferencesKey("v3_feed_packages")
-private val V3_MODE_KEY = booleanPreferencesKey("v3_mode_enabled")
 private val V3_ONBOARDING_SEEN_KEY = booleanPreferencesKey("v3_onboarding_seen")
 private val V3_NUDGE_PROMPT_SHOWN_KEY = booleanPreferencesKey("v3_nudge_prompt_shown")
 private val RISK_SCAN_SNAPSHOTS_KEY = stringPreferencesKey("v3_risk_scan_snapshots")
@@ -52,7 +51,6 @@ private val WELCOME_BACK_PENDING_FROM_KEY = longPreferencesKey("welcome_back_pen
 private val CARD_EVENT_DISPLACEMENT_STREAK_KEY = intPreferencesKey("card_event_displacement_streak")
 private val WIDGET_SUGGESTION_SEEN_KEY = booleanPreferencesKey("widget_suggestion_seen")
 private val WHATS_NEW_121_SEEN_KEY = booleanPreferencesKey("whats_new_121_seen")
-private val WIDGET_CATEGORY_IDS_KEY = stringPreferencesKey("widget_category_ids")
 private val SPLASH_SCREEN_SEEN_KEY = booleanPreferencesKey("splash_screen_seen")
 private val GATES_ONBOARDING_SEEN_KEY = booleanPreferencesKey("gates_onboarding_seen")
 private val WELCOME_ONBOARDING_SEEN_KEY = booleanPreferencesKey("welcome_onboarding_seen")
@@ -247,19 +245,6 @@ class SettingsStore(private val context: Context) {
     }
 
     /**
-     * Обрані користувачем категорії кнопок віджета — у порядку кнопок (за прямим запитом
-     * користувача). Порожній список = "не налаштовано": віджет лишається на автоматичному
-     * сортуванні за порою доби (FR-4.5, `sortCategoriesForWidget`). Не Room — це налаштування, не
-     * дані, міграція БД не потрібна; id зберігаються одним рядком через кому (UUID не містять ",").
-     */
-    val widgetCategoryIds: Flow<List<String>> = context.settingsDataStore.data
-        .map { prefs -> prefs[WIDGET_CATEGORY_IDS_KEY]?.split(",")?.filter { it.isNotBlank() } ?: emptyList() }
-
-    suspend fun setWidgetCategoryIds(ids: List<String>) {
-        context.settingsDataStore.edit { it[WIDGET_CATEGORY_IDS_KEY] = ids.joinToString(",") }
-    }
-
-    /**
      * "Закрити картку, якщо прочитав" — за прямим запитом користувача (не в SRS). Кожна
      * контекстна картка (`PatternMiniCard`, `WeeklyDigestCard`, `PauseCard`) зберігає ОПАЧНИЙ
      * ключ "якого саме вікна даних вона стосувалась" при закритті (не просто timestamp) —
@@ -408,14 +393,6 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setWeeklySummaryEnabled(enabled: Boolean) {
         context.settingsDataStore.edit { it[WEEKLY_SUMMARY_ENABLED_KEY] = enabled }
-    }
-
-    /** v3.0 MVP (beta): режим «Години ризику» замість звичайного Home. У beta увімкнений за замовчуванням (01.11.2026, для відкритого тесту); хто вимкнув сам — лишається вимкненим. */
-    // 1.2.1: режим годин скролінгу — єдиний інтерфейс (перемикач прибрано); збережене «вимкнено» ігнорується.
-    val v3ModeEnabled: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
-
-    suspend fun setV3ModeEnabled(enabled: Boolean) {
-        context.settingsDataStore.edit { it[V3_MODE_KEY] = enabled }
     }
 
     /** v3.0 MVP: онбординг L1 → L2 → вибір стрічок пройдено. */

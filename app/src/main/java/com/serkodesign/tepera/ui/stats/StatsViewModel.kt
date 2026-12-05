@@ -10,7 +10,6 @@ import com.serkodesign.tepera.data.repository.PauseRepository
 import com.serkodesign.tepera.data.repository.SleepWindowRepository
 import com.serkodesign.tepera.data.repository.UnlockRepository
 import com.serkodesign.tepera.util.startOfTodayMillis
-import com.serkodesign.tepera.widget.DAILY_GRID_SLOT_COUNT
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -161,7 +160,7 @@ class StatsViewModel(
         if (!access) {
             return DayDetailsUiState(
                 dayStartMillis = yesterdayStart,
-                timeline = buildDayTimeline(yesterdayStart, null, emptyList(), IntArray(DAILY_GRID_SLOT_COUNT), emptyList(), onlineKnown = false)
+                timeline = buildDayTimeline(yesterdayStart, null, IntArray(DAILY_GRID_SLOT_COUNT), emptyList(), onlineKnown = false)
             )
         }
 
@@ -192,7 +191,7 @@ class StatsViewModel(
 
         return DayDetailsUiState(
             dayStartMillis = yesterdayStart,
-            timeline = buildDayTimeline(yesterdayStart, firstUse, emptyList(), online, scan.gaps, sleepWindows = sleepWindows),
+            timeline = buildDayTimeline(yesterdayStart, firstUse, online, scan.gaps, sleepWindows = sleepWindows),
             pauses = pauses,
             comparison = comparison,
             onlineMinutes = balanceRepository.getOnlineMinutes(yesterdayStart, todayStart),

@@ -86,7 +86,6 @@ import com.serkodesign.tepera.ui.theme.GlassRow
 import com.serkodesign.tepera.ui.theme.GlassScreenHeader
 import com.serkodesign.tepera.ui.theme.GlassSectionHeader
 import com.serkodesign.tepera.ui.theme.PillSegmentedControl
-import com.serkodesign.tepera.ui.diary.EntryChip
 import com.serkodesign.tepera.ui.theme.TeperaPalette
 import com.serkodesign.tepera.ui.theme.TeperaSearchField
 import kotlinx.coroutines.launch

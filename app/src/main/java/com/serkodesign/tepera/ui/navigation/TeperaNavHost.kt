@@ -72,15 +72,11 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.serkodesign.tepera.BuildConfig
 import com.serkodesign.tepera.R
-import com.serkodesign.tepera.data.local.ActiveTimerStore
 import com.serkodesign.tepera.data.local.SettingsStore
 import com.serkodesign.tepera.data.repository.ActivityRepository
 import com.serkodesign.tepera.data.repository.BackupRepository
 import com.serkodesign.tepera.data.repository.BalanceRepository
-import com.serkodesign.tepera.data.repository.CardHistoryRepository
-import com.serkodesign.tepera.data.repository.CategoryRepository
 import com.serkodesign.tepera.data.repository.ExcludedAppRepository
 import com.serkodesign.tepera.data.repository.GateEventRepository
 import com.serkodesign.tepera.data.repository.GateRepository
@@ -89,30 +85,15 @@ import com.serkodesign.tepera.data.repository.PatternRepository
 import com.serkodesign.tepera.data.repository.PauseRepository
 import com.serkodesign.tepera.data.repository.SleepWindowRepository
 import com.serkodesign.tepera.data.repository.UnlockRepository
-import com.serkodesign.tepera.data.repository.UserEstimateRepository
-import com.serkodesign.tepera.util.SavedEntryUndo
 import com.serkodesign.tepera.util.ShortcutScreen
-import com.serkodesign.tepera.ui.addentry.AddEntryScreen
-import com.serkodesign.tepera.ui.category.CategoriesScreen
-import com.serkodesign.tepera.ui.category.CategoryHistoryScreen
-import com.serkodesign.tepera.ui.diary.DiaryScreen
 import com.serkodesign.tepera.ui.knowledge.KnowledgeBaseScreen
 import com.serkodesign.tepera.ui.gates.GatePauseScreen
 import com.serkodesign.tepera.ui.gates.GatesScreen
 import com.serkodesign.tepera.ui.gates.GateScheduleScreen
-import com.serkodesign.tepera.ui.home.HomeScreen
-import com.serkodesign.tepera.ui.home.MiniPlayer
-import com.serkodesign.tepera.data.toggleCategoryTimer
-import com.serkodesign.tepera.ui.onboarding.OnboardingScreen
 import com.serkodesign.tepera.analytics.AnalyticsEvent
 import com.serkodesign.tepera.analytics.OnboardingStep
 import com.serkodesign.tepera.analytics.Tab
 import com.serkodesign.tepera.analytics.analytics
-import com.serkodesign.tepera.ui.onboarding.CategoryOnboardingScreen
-import com.serkodesign.tepera.ui.onboarding.OnlineEstimateOnboardingScreen
-import com.serkodesign.tepera.ui.onboarding.TargetOnboardingScreen
-import com.serkodesign.tepera.ui.onboarding.WelcomeOnboardingScreen
-import com.serkodesign.tepera.ui.onboarding.GatesOnboardingScreen
 import androidx.compose.ui.platform.LocalContext
 import com.serkodesign.tepera.TeperaApp
 import com.serkodesign.tepera.ui.settings.AboutScreen
@@ -130,9 +111,8 @@ import com.serkodesign.tepera.ui.risk.WindowEditorScreen
 import com.serkodesign.tepera.ui.risk.V3AccessScreen
 import com.serkodesign.tepera.ui.risk.V3HoursScreen
 import com.serkodesign.tepera.ui.risk.V3WelcomeScreen
-import com.serkodesign.tepera.ui.settings.SettingsGroup
-import com.serkodesign.tepera.ui.settings.SettingsGroupScreen
 import com.serkodesign.tepera.ui.settings.SettingsScreen
+import com.serkodesign.tepera.ui.settings.AppearanceSettingsScreen
 import com.serkodesign.tepera.ui.settings.TrackingSettingsScreen
 import com.serkodesign.tepera.ui.stats.StatsScreen
 import com.serkodesign.tepera.ui.splash.SplashScreen
@@ -153,19 +133,9 @@ import dev.chrisbanes.haze.hazeSource
 private object Routes {
     const val SPLASH = "splash"
     const val HOME = "home"
-    const val ADD_ENTRY = "add_entry"
-    const val ADD_ENTRY_WITH_CATEGORY = "add_entry?categoryId={categoryId}"
-    const val EDIT_ENTRY = "edit_entry/{entryId}"
-    const val CATEGORIES = "categories"
-    const val ONBOARDING = "onboarding"
-    const val CATEGORY_ONBOARDING = "category_onboarding"
-    const val ONLINE_ESTIMATE_ONBOARDING = "online_estimate_onboarding"
-    const val TARGET_ONBOARDING = "target_onboarding"
-    const val WELCOME_ONBOARDING = "welcome_onboarding"
-    const val GATES_ONBOARDING = "gates_onboarding"
     const val A11Y_ONBOARDING = "a11y_onboarding"
     const val SETTINGS = "settings"
-    const val SETTINGS_GROUP = "settings_group/{group}"
+    const val APPEARANCE = "appearance"
     const val TRACKING_SETTINGS = "tracking_settings"
     const val EXCLUSION_LIST = "exclusion_list"
     const val BACKUP_RESTORE = "backup_restore"
@@ -187,12 +157,9 @@ private object Routes {
     const val PRO_INTEREST = "pro_interest"
     const val GATE_SCHEDULE = "gate_schedule"
     const val STATS = "stats"
-    const val DIARY = "diary"
     const val GATES = "gates"
     const val KNOWLEDGE_BASE = "knowledge_base"
-    const val CALENDAR = "calendar"
     const val KNOWLEDGE_SCROLLING = "knowledge_scrolling"
-    const val CATEGORY_HISTORY = "category_history/{categoryId}"
 
     // Чотири вкладки нижнього навбару (перебудова структури, Figma «Tepera», node 1237:461): стрічки й години,
     // застосунки з затримкою, статистика, налаштування.
@@ -207,27 +174,20 @@ private object Routes {
     // (доки для них не було Figma-фрейму), тепер стилізовані за зразком уже готових екранів
     // (Налаштування/Категорії), без окремого фрейму для кожного.
     val GRADIENT_ROUTES = BOTTOM_NAV_ROUTES + setOf(
-        SETTINGS_GROUP, TRACKING_SETTINGS, CATEGORIES, EXCLUSION_LIST, BACKUP_RESTORE, STATS_SHARE, ABOUT, LANGUAGE_SETTINGS, RISK_SPIKE, FEED_PICKER, FEED_OPENING, BERSERK_SETTINGS, TESTER_STATS, V3_WELCOME, V3_ACCESS, V3_FEEDS, V3_HOURS, V3_WHY, V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATE_SCHEDULE,
-        ADD_ENTRY, ADD_ENTRY_WITH_CATEGORY, EDIT_ENTRY,
-        ONBOARDING, CATEGORY_ONBOARDING, ONLINE_ESTIMATE_ONBOARDING, TARGET_ONBOARDING,
-        WELCOME_ONBOARDING, GATES_ONBOARDING, A11Y_ONBOARDING, GATE_PAUSE, KNOWLEDGE_BASE, KNOWLEDGE_SCROLLING, CATEGORY_HISTORY, CALENDAR
+        APPEARANCE, TRACKING_SETTINGS, EXCLUSION_LIST, BACKUP_RESTORE, STATS_SHARE, ABOUT, LANGUAGE_SETTINGS, RISK_SPIKE,
+        FEED_PICKER, FEED_OPENING, BERSERK_SETTINGS, TESTER_STATS, V3_WELCOME, V3_ACCESS, V3_FEEDS, V3_HOURS, V3_WHY,
+        V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATE_SCHEDULE, A11Y_ONBOARDING, GATE_PAUSE, KNOWLEDGE_BASE,
+        KNOWLEDGE_SCROLLING
     )
-
-    fun addEntry(categoryId: String? = null) =
-        if (categoryId != null) "add_entry?categoryId=$categoryId" else ADD_ENTRY
-
-    fun editEntry(entryId: String) = "edit_entry/$entryId"
 
     fun gatePause(packageName: String) = "gate_pause/$packageName"
 
-    fun categoryHistory(categoryId: String) = "category_history/$categoryId"
     fun v3Why(windowId: String) = "v3_why/$windowId"
     fun v3WindowEdit(windowId: String) = "v3_window_edit/$windowId"
 }
 
 @Composable
 fun TeperaNavHost(
-    categoryRepository: CategoryRepository,
     activityRepository: ActivityRepository,
     balanceRepository: BalanceRepository,
     excludedAppRepository: ExcludedAppRepository,
@@ -236,13 +196,10 @@ fun TeperaNavHost(
     patternRepository: PatternRepository,
     settingsStore: SettingsStore,
     sleepWindowRepository: SleepWindowRepository,
-    userEstimateRepository: UserEstimateRepository,
     unlockRepository: UnlockRepository,
-    activeTimerStore: ActiveTimerStore,
     backupRepository: BackupRepository,
     gateRepository: GateRepository,
     gateEventRepository: GateEventRepository,
-    cardHistoryRepository: CardHistoryRepository,
     navController: NavHostController = rememberNavController(),
     // T-5 (tepera-dev-spec.md): тап по закріпленому ярлику воріт (T-4). pendingGateRequestNonce —
     // ключ LaunchedEffect: на відміну від разових дій при вході,
@@ -321,41 +278,16 @@ fun TeperaNavHost(
         }
     }
 
-    // Онбординг — єдиний ланцюжок: кожен крок веде просто до наступного (з заміною себе в стеку),
-    // Home між кроками не показується. Порядок і умови (доступ до статистики визначає, чи буде
-    // крок дозволу або орієнтиру) — у [nextOnboardingRoute]; коли кроків не лишилось — назад на Home.
     val onboardingScope = rememberCoroutineScope()
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    fun advanceOnboarding(from: String) {
-        onboardingScope.launch {
-            val next = nextOnboardingRoute(settingsStore, balanceRepository, appContext)
-            if (next == null) {
-                navController.popBackStack(Routes.HOME, inclusive = false)
-            } else {
-                navController.navigate(next) { popUpTo(from) { inclusive = true } }
-            }
-        }
-    }
-
-    // Тихий вихід з усього ланцюжка онбордингу одним тапом (за прямим запитом користувача) —
-    // "Пропустити все" у правому верхньому куті кожного кроку. Позначає решту кроків побаченими
-    // одним записом (`skipAllOnboarding()`) і повертає на Home тим самим шляхом, що звичайне
-    // завершення ланцюжка вище — Home уже лежить у стеку під поточним кроком.
-    fun skipAllOnboarding() {
-        onboardingScope.launch {
-            settingsStore.skipAllOnboarding()
-            navController.popBackStack(Routes.HOME, inclusive = false)
-        }
-    }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
-    // Режим годин скролінгу, онбординг ще не пройдено: Головна під «Вітанням» не має блимати з активним навбаром
+    // Онбординг ще не пройдено: Головна під «Вітанням» не має блимати з активним навбаром
     // (на першому запуску вітання з'являється лише за кілька секунд, і тап по навбару виводив би людину з потоку).
     val seenForBar by settingsStore.v3OnboardingSeen.collectAsState(initial = null)
-    val v3ModeForBar by settingsStore.v3ModeEnabled.collectAsState(initial = null)
-    val hideBarForOnboarding = BuildConfig.V3_MVP && v3ModeForBar == true && seenForBar != true
+    val hideBarForOnboarding = seenForBar != true
 
     // Аналітика (лише локальні лічильники): вкладки й проходження онбордингу — за зміною маршруту.
     // Онбординг: «розпочато» — перший екран ланцюжка; «крок пройдено» — перехід на інший крок; «завершено» — вихід на Home
@@ -383,7 +315,6 @@ fun TeperaNavHost(
     // екран (HomeScreen/DiaryScreen/StatsScreen) як scrollToTopSignal, і зміна значення (не саме
     // значення) запускає LaunchedEffect(scrollToTopSignal) там.
     var homeScrollToTopSignal by remember { mutableStateOf(0) }
-    var diaryScrollToTopSignal by remember { mutableStateOf(0) }
     var statsScrollToTopSignal by remember { mutableStateOf(0) }
 
     // Градієнт застосовується ТУТ, на самому зовнішньому Box (а не всередині HomeScreen/
@@ -480,81 +411,38 @@ fun TeperaNavHost(
                 )
             }
             composable(Routes.HOME) {
-                // v3.0 MVP (beta): режим «Години ризику» замінює Home; null = ще читається — порожній кадр, щоб не мигав старий Home.
-                val v3Mode by settingsStore.v3ModeEnabled.collectAsState(initial = null)
-                if (BuildConfig.V3_MVP && v3Mode == null) {
+                val v3Seen by settingsStore.v3OnboardingSeen.collectAsState(initial = null)
+                LaunchedEffect(v3Seen) { if (v3Seen == false) navController.navigate(Routes.V3_WELCOME) }
+                // Той, хто вже пройшов онбординг до появи кроку з розкриттям, бачить його один раз (без згоди й без «Не зараз» раніше).
+                val a11ySeen by settingsStore.a11yOnboardingSeen.collectAsState(initial = true)
+                LaunchedEffect(v3Seen, a11ySeen) {
+                    if (v3Seen == true && !a11ySeen && com.serkodesign.tepera.util.GateAccessibility.isAvailable &&
+                        !com.serkodesign.tepera.util.A11yConsentStore.isAccepted(appContext)
+                    ) {
+                        delay(400)
+                        // Лише якщо перша вкладка досі перед очима: онбординг міг уже сам перейти на цей крок.
+                        if (navController.currentBackStackEntry?.destination?.route == Routes.HOME) {
+                            navController.navigate(Routes.A11Y_ONBOARDING)
+                        }
+                    }
+                }
+                // Поки онбординг не пройдено, вкладку не показуємо: під «Вітанням» вона лише блимала б.
+                if (v3Seen == true) {
+                    RiskHomeScreen(
+                        onOpenFeedPicker = { navController.navigate(Routes.FEED_PICKER) },
+                        onOpenAccess = { navController.navigate(Routes.V3_ACCESS) },
+                        onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) },
+                        onAddWindow = { navController.navigate(Routes.V3_WINDOW_NEW) }
+                    )
+                } else {
                     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize())
-                } else if (BuildConfig.V3_MVP && v3Mode == true) {
-                    val v3Seen by settingsStore.v3OnboardingSeen.collectAsState(initial = null)
-                    LaunchedEffect(v3Seen) { if (v3Seen == false) navController.navigate(Routes.V3_WELCOME) }
-                    // Той, хто вже пройшов онбординг до появи кроку з розкриттям, бачить його один раз (без згоди й без «Не зараз» раніше).
-                    val a11ySeen by settingsStore.a11yOnboardingSeen.collectAsState(initial = true)
-                    LaunchedEffect(v3Seen, a11ySeen) {
-                        if (v3Seen == true && !a11ySeen && com.serkodesign.tepera.util.GateAccessibility.isAvailable &&
-                            !com.serkodesign.tepera.util.A11yConsentStore.isAccepted(appContext)
-                        ) {
-                            delay(400)
-                            // Лише якщо Головна досі перед очима: онбординг міг уже сам перейти на цей крок.
-                            if (navController.currentBackStackEntry?.destination?.route == Routes.HOME) {
-                                navController.navigate(Routes.A11Y_ONBOARDING)
-                            }
-                        }
-                    }
-                    // Поки онбординг не пройдено, Головну не показуємо: під «Вітанням» вона лише блимала б.
-                    if (v3Seen == true) {
-                        RiskHomeScreen(
-                            onOpenFeedPicker = { navController.navigate(Routes.FEED_PICKER) },
-                            onOpenAccess = { navController.navigate(Routes.V3_ACCESS) },
-                            onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) },
-                            onAddWindow = { navController.navigate(Routes.V3_WINDOW_NEW) },
-                            onAddEntry = { navController.navigate(Routes.addEntry()) }
-                        )
-                    } else {
-                        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize())
-                    }
-                } else
-                HomeScreen(
-                    categoryRepository = categoryRepository,
-                    activityRepository = activityRepository,
-                    balanceRepository = balanceRepository,
-                    pauseRepository = pauseRepository,
-                    patternRepository = patternRepository,
-                    settingsStore = settingsStore,
-                    sleepWindowRepository = sleepWindowRepository,
-                    userEstimateRepository = userEstimateRepository,
-                    unlockRepository = unlockRepository,
-                    activeTimerStore = activeTimerStore,
-                    cardHistoryRepository = cardHistoryRepository,
-                    gateEventRepository = gateEventRepository,
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                    onOpenCalendar = { navController.navigate(Routes.CALENDAR) },
-                    // "Відкрити в статистиці" у шторці підсумків — той самий перехід, що вкладка "Статистика" в навбарі.
-                    onOpenStats = {
-                        navController.navigate(Routes.STATS) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    onAddEntryForCategory = { categoryId -> navController.navigate(Routes.addEntry(categoryId)) },
-                    onOpenCategoryHistory = { categoryId -> navController.navigate(Routes.categoryHistory(categoryId)) },
-                    onShowOnboardingStep = {
-                        onboardingScope.launch {
-                            nextOnboardingRoute(settingsStore, balanceRepository, appContext)?.let { navController.navigate(it) }
-                        }
-                    },
-                    scrollToTopSignal = homeScrollToTopSignal
-                )
+                }
                 // Аналітика рівня 2: одноразовий вибір (нові й існуючі користувачі) — лише коли онбординг уже пройдено.
                 AnalyticsConsentGate(settingsStore, activityRepository) {
-                    if (BuildConfig.V3_MVP && v3Mode == true) {
-                        val a11yPending = com.serkodesign.tepera.util.GateAccessibility.isAvailable &&
-                            !settingsStore.a11yOnboardingSeen.first() &&
-                            !com.serkodesign.tepera.util.A11yConsentStore.isAccepted(appContext)
-                        settingsStore.v3OnboardingSeen.first() && !a11yPending
-                    } else {
-                        nextOnboardingRoute(settingsStore, balanceRepository, appContext) == null
-                    }
+                    val a11yPending = com.serkodesign.tepera.util.GateAccessibility.isAvailable &&
+                        !settingsStore.a11yOnboardingSeen.first() &&
+                        !com.serkodesign.tepera.util.A11yConsentStore.isAccepted(appContext)
+                    settingsStore.v3OnboardingSeen.first() && !a11yPending
                 }
             }
             composable(Routes.STATS) {
@@ -571,82 +459,6 @@ fun TeperaNavHost(
                     onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) }
                 )
             }
-            composable(Routes.DIARY) {
-                val v3ModeDiary by settingsStore.v3ModeEnabled.collectAsState(initial = false)
-                DiaryScreen(
-                    activityRepository = activityRepository,
-                    categoryRepository = categoryRepository,
-                    balanceRepository = balanceRepository,
-                    sleepWindowRepository = sleepWindowRepository,
-                    unlockRepository = unlockRepository,
-                    pauseRepository = pauseRepository,
-                    onEditEntry = { entryId -> navController.navigate(Routes.editEntry(entryId)) },
-                    onAddEntry = { navController.navigate(Routes.addEntry()) },
-                    scrollToTopSignal = diaryScrollToTopSignal,
-                    // Календар — у Щоденнику, коли Головна в режимі годин скролінгу (там кнопки в шапці вже нема).
-                    onOpenCalendar = if (BuildConfig.V3_MVP && v3ModeDiary) ({ navController.navigate(Routes.CALENDAR) }) else null,
-                    showActivities = BuildConfig.V3_MVP && v3ModeDiary
-                )
-            }
-            composable(Routes.ADD_ENTRY) {
-                AddEntryScreen(
-                    categoryRepository = categoryRepository,
-                    activityRepository = activityRepository,
-                    onSaved = { navController.popBackStack() },
-                    onBack = { navController.popBackStack() }
-                )
-            }
-            composable(
-                Routes.ADD_ENTRY_WITH_CATEGORY,
-                arguments = listOf(navArgument("categoryId") { type = NavType.StringType })
-            ) { entry ->
-                AddEntryScreen(
-                    categoryRepository = categoryRepository,
-                    activityRepository = activityRepository,
-                    onSaved = { navController.popBackStack() },
-                    onBack = { navController.popBackStack() },
-                    initialCategoryId = entry.arguments?.getString("categoryId")
-                )
-            }
-            composable(
-                Routes.EDIT_ENTRY,
-                arguments = listOf(navArgument("entryId") { type = NavType.StringType })
-            ) { entry ->
-                AddEntryScreen(
-                    categoryRepository = categoryRepository,
-                    activityRepository = activityRepository,
-                    onSaved = { navController.popBackStack() },
-                    onBack = { navController.popBackStack() },
-                    editingEntryId = entry.arguments?.getString("entryId")
-                )
-            }
-            composable(Routes.CATEGORIES) {
-                CategoriesScreen(
-                    repository = categoryRepository,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-            composable(
-                Routes.CATEGORY_HISTORY,
-                arguments = listOf(navArgument("categoryId") { type = NavType.StringType })
-            ) { entry ->
-                CategoryHistoryScreen(
-                    categoryRepository = categoryRepository,
-                    activityRepository = activityRepository,
-                    categoryId = entry.arguments?.getString("categoryId").orEmpty(),
-                    onEditEntry = { entryId -> navController.navigate(Routes.editEntry(entryId)) },
-                    onAddEntry = { navController.navigate(Routes.addEntry(entry.arguments?.getString("categoryId").orEmpty())) },
-                    onBack = { navController.popBackStack() }
-                )
-            }
-            composable(Routes.CALENDAR) {
-                com.serkodesign.tepera.ui.calendar.CalendarScreen(
-                    activityRepository = activityRepository,
-                    categoryRepository = categoryRepository,
-                    onEditEntry = { entryId -> navController.navigate(Routes.editEntry(entryId)) },
-                    onBack = { navController.popBackStack() }
-                )
-            }
             composable(Routes.KNOWLEDGE_BASE) {
                 KnowledgeBaseScreen(
                     onOpenScrollingNotes = { navController.navigate(Routes.KNOWLEDGE_SCROLLING) },
@@ -656,73 +468,24 @@ fun TeperaNavHost(
             composable(Routes.KNOWLEDGE_SCROLLING) {
                 com.serkodesign.tepera.ui.knowledge.ScrollingNotesScreen(onBack = { navController.popBackStack() })
             }
-            composable(Routes.ONBOARDING) {
-                OnboardingScreen(
-                    settingsStore = settingsStore,
-                    balanceRepository = balanceRepository,
-                    onDone = { advanceOnboarding(Routes.ONBOARDING) },
-                    onSkipAll = ::skipAllOnboarding
-                )
-            }
-            composable(Routes.CATEGORY_ONBOARDING) {
-                CategoryOnboardingScreen(
-                    categoryRepository = categoryRepository,
-                    settingsStore = settingsStore,
-                    onDone = { advanceOnboarding(Routes.CATEGORY_ONBOARDING) },
-                    onSkipAll = ::skipAllOnboarding
-                )
-            }
-            composable(Routes.ONLINE_ESTIMATE_ONBOARDING) {
-                OnlineEstimateOnboardingScreen(
-                    settingsStore = settingsStore,
-                    userEstimateRepository = userEstimateRepository,
-                    onDone = { advanceOnboarding(Routes.ONLINE_ESTIMATE_ONBOARDING) },
-                    onSkipAll = ::skipAllOnboarding
-                )
-            }
-            composable(Routes.TARGET_ONBOARDING) {
-                TargetOnboardingScreen(
-                    settingsStore = settingsStore,
-                    onDone = { advanceOnboarding(Routes.TARGET_ONBOARDING) },
-                    onSkipAll = ::skipAllOnboarding
-                )
-            }
-            composable(Routes.WELCOME_ONBOARDING) {
-                WelcomeOnboardingScreen(
-                    settingsStore = settingsStore,
-                    onDone = { advanceOnboarding(Routes.WELCOME_ONBOARDING) },
-                    onSkipAll = ::skipAllOnboarding
-                )
-            }
             composable(Routes.A11Y_ONBOARDING) {
                 com.serkodesign.tepera.ui.gates.AccessibilityOnboardingStep(
                     settingsStore = settingsStore,
                     onDone = {
                         onboardingScope.launch {
-                            when {
-                                // Режим v3, онбординг ще триває: далі доступ до статистики; Welcome прибираємо зі стека.
-                                BuildConfig.V3_MVP && settingsStore.v3ModeEnabled.first() && !settingsStore.v3OnboardingSeen.first() ->
-                                    navController.navigate(Routes.V3_ACCESS) { popUpTo(Routes.V3_WELCOME) { inclusive = true } }
-                                // Режим v3, онбординг пройдено раніше (оновлення): назад на Home.
-                                BuildConfig.V3_MVP && settingsStore.v3ModeEnabled.first() ->
-                                    navController.popBackStack(Routes.HOME, inclusive = false)
-                                else -> advanceOnboarding(Routes.A11Y_ONBOARDING)
+                            if (!settingsStore.v3OnboardingSeen.first()) {
+                                // Онбординг ще триває: далі доступ до статистики; Welcome прибираємо зі стека.
+                                navController.navigate(Routes.V3_ACCESS) { popUpTo(Routes.V3_WELCOME) { inclusive = true } }
+                            } else {
+                                navController.popBackStack(Routes.HOME, inclusive = false)
                             }
                         }
                     }
                 )
             }
-            composable(Routes.GATES_ONBOARDING) {
-                GatesOnboardingScreen(
-                    settingsStore = settingsStore,
-                    onDone = { advanceOnboarding(Routes.GATES_ONBOARDING) },
-                    onSkipAll = ::skipAllOnboarding
-                )
-            }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
-                    settingsStore = settingsStore,
-                    onOpenGroup = { navController.navigate("settings_group/${it.name}") },
+                    onOpenAppearance = { navController.navigate(Routes.APPEARANCE) },
                     onOpenTracking = { navController.navigate(Routes.TRACKING_SETTINGS) },
                     onOpenDataPrivacy = { navController.navigate(Routes.BACKUP_RESTORE) },
                     onOpenProInterest = { navController.navigate(Routes.PRO_INTEREST) },
@@ -732,24 +495,8 @@ fun TeperaNavHost(
                     onReplayTutorial = { navController.popBackStack(Routes.HOME, inclusive = false) }
                 )
             }
-            composable(
-                Routes.SETTINGS_GROUP,
-                arguments = listOf(navArgument("group") { type = NavType.StringType })
-            ) { entry ->
-                val group = runCatching { SettingsGroup.valueOf(entry.arguments?.getString("group").orEmpty()) }
-                    .getOrDefault(SettingsGroup.GENERAL)
-                SettingsGroupScreen(
-                    group = group,
-                    onOpenTracking = { navController.navigate(Routes.TRACKING_SETTINGS) },
-                    onOpenGates = { navController.navigate(Routes.GATES) },
-                    onOpenGroup = { navController.navigate("settings_group/${it.name}") },
-                    onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
-                    onOpenKnowledgeBase = { navController.navigate(Routes.KNOWLEDGE_BASE) },
-                    onOpenAbout = { navController.navigate(Routes.ABOUT) },
-                    onOpenFeedPicker = { navController.navigate(Routes.FEED_PICKER) },
-                    settingsStore = settingsStore,
-                    onBack = { navController.popBackStack() }
-                )
+            composable(Routes.APPEARANCE) {
+                AppearanceSettingsScreen(onBack = { navController.popBackStack() })
             }
             composable(Routes.TRACKING_SETTINGS) {
                 TrackingSettingsScreen(
@@ -910,7 +657,6 @@ fun TeperaNavHost(
                     onRestartOnboarding = {
                         onboardingScope.launch {
                             settingsStore.setV3OnboardingSeen(false)
-                            settingsStore.setV3ModeEnabled(true)
                             // Щоб пройти й розкриття служби доступності ще раз (без цього крок вважається побаченим).
                             settingsStore.setA11yOnboardingSeen(false)
                             com.serkodesign.tepera.util.A11yConsentStore.reset(appContext)
@@ -935,39 +681,6 @@ fun TeperaNavHost(
         }
     }
     }
-    // Снекбар "Записано · Скасувати" після збереження нового запису — вище за екрани, бо форма вже закрита.
-    val undoPending by SavedEntryUndo.pending.collectAsState()
-    undoPending?.let { pending ->
-        UndoSavedSnackbar(
-            pending = pending,
-            activityRepository = activityRepository,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
-    }
-    // Міні-плеєр сесії (HANDOFF, розділ 7): над навбаром на вкладках, крім Home (там — активний рядок списку).
-    if (currentRoute in Routes.BOTTOM_NAV_ROUTES && currentRoute != Routes.HOME) {
-        val activeTimers by activeTimerStore.activeTimers.collectAsState(initial = emptyMap())
-        val allCategories by categoryRepository.observeAllCategories().collectAsState(initial = emptyList())
-        // Одночасно йде лише один таймер; якщо їх кілька (застарілий стан) — показуємо найновіший.
-        val runningCategory = activeTimers.entries.maxByOrNull { it.value }
-            ?.let { running -> allCategories.firstOrNull { it.id == running.key } }
-        if (runningCategory != null) {
-            val miniPlayerScope = rememberCoroutineScope()
-            val navigationBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            MiniPlayer(
-                category = runningCategory,
-                onOpen = { navController.navigate(Routes.categoryHistory(runningCategory.id)) },
-                onStop = {
-                    miniPlayerScope.launch { toggleCategoryTimer(activeTimerStore, activityRepository, runningCategory.id) }
-                },
-                hazeState = hazeState,
-                // Над таблеткою навбару: 62dp висота + 16dp нижній відступ + системний інсет + 8dp проміжок.
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(start = 8.dp, end = 8.dp, bottom = 62.dp + 16.dp + navigationBarInset + 8.dp)
-            )
-        }
-    }
     if (currentRoute in Routes.BOTTOM_NAV_ROUTES && !hideBarForOnboarding) {
         TeperaBottomNavBar(
             currentRoute = currentRoute,
@@ -977,7 +690,6 @@ fun TeperaNavHost(
             onReselected = { route ->
                 when (route) {
                     Routes.HOME -> homeScrollToTopSignal++
-                    Routes.DIARY -> diaryScrollToTopSignal++
                     Routes.STATS -> statsScrollToTopSignal++
                 }
             }
@@ -992,22 +704,18 @@ fun TeperaNavHost(
  */
 private fun analyticsTabFor(route: String): Tab? = when (route) {
     Routes.HOME -> Tab.TODAY
-    Routes.DIARY -> Tab.ACTIVITIES
+    Routes.GATES -> Tab.GATES
     Routes.STATS -> Tab.DATA
     Routes.SETTINGS -> Tab.SETTINGS
     else -> null
 }
 
 private fun analyticsOnboardingStepFor(route: String): OnboardingStep? = when (route) {
-    Routes.WELCOME_ONBOARDING, Routes.V3_WELCOME -> OnboardingStep.WELCOME
+    Routes.V3_WELCOME -> OnboardingStep.WELCOME
     Routes.A11Y_ONBOARDING -> OnboardingStep.ACCESSIBILITY
-    Routes.CATEGORY_ONBOARDING -> OnboardingStep.CATEGORIES
-    Routes.ONLINE_ESTIMATE_ONBOARDING -> OnboardingStep.ONLINE_ESTIMATE
-    Routes.TARGET_ONBOARDING -> OnboardingStep.TARGET
     Routes.V3_FEEDS -> OnboardingStep.FEEDS
     Routes.V3_HOURS -> OnboardingStep.HOURS
-    Routes.ONBOARDING, Routes.V3_ACCESS -> OnboardingStep.PERMISSIONS
-    Routes.GATES_ONBOARDING -> OnboardingStep.GATES
+    Routes.V3_ACCESS -> OnboardingStep.PERMISSIONS
     else -> null
 }
 
@@ -1050,69 +758,6 @@ private fun AnalyticsConsentGate(
             app.answerAnalyticsConsent(answer)
             show = false
         }
-    }
-}
-
-private suspend fun nextOnboardingRoute(settingsStore: SettingsStore, balanceRepository: BalanceRepository, context: android.content.Context): String? {
-    if (!settingsStore.welcomeOnboardingSeen.first()) return Routes.WELCOME_ONBOARDING
-    if (!settingsStore.categoryOnboardingSeen.first()) return Routes.CATEGORY_ONBOARDING
-    if (!settingsStore.onlineEstimateOnboardingSeen.first()) return Routes.ONLINE_ESTIMATE_ONBOARDING
-    if (!settingsStore.targetOnboardingSeen.first()) return Routes.TARGET_ONBOARDING
-    // Розкриття служби доступності (лише збірка з сервісом): після пояснення цінності, до дозволів; без згоди й один раз.
-    if (com.serkodesign.tepera.util.GateAccessibility.isAvailable &&
-        !com.serkodesign.tepera.util.A11yConsentStore.isAccepted(context) &&
-        !settingsStore.a11yOnboardingSeen.first()
-    ) return Routes.A11Y_ONBOARDING
-    if (!BuildConfig.V3_MVP && !settingsStore.gatesOnboardingSeen.first()) return Routes.GATES_ONBOARDING
-    // Дозвіл — останній крок, і лише якщо доступу ще нема.
-    if (!balanceRepository.hasUsageAccess() && !settingsStore.onboardingUsageAccessSeen.first()) return Routes.ONBOARDING
-    return null
-}
-
-/**
- * Снекбар після збереження: тихий (Monastic Style), без анімованих акцентів. Зникає сам через 4 с;
- * "Скасувати" видаляє щойно створений запис (усі його частини, якщо активність через дві доби).
- * Над нижнім навбаром, щоб не перекривати його.
- */
-@Composable
-private fun UndoSavedSnackbar(
-    pending: SavedEntryUndo.Pending,
-    activityRepository: ActivityRepository,
-    modifier: Modifier = Modifier
-) {
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(pending) {
-        delay(4_000)
-        SavedEntryUndo.clear()
-    }
-    Row(
-        modifier = modifier
-            .padding(start = 16.dp, end = 16.dp, bottom = 120.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(TeperaPalette.dialogSurface)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            stringResource(R.string.add_entry_saved_snackbar),
-            style = MaterialTheme.typography.bodyLarge,
-            color = TeperaPalette.textPrimary,
-            modifier = Modifier.weight(1f)
-        )
-        TeperaButton(
-            text = stringResource(R.string.dialog_cancel),
-            onClick = {
-                scope.launch {
-                    pending.ids.forEach { id ->
-                        activityRepository.getById(id)?.let { activityRepository.deleteWholeActivity(it) }
-                    }
-                }
-                SavedEntryUndo.clear()
-            },
-            size = TeperaButtonSize.Small,
-            type = TeperaButtonType.Secondary
-        )
     }
 }
 

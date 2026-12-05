@@ -43,8 +43,6 @@ import com.serkodesign.tepera.data.repository.ScanSnapshotStore
 import com.serkodesign.tepera.data.RiskScanWorker
 import com.serkodesign.tepera.data.repository.UsageSlotRepository
 import com.serkodesign.tepera.data.repository.WelcomeBackRepository
-import com.serkodesign.tepera.widget.DaySnapshotRepository
-import com.serkodesign.tepera.widget.WeekSnapshotRepository
 import com.serkodesign.tepera.data.local.SettingsStore
 import com.serkodesign.tepera.data.repository.ActivityRepository
 import com.serkodesign.tepera.data.repository.BackupRepository
@@ -244,16 +242,6 @@ class TeperaApp : Application() {
         WelcomeBackRepository(settingsStore, balanceRepository, activityRepository)
     }
 
-    // W-1 (CLAUDE-CODE-TASK-widgets.md): спільна модель даних для нових віджетів — "Сьогодні"/
-    // "Пульт" читають DaySnapshot, "Тиждень" — WeekSnapshot. Ще не має власного UI-споживача (W-3+).
-    val daySnapshotRepository: DaySnapshotRepository by lazy {
-        DaySnapshotRepository(balanceRepository, pauseRepository, activityRepository, sleepWindowRepository, settingsStore)
-    }
-
-    val weekSnapshotRepository: WeekSnapshotRepository by lazy {
-        WeekSnapshotRepository(balanceRepository)
-    }
-
     val deviceIdProvider: DeviceIdProvider by lazy { DeviceIdProvider(this) }
 
     val settingsStore: SettingsStore by lazy { SettingsStore(this) }
@@ -298,12 +286,10 @@ class TeperaApp : Application() {
         }
         // D-25: щоденні фонові знімки скасовано; прибираємо роботу, яку могли запланувати ранні збірки.
         androidx.work.WorkManager.getInstance(this).cancelUniqueWork("daily_snapshot")
-        // v3.0 MVP: збір слотів лише в beta-збірці; без списку стрічок воркер нічого не робить.
-        if (BuildConfig.V3_MVP) {
-            UsageSlotWorker.schedule(this)
-            RiskScanWorker.schedule(this)
-            NudgeChannel.create(this)
-        }
+        // Без списку стрічок воркери нічого не роблять.
+        UsageSlotWorker.schedule(this)
+        RiskScanWorker.schedule(this)
+        NudgeChannel.create(this)
         com.serkodesign.tepera.data.AnalyticsCleanupWorker.schedule(this)
     }
 

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Нова іконка (Figma "Tepera", node 1286:8039 "Tepera icon / 3 Mesh + grain"): розмитий градієнт із зерном, растр —
-     ic_launcher_art.png (повний кадр разом із "Т" і її тінню). Для логотипів у застосунку під шаром ic_launcher_foreground. -->
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@drawable/ic_launcher_art"
-    android:gravity="fill" />

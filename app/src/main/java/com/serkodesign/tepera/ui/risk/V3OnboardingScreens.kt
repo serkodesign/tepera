@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
-import com.serkodesign.tepera.ui.onboarding.AppIconTile
+import com.serkodesign.tepera.ui.theme.AppIconTile
 import com.serkodesign.tepera.ui.theme.M3Button
 import com.serkodesign.tepera.ui.theme.M3ButtonSize
 import com.serkodesign.tepera.ui.theme.M3ButtonType

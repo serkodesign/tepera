@@ -32,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.serkodesign.tepera.R
-import com.serkodesign.tepera.BuildConfig
 import com.serkodesign.tepera.TeperaApp
 import com.serkodesign.tepera.data.repository.InstalledAppInfo
 import com.serkodesign.tepera.ui.settings.AppIcon
@@ -94,7 +93,7 @@ fun FeedPickerScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         // Лише в Налаштуваннях (не в онбордингу): що відбувається, коли відкриваєш стрічку.
-                        if (!searchActive && onDone == null && BuildConfig.V3_MVP) {
+                        if (!searchActive && onDone == null) {
                             // Два підменю замість довгого списку перемикачів: що відбувається при відкритті стрічки і Берсерк-режим.
                             item {
                                 M3ListGroup {

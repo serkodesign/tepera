@@ -55,28 +55,21 @@ android {
     }
 
     // `production` — основна версія для Play (`bundleProductionRelease`), `beta` — тестові збірки (`bundleBetaRelease`).
-    // Код і ресурси обох однакові: спільна папка `src/full` (див. sourceSets). `standard` застарів і не випускається.
+    // Код і ресурси обох однакові: спільна папка `src/full` (див. sourceSets). 
     // УВАГА: applicationId один на всіх, тож versionCode має бути унікальним і зростати спільно для production і beta.
     flavorDimensions += "distribution"
     productFlavors {
-        create("standard") {
-            dimension = "distribution"
-            buildConfigField("boolean", "GATE_ACCESSIBILITY", "false")
-            buildConfigField("boolean", "V3_MVP", "false")
-        }
         create("production") {
             dimension = "distribution"
             versionName = "1.5.2"
             versionCode = 64
             buildConfigField("boolean", "GATE_ACCESSIBILITY", "true")
-            buildConfigField("boolean", "V3_MVP", "true")
         }
         create("beta") {
             dimension = "distribution"
             versionName = "1.5.2"
             versionCode = 64
             buildConfigField("boolean", "GATE_ACCESSIBILITY", "true")
-            buildConfigField("boolean", "V3_MVP", "true")
         }
     }
 

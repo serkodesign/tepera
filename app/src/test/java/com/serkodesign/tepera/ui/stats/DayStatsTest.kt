@@ -20,31 +20,27 @@ class DayStatsTest {
     }
 
     @Test
-    fun pause_only_fills_blank_slots_and_not_online_or_category() {
+    fun pause_only_fills_slots_without_online() {
         val online = IntArray(48).also { it[20] = 10 }
-        val entry = ActivityEntryEntity(
-            categoryId = "c1", startTime = midnight + 21 * slot, durationMinutes = 30
-        )
-        // Пауза охоплює клітинки 19..22 (09:30-11:30): 20 — Online, 21 — запис, 19/22 — паузи.
+        // Пауза охоплює клітинки 19..22 (09:30-11:30): 20 — Online, решта — пауза.
         val gaps = listOf(GapCandidate(midnight + 19 * slot, 120))
-        val timeline = buildDayTimeline(midnight, midnight, listOf(entry), online, gaps)
+        val timeline = buildDayTimeline(midnight, midnight, online, gaps)
 
         assertEquals(TimelineSlot.Pause, timeline[19])
         assertEquals(TimelineSlot.Online, timeline[20])
-        assertEquals(TimelineSlot.Category("c1"), timeline[21])
         assertEquals(TimelineSlot.Pause, timeline[22])
-        assertEquals(TimelineSlot.Offline, timeline[23]) // день почався, нічого не залоговано
+        assertEquals(TimelineSlot.Offline, timeline[23])
     }
 
     @Test
     fun without_online_data_unlogged_slots_stay_unknown() {
-        val timeline = buildDayTimeline(midnight, midnight, emptyList(), IntArray(48), emptyList(), onlineKnown = false)
+        val timeline = buildDayTimeline(midnight, midnight, IntArray(48), emptyList(), onlineKnown = false)
         assertEquals(TimelineSlot.Blank, timeline[5])
     }
 
     @Test
     fun slots_before_first_use_are_before_start() {
-        val timeline = buildDayTimeline(midnight, midnight + 10 * slot, emptyList(), IntArray(48), emptyList())
+        val timeline = buildDayTimeline(midnight, midnight + 10 * slot, IntArray(48), emptyList())
         assertEquals(TimelineSlot.BeforeStart, timeline[0])
         assertEquals(TimelineSlot.BeforeStart, timeline[9])
         assertEquals(TimelineSlot.Offline, timeline[12])
