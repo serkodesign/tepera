@@ -751,10 +751,7 @@ fun TeperaNavHost(
                 SettingsScreen(
                     settingsStore = settingsStore,
                     onOpenGroup = { navController.navigate("settings_group/${it.name}") },
-                    onOpenFeedPicker = { navController.navigate(Routes.FEED_PICKER) },
                     onOpenTracking = { navController.navigate(Routes.TRACKING_SETTINGS) },
-                    onOpenWidgetSettings = { navController.navigate(Routes.WIDGET_SETTINGS) },
-                    onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
                     onOpenDataPrivacy = { navController.navigate(Routes.BACKUP_RESTORE) },
                     onOpenProInterest = { navController.navigate(Routes.PRO_INTEREST) },
                     onOpenKnowledgeBase = { navController.navigate(Routes.KNOWLEDGE_BASE) },

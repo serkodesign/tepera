@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.serkodesign.tepera.ui.tutorial.TutorialHintCard
 import com.serkodesign.tepera.util.TutorialStore
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -33,7 +32,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.serkodesign.tepera.BuildConfig
 import com.serkodesign.tepera.R
-import com.serkodesign.tepera.TeperaApp
 import com.serkodesign.tepera.data.local.SettingsStore
 import com.serkodesign.tepera.ui.gates.rememberAccessibilityRequest
 import com.serkodesign.tepera.ui.theme.GlassScreenHeader
@@ -66,7 +63,6 @@ import com.serkodesign.tepera.util.FeedbackForm
 import com.serkodesign.tepera.util.GateAccessibility
 import com.serkodesign.tepera.util.PlanOverlayStore
 import com.serkodesign.tepera.util.PlayStore
-import kotlinx.coroutines.launch
 
 /**
  * Головний екран Налаштувань — Figma "Tepera", T2 · Налаштування (1066:4191). Групи з макета: «Твої години» і «У момент
@@ -80,10 +76,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     settingsStore: SettingsStore,
     onOpenGroup: (SettingsGroup) -> Unit,
-    onOpenFeedPicker: () -> Unit,
     onOpenTracking: () -> Unit,
-    onOpenWidgetSettings: () -> Unit,
-    onOpenCategories: () -> Unit,
     onOpenDataPrivacy: () -> Unit,
     onOpenProInterest: () -> Unit,
     onOpenKnowledgeBase: () -> Unit,
@@ -93,11 +86,8 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val resources = androidx.compose.ui.platform.LocalResources.current
-    val app = context.applicationContext as TeperaApp
-    val scope = rememberCoroutineScope()
     val v3Mode by settingsStore.v3ModeEnabled.collectAsState(initial = BuildConfig.V3_MVP)
     val v3Active = BuildConfig.V3_MVP && v3Mode
-    val feeds by app.feedAppRepository.observeAll().collectAsState(initial = emptyList())
 
     var showSuggest by remember { mutableStateOf(false) }
     if (showSuggest) {
@@ -127,26 +117,10 @@ fun SettingsScreen(
                 Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomNavClearance()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (v3Active) {
-                    var hintSeen by remember { mutableStateOf(TutorialStore.isSeen(context, TutorialStore.SETTINGS_HINT)) }
-                    if (!hintSeen) {
-                        TutorialHintCard(
-                            R.string.tutorial_settings_hint_title, R.string.tutorial_settings_hint_body,
-                            onDismiss = { hintSeen = true; TutorialStore.markSeen(context, TutorialStore.SETTINGS_HINT) }
-                        )
-                    }
-                }
-                // Одна група «Цифровий детокс» (рішення власника, 14.11.2026): що рахуємо й що відбувається при відкритті стрічки.
+                // «Цифровий детокс»: що рахуємо. Стрічки й те, що відбувається при їх відкритті, — на першій вкладці.
                 if (BuildConfig.V3_MVP) {
                     M3GroupLabel(stringResource(R.string.settings_group_hours))
                     M3ListGroup {
-                        M3ListItem(
-                            title = stringResource(R.string.v3_feed_picker_action),
-                            icon = TeperaSymbols.Smartphone,
-                            value = feeds.size.toString(),
-                            onClick = onOpenFeedPicker
-                        )
-                        M3ListDivider()
                         M3ListItem(stringResource(R.string.settings_tracking_action), icon = TeperaSymbols.TrackChanges, onClick = onOpenTracking)
                     }
                 }
@@ -165,8 +139,6 @@ fun SettingsScreen(
                         onClick = { onOpenGroup(SettingsGroup.GENERAL) }
                     )
                     M3ListDivider()
-                    M3ListItem(stringResource(R.string.settings_widget_action), icon = TeperaSymbols.Widgets, onClick = onOpenWidgetSettings)
-                    M3ListDivider()
                     M3ListItem(stringResource(R.string.settings_data_privacy_action), icon = TeperaSymbols.PrivacyTip, onClick = onOpenDataPrivacy)
                     M3ListDivider()
                     M3ListItem(stringResource(R.string.settings_knowledge_base_action), icon = TeperaSymbols.MenuBook, onClick = onOpenKnowledgeBase)
@@ -174,10 +146,6 @@ fun SettingsScreen(
 
                 M3GroupLabel(stringResource(R.string.settings_group_more))
                 M3ListGroup {
-                    if (!v3Active) {
-                        M3ListItem(stringResource(R.string.settings_categories_action), icon = TeperaSymbols.Category, onClick = onOpenCategories)
-                        M3ListDivider()
-                    }
                     // Макет 1.3.0: без підпису «Відкриє форму в браузері» (попередження лишається в діалозі підтвердження).
                     M3ListItem(
                         title = stringResource(R.string.settings_suggest_feature_action),
