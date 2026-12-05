@@ -54,6 +54,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
+import com.serkodesign.tepera.ui.home.UpdateViewModel
+import com.serkodesign.tepera.ui.theme.TeperaDialog
+import com.serkodesign.tepera.util.ReviewPrompt
+import com.serkodesign.tepera.util.findActivity
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import androidx.compose.ui.res.pluralStringResource
@@ -153,6 +157,43 @@ fun RiskHomeScreen(
             delay(1500)
             tutorialOn = true
         }
+    }
+
+    // М'яка пропозиція оновитись (Google Play In-App Updates) і системне вікно оцінки.
+    val updateViewModel: UpdateViewModel = viewModel(
+        factory = UpdateViewModel.Factory(app, app.settingsStore)
+    )
+    val updateState by updateViewModel.uiState.collectAsState()
+    val activity = tutorialContext.findActivity()
+    if (updateState.visible) {
+        TeperaDialog(
+            onDismissRequest = updateViewModel::dismiss,
+            title = stringResource(R.string.update_dialog_title),
+            text = updateState.whatsNew.ifBlank { stringResource(R.string.update_dialog_fallback_text) },
+            confirmText = stringResource(R.string.update_dialog_confirm),
+            onConfirm = { activity?.let(updateViewModel::startUpdate) ?: updateViewModel.dismiss() },
+            dismissText = stringResource(R.string.update_dialog_dismiss),
+            onDismiss = updateViewModel::dismiss
+        )
+    }
+    if (updateState.restartReady) {
+        TeperaDialog(
+            onDismissRequest = updateViewModel::postponeRestart,
+            title = stringResource(R.string.update_ready_title),
+            text = stringResource(R.string.update_ready_text),
+            confirmText = stringResource(R.string.update_ready_confirm),
+            onConfirm = updateViewModel::completeUpdate,
+            dismissText = stringResource(R.string.update_ready_dismiss),
+            onDismiss = updateViewModel::postponeRestart
+        )
+    }
+    // Оцінку просимо лише на спокійному екрані: без діалогу оновлення, карток-підказок і туру. Пауза 5 с: якщо екран
+    // покинули чи щось з'явилось, корутина скасовується й запиту нема.
+    val calm = ready && !updateState.visible && !updateState.restartReady && !hintCardVisible && !tutorialOn
+    LaunchedEffect(calm) {
+        if (!calm || activity == null) return@LaunchedEffect
+        delay(5000)
+        ReviewPrompt.maybeRequest(activity, app.settingsStore, calm)
     }
 
     Box(Modifier.fillMaxSize()) {

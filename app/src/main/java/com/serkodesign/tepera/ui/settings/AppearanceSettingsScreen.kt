@@ -29,7 +29,7 @@ import com.serkodesign.tepera.ui.theme.TeperaPalette
 import com.serkodesign.tepera.util.MoodStore
 import com.serkodesign.tepera.util.ThemeStore
 
-/** «Оформлення»: тема, настрій і додаткові анімації. */
+/** «Оформлення»: тема й настрій. */
 @Composable
 fun AppearanceSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -112,7 +112,6 @@ fun AppearanceSettingsScreen(onBack: () -> Unit) {
                         onSelect = { MoodStore.set(context, it) }
                     )
                 }
-                ExtraAnimationsToggle()
             }
         }
     }

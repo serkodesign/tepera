@@ -31,6 +31,7 @@ import com.serkodesign.tepera.ui.theme.TeperaPalette
 private data class KnowledgeSection(val titleRes: Int, val bodyRes: Int)
 
 private val SECTIONS = listOf(
+    KnowledgeSection(R.string.knowledge_base_section_5_title, R.string.knowledge_base_section_5_body),
     KnowledgeSection(R.string.knowledge_base_section_1_title, R.string.knowledge_base_section_1_body),
     KnowledgeSection(R.string.knowledge_base_section_2_title, R.string.knowledge_base_section_2_body),
     KnowledgeSection(R.string.knowledge_base_section_3_title, R.string.knowledge_base_section_3_body),

@@ -58,6 +58,5 @@ private suspend fun stopAndSave(
             ),
             forceOverwrite = true
         )
-        com.serkodesign.tepera.util.EntrySavedSignal.markSaved()
     }
 }

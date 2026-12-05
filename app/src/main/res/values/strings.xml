@@ -43,8 +43,6 @@
     <string name="pro_interest_title">Tepera Pro — in development</string>
     <string name="pro_interest_body">We\'re considering an extended version. No prices, just a question: what would help you?</string>
     <string name="pro_interest_action">I want to know more</string>
-    <string name="extra_animations_label">Extra animations</string>
-    <string name="extra_animations_explanation">Moving circle and smooth transitions. Turn off to save battery.</string>
     <string name="analytics_consent_label">Help improve Tepera</string>
     <string name="analytics_consent_explanation">Optional, off until you turn it on. Sends anonymous usage events (e.g. which screen was opened) to PostHog in the EU, tied to a random ID. No app names, no text you type, nothing from your screen.</string>
     <string name="analytics_delete_action">Delete my analytics data</string>
@@ -294,13 +292,13 @@
     <string name="knowledge_base_screen_title">Knowledge base</string>
     <string name="knowledge_base_intro">How Tepera counts time and why it\'s built this way.</string>
     <string name="knowledge_base_section_1_title">Where the data comes from</string>
-    <string name="knowledge_base_section_1_body">Phone time is counted through Android\'s system \"Usage access\" permission (Settings → Special access, not a pop-up dialog). The permission only grants access to app names and the moments they move to the foreground or background. Without it Tepera doesn\'t know the time spent in apps and can\'t find your scrolling hours, but you can still set hours yourself.\n\nTepera does not see screen content: not message text, not what you\'re actually reading or watching, not scrolling inside an app — a minute of reading looks the same as a minute of scrolling a feed. Tepera does not send this data anywhere. Only anonymous crash reports (you can turn them off in Settings → Data and privacy) and the \"Suggest a feature\" button, which opens the browser rather than Tepera itself, go over the network. Android may keep a copy of your data in your Google account — that is controlled by your phone settings.</string>
+    <string name="knowledge_base_section_1_body">Phone time is counted through Android\'s system \"Usage access\" permission (Settings → Special access, not a pop-up dialog). It gives app names and the moments they move to the foreground or background. Without it Tepera doesn\'t know the time spent in apps and can\'t find your hours, but you can set hours yourself.\n\nThe Accessibility service is switched on separately and is needed to notice that a feed or a delayed app has been opened. It does not read what is on the screen.\n\nTepera sees neither message text nor what you are reading or watching: a minute of reading looks the same as a minute of scrolling a feed. The data about how you use your phone stays on it. What goes over the network: anonymous crash reports (you can turn them off in Settings → Data and privacy), app usage statistics only if you agreed to it, the update check, and the \"Suggest a feature\" form, which opens in the browser. Android may keep a copy of your data in your Google account — that is controlled by your phone settings.</string>
     <string name="knowledge_base_section_2_title">Pauses and delays</string>
     <string name="knowledge_base_section_2_body">A pause is a stretch when the phone wasn\'t used for long enough. Statistics and the widget show how many pauses there were and which was the longest. The threshold is set by three levels (Less often / Normal / More often) in Settings → Tracking, with no need to understand the algorithm\'s numbers.\n\nThe delay (the Delayed apps tab) is a manual feature: you choose the app and the wait time yourself. It works through the Accessibility service, which shows the pause however you open the app; delays created earlier as shortcuts work through their shortcut. This is a deliberate delay you set for yourself, not a technical barrier — turning the delay off for the day is one tap, no explanation needed.\n\nBerserk mode (off by default) is a stricter delay: if you stay in a feed for the time you set, Tepera covers it with a block screen for the time you set and takes you to the home screen. It is your choice too: you turn it on and set it yourself, and “Important thing” switches it off until tomorrow.</string>
     <string name="knowledge_base_section_3_title">Sleep window</string>
     <string name="knowledge_base_section_3_body">The sleep window (Settings → Tracking) says nothing about how much or how well you slept. It\'s only a time range excluded from the calculation: unlocks inside it don\'t start your day and don\'t count toward the unlock counter, and pauses inside it are ignored.</string>
-    <string name="knowledge_base_section_4_title">Why there are no notifications, streaks, or scores</string>
-    <string name="knowledge_base_section_4_body">Tepera doesn\'t send notifications trying to pull you back, doesn\'t count day streaks, and doesn\'t award points or badges for usage. The numbers on screen are facts about time that has already passed, not a goal to reach — that\'s why the app never says "goal," only "reference," and colors never turn "alarming" no matter how much time has passed. Comparisons are only ever against your own history, never against other people\'s averages.</string>
+    <string name="knowledge_base_section_4_title">Notifications and scores</string>
+    <string name="knowledge_base_section_4_body">There are few notifications, all of them quiet: one reminder on the second day after installing, one when Tepera has found your hours, and a weekly summary if you switched it on yourself. You can turn notifications off in your phone settings.\n\nTepera doesn\'t count day streaks and doesn\'t award points or badges. The numbers are facts about time that has already passed, not a goal to reach: that\'s why there is only a \"reference\", and colors never turn \"alarming\" however much time has passed. Comparisons are only with your own history, never with other people.</string>
     <string name="home_card_first_unlock_label">First unlock</string>
     <!-- W-3 (CLAUDE-CODE-TASK-widgets.md): widget-picker description — now "Today" (day shape), not category buttons. -->
 
@@ -787,4 +785,14 @@
     <string name="stats_share_no_mail_app">No app to send email found</string>
     <string name="nav_tab_hours">Feeds and hours</string>
     <string name="nav_tab_gates">Delayed apps</string>
+    <string name="update_dialog_title">Update available</string>
+    <string name="update_dialog_fallback_text">The new version has improvements.</string>
+    <string name="update_dialog_confirm">Update</string>
+    <string name="update_dialog_dismiss">Not now</string>
+    <string name="update_ready_title">Update downloaded</string>
+    <string name="update_ready_text">Restart the app to finish updating.</string>
+    <string name="update_ready_confirm">Restart</string>
+    <string name="update_ready_dismiss">Later</string>
+    <string name="knowledge_base_section_5_title">Scrolling hours</string>
+    <string name="knowledge_base_section_5_body">You choose your feed apps, and Tepera counts the time in them. When they keep showing up at the same hours day after day, those hours are shown as your scrolling hours. This takes a few days of history; you can also add an hour yourself without waiting.\n\nEach hour comes with an idea of what to do instead of the feed. You see it on the first tab, and if Accessibility is on, it appears over the feed the moment you open it. You decide: accept it, open the feed for a short while, or switch the hour off altogether.</string>
 </resources>

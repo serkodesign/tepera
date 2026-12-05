@@ -4,13 +4,12 @@ import android.app.Activity
 import android.util.Log
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.serkodesign.tepera.data.local.SettingsStore
-import com.serkodesign.tepera.data.repository.ActivityRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 
 /**
- * Запит оцінки через Google Play In-App Review — системне вікно "оцініть застосунок" поверх Home,
- * без виходу з Tepera. Умови — у [ReviewPolicy] (до 2 спроб, рідко, лише коли Home спокійний).
+ * Запит оцінки через Google Play In-App Review — системне вікно "оцініть застосунок" поверх першої вкладки,
+ * без виходу з Tepera. Умови — у [ReviewPolicy] (до 2 спроб, рідко, лише коли екран спокійний).
  *
  * Спроба фіксується ПІСЛЯ успішного `requestReviewFlow()` і ДО запуску: API не повідомляє, чи вікно справді
  * з'явилось (Play квотує показ). Для збірок поза Google Play (sideload, debug) `requestReviewFlow` падає —
@@ -23,7 +22,6 @@ object ReviewPrompt {
     suspend fun maybeRequest(
         activity: Activity,
         settingsStore: SettingsStore,
-        activityRepository: ActivityRepository,
         calmHome: Boolean
     ) {
         if (!calmHome) return
@@ -32,8 +30,6 @@ object ReviewPrompt {
             firstLaunchMillis = settingsStore.firstLaunchMillis.first(),
             attempts = settingsStore.reviewPromptAttempts.first(),
             lastAttemptMillis = settingsStore.reviewPromptShownAt.first(),
-            entryCount = activityRepository.countEntries(),
-            savedEntryThisSession = EntrySavedSignal.savedThisSession,
             calmHome = calmHome
         )
         if (!ReviewPolicy.shouldRequest(input)) return
