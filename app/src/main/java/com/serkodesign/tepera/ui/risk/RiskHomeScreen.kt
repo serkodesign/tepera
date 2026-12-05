@@ -66,6 +66,7 @@ import com.serkodesign.tepera.domain.risk.ActivitySuggestions
 import com.serkodesign.tepera.ui.category.categoryDisplayName
 import com.serkodesign.tepera.util.PlanOverlayStore
 import kotlinx.coroutines.launch
+import com.serkodesign.tepera.ui.home.BalanceViewModel
 import com.serkodesign.tepera.ui.home.formatBalanceDuration
 import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.bottomNavClearance
@@ -108,8 +109,16 @@ fun RiskHomeScreen(
     val state by vm.state.collectAsState()
     val categories by app.categoryRepository.observeActiveCategories().collectAsState(initial = emptyList())
 
+    val balanceViewModel: BalanceViewModel = viewModel(
+        factory = BalanceViewModel.Factory(
+            app.balanceRepository, app.activityRepository, app.categoryRepository, app.settingsStore, app.sleepWindowRepository
+        )
+    )
+    val balanceState by balanceViewModel.uiState.collectAsState()
+
     LifecycleResumeEffect(Unit) {
         vm.refresh()
+        balanceViewModel.refresh()
         onPauseOrDispose {}
     }
 
@@ -159,8 +168,8 @@ fun RiskHomeScreen(
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(scroll)
                 .padding(top = 12.dp, bottom = bottomNavClearance()),
-            // Порядок (перебудова структури): наступна година → рядок стрічок → години скролінгу → «Сьогодні вже було».
-            // «Online сьогодні» й тиждень — на Статистиці.
+            // Порядок (перебудова структури): наступна година → рядок стрічок → години скролінгу → «Online сьогодні» →
+            // «Сьогодні вже було». Тиждень — на Статистиці.
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -230,14 +239,20 @@ fun RiskHomeScreen(
                     }
                 }
             }
+            // 4. Online сьогодні (тиждень — на Статистиці).
+            if (!state.loading) {
+                Box(Modifier.padding(horizontal = 16.dp)) {
+                    OnlineTodayCard(balanceState, state.feedMinutesToday)
+                }
+            }
             if (ready && !observing) {
-                // 4. Минулі за сьогодні години рядками.
+                // 5. Минулі за сьогодні години рядками.
                 Box(Modifier.padding(horizontal = 16.dp)) {
                     TodayRows(state.windows, now, logicalToday, onOpenWhy = onOpenWhy)
                 }
             }
             if (ready && !observing) {
-                // 5. Пропозиція зсунути вікно — лише коли вона є.
+                // 6. Пропозиція зсунути вікно — лише коли вона є.
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     ShiftSuggestions(state.windows, vm::applyShift, vm::dismissShift)
                 }

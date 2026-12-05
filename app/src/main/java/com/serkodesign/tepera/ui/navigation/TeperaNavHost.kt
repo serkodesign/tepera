@@ -309,11 +309,17 @@ fun TeperaNavHost(
         }
     }
 
-    // CC-8: тап по тижневому сповіщенню — повернутися на Home, де лежить картка «Цей тиждень».
+    // CC-8: тап по тижневому сповіщенню — Статистика, вкладка «Тиждень» (там «Цей тиждень»).
+    var openStatsWeek by remember { mutableStateOf(false) }
     LaunchedEffect(pendingWeeklySummaryNonce) {
         if (pendingWeeklySummaryNonce != null) {
             skipSplash()
-            navController.popBackStack(Routes.HOME, inclusive = false)
+            openStatsWeek = true
+            navController.navigate(Routes.STATS) {
+                popUpTo(Routes.HOME) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
         }
     }
 
@@ -562,8 +568,7 @@ fun TeperaNavHost(
                             nextOnboardingRoute(settingsStore, balanceRepository, appContext)?.let { navController.navigate(it) }
                         }
                     },
-                    scrollToTopSignal = homeScrollToTopSignal,
-                    weeklySummaryNonce = pendingWeeklySummaryNonce
+                    scrollToTopSignal = homeScrollToTopSignal
                 )
                 // Аналітика рівня 2: одноразовий вибір (нові й існуючі користувачі) — лише коли онбординг уже пройдено.
                 AnalyticsConsentGate(settingsStore, activityRepository) {
@@ -579,15 +584,16 @@ fun TeperaNavHost(
             }
             composable(Routes.STATS) {
                 StatsScreen(
-                    categoryRepository = categoryRepository,
-                    activityRepository = activityRepository,
                     balanceRepository = balanceRepository,
                     patternRepository = patternRepository,
                     settingsStore = settingsStore,
                     sleepWindowRepository = sleepWindowRepository,
                     unlockRepository = unlockRepository,
                     pauseRepository = pauseRepository,
-                    scrollToTopSignal = statsScrollToTopSignal
+                    scrollToTopSignal = statsScrollToTopSignal,
+                    openWeek = openStatsWeek,
+                    onWeekOpened = { openStatsWeek = false },
+                    onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) }
                 )
             }
             composable(Routes.DIARY) {

@@ -2,7 +2,6 @@ package com.serkodesign.tepera.ui.risk
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import com.serkodesign.tepera.ui.theme.M3ListDivider
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
@@ -59,9 +58,7 @@ internal fun typicalOnlineSoFar(hourly: List<Int>, days: Int, minuteOfDay: Int):
 @Composable
 fun OnlineTodayCard(
     state: BalanceUiState,
-    feedMinutesToday: Int? = null,
-    /** Другий розділ під розділювачем у тій самій картці (тиждень); null — картка лише про сьогодні. */
-    extra: (@Composable () -> Unit)? = null
+    feedMinutesToday: Int? = null
 ) {
     if (state.hasUsageAccess != true) return
     val context = LocalContext.current
@@ -109,11 +106,6 @@ fun OnlineTodayCard(
                 color = TeperaPalette.textSecondary, fontSize = 14.sp, lineHeight = 20.sp
             )
         }
-      }
-      if (extra != null) {
-          // Розділювач між розділами однієї картки: 12 (проміжок картки) + 4 з кожного боку = 16.
-          Box(Modifier.padding(vertical = 4.dp)) { M3ListDivider() }
-          extra()
       }
     }
 }

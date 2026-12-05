@@ -3,28 +3,16 @@ package com.serkodesign.tepera.ui.stats
 import android.content.Intent
 import com.serkodesign.tepera.ui.theme.bottomNavClearance
 import android.provider.Settings
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.serkodesign.tepera.ui.theme.TeperaPalette
 import com.serkodesign.tepera.ui.theme.TeperaScreenTitle
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.ui.text.style.TextOverflow
-import com.serkodesign.tepera.ui.category.categoryColor
-import com.serkodesign.tepera.util.roundToQuarterHour
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -51,17 +39,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.serkodesign.tepera.R
+import com.serkodesign.tepera.ui.risk.RiskHomeViewModel
+import com.serkodesign.tepera.ui.risk.WeekSection
+import com.serkodesign.tepera.ui.risk.weekHasData
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.data.local.SettingsStore
-import com.serkodesign.tepera.data.repository.ActivityRepository
 import com.serkodesign.tepera.data.repository.BalanceRepository
-import com.serkodesign.tepera.data.repository.CategoryRepository
 import com.serkodesign.tepera.data.repository.PatternRepository
 import com.serkodesign.tepera.data.repository.PauseRepository
 import com.serkodesign.tepera.data.repository.SleepWindowRepository
 import com.serkodesign.tepera.data.repository.UnlockRepository
-import com.serkodesign.tepera.ui.category.categoryDisplayName
 import com.serkodesign.tepera.ui.pattern.HourlyHeatGridTall
 import com.serkodesign.tepera.ui.pattern.PatternUiState
 import com.serkodesign.tepera.ui.pattern.PatternViewModel
@@ -76,8 +64,6 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatsScreen(
-    categoryRepository: CategoryRepository,
-    activityRepository: ActivityRepository,
     balanceRepository: BalanceRepository,
     patternRepository: PatternRepository,
     settingsStore: SettingsStore,
@@ -86,20 +72,32 @@ fun StatsScreen(
     pauseRepository: PauseRepository,
     // Повторний тап по вкладці "Статистика" у навбарі, коли вже на ній (TeperaNavHost) —
     // прокручує вміст наверх; значення саме по собі не важливе, лише його зміна.
-    scrollToTopSignal: Int = 0
+    scrollToTopSignal: Int = 0,
+    // Тап по сповіщенню тижневого підсумку: відкрити вкладку «Тиждень» (після цього — [onWeekOpened]).
+    openWeek: Boolean = false,
+    onWeekOpened: () -> Unit = {},
+    onOpenWhy: (String) -> Unit = {}
 ) {
     val viewModel: StatsViewModel = viewModel(
-        factory = StatsViewModel.Factory(categoryRepository, activityRepository, balanceRepository, sleepWindowRepository, unlockRepository, pauseRepository, settingsStore,
-            (LocalContext.current.applicationContext as com.serkodesign.tepera.TeperaApp).activeTimerStore.subMinuteStore
-        )
+        factory = StatsViewModel.Factory(balanceRepository, sleepWindowRepository, unlockRepository, pauseRepository, settingsStore)
     )
+    // Тиждень у години детоксу: ті самі вікна, що на першій вкладці.
+    val app = LocalContext.current.applicationContext as com.serkodesign.tepera.TeperaApp
+    val riskViewModel: RiskHomeViewModel = viewModel(factory = RiskHomeViewModel.Factory(app))
+    val risk by riskViewModel.state.collectAsState()
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
 
     // За прямим запитом користувача екран щоразу відкривається на "Вчора", а не на останньому
     // обраному періоді (ViewModel переживає перемикання вкладок навбару, тож без цього лишався б "Тиждень").
     LaunchedEffect(Unit) {
-        if (state.period != StatsPeriod.DAY) viewModel.selectPeriod(StatsPeriod.DAY)
+        if (!openWeek && state.period != StatsPeriod.DAY) viewModel.selectPeriod(StatsPeriod.DAY)
+    }
+    LaunchedEffect(openWeek) {
+        if (openWeek) {
+            viewModel.selectPeriod(StatsPeriod.WEEK)
+            onWeekOpened()
+        }
     }
 
     // FR-D.8/D.9: власний інстанс (окремий від Home, кожен зі своїм refresh-циклом). За прямим
@@ -120,6 +118,7 @@ fun StatsScreen(
     LifecycleResumeEffect(Unit) {
         viewModel.refreshWeeklyTrend()
         patternViewModel.refresh()
+        riskViewModel.refresh()
         onPauseOrDispose { }
     }
 
@@ -168,6 +167,15 @@ fun StatsScreen(
             // пасивний показ на головному екрані). null = нема доступу/API < 28 — рядок відсутній,
             // не "0". За прямим запитом користувача — дві картки в ряд (`StatTile`), не чипи.
             if (state.period == StatsPeriod.WEEK) {
+                // «Цей тиждень у години детоксу» (перенесено з першої вкладки). Поки триває спостереження — не показуємо.
+                val observing = risk.windows.none { !it.isManual } && !risk.enoughData
+                if (!risk.loading && risk.hasAccess && risk.feedCount > 0 && !observing &&
+                    weekHasData(risk.windows, risk.daysSinceObservation)
+                ) {
+                    TeperaCard {
+                        WeekSection(risk.windows, risk.daysSinceObservation, risk.windows.firstOrNull()?.let { w -> { onOpenWhy(w.id) } })
+                    }
+                }
                 val weekStats = buildList {
                     state.unlockStats.weekCount?.let { add(stringResource(R.string.stats_unlock_week_label) to it.toString()) }
                     // T-10: та сама медіана, що другий (тихий) рядок LastPhoneUseEstimateCard — тут серед фактів Stats.
@@ -193,12 +201,6 @@ fun StatsScreen(
                     patternState = patternState
                 )
             }
-
-            CategoryBreakdownCard(
-                items = state.categoryBreakdown,
-                onlineMinutes = if (state.hasUsageAccess && state.weeklyTrend.isNotEmpty()) state.weeklyTrend.sumOf { it.onlineMinutes } else null,
-                offlineMinutes = if (state.hasUsageAccess && state.weeklyTrend.isNotEmpty()) state.weeklyTrend.sumOf { it.offlineMinutes } else null
-            )
 
             if (state.period == StatsPeriod.WEEK) {
                 WeeklyTrendCard(
@@ -275,163 +277,6 @@ private fun PeriodSelector(selected: StatsPeriod, onSelect: (StatsPeriod) -> Uni
     )
 }
 
-/** [belowThreshold] — сума категорії менша за [MIN_SHOWN_CATEGORY_SECONDS]: замість хвилин підпис "<5 хв". */
-private data class BarRow(val label: String, val minutes: Int, val color: Color, val belowThreshold: Boolean = false)
-
-/**
- * FR-5.2: розподіл офлайн-часу по категоріях за обраний період — горизонтальні смуги (за
- * запитом користувача, замість стовпчиків Vico). Колір смуги — колір категорії з наявної гами
- * (`categoryColor(colorHex)`), довжина — частка від найбільшої категорії; зверху смуги назва
- * зліва й час справа. Контейнер — як картка тренду (білий 80%, радіус 16, padding 12, gap 8).
- */
-@Composable
-private fun CategoryBreakdownCard(
-    items: List<CategoryBreakdownItem>,
-    onlineMinutes: Int?,
-    offlineMinutes: Int?
-) {
-    // "Online" — окремий рядок серед категорій (за запитом користувача): Online-хвилини за обраний
-    // період (null — нема доступу до статистики), колір — той самий, що на Home (`onlineCard`).
-    val onlineLabel = stringResource(R.string.balance_online_label)
-    val rows = buildList {
-        onlineMinutes?.takeIf { it > 0 }?.let { add(BarRow(onlineLabel, it, TeperaPalette.onlineCard)) }
-        items.forEach {
-            // Сума категорії (цілі хвилини записів + накопичені секунди коротких таймерів) менша за 5 хв —
-            // не показуємо точне число, а "<5 хв"; нуль не показуємо взагалі.
-            val total = it.totalSeconds
-            if (total > 0) {
-                add(
-                    BarRow(
-                        categoryDisplayName(it.category), total / 60, categoryColor(it.category.colorHex),
-                        belowThreshold = total < MIN_SHOWN_CATEGORY_SECONDS
-                    )
-                )
-            }
-        }
-    }
-    // "Решта дня" — залишок періоду (не Online і не відмічене), як "Офлайн-життя" на Home; ніколи не від'ємний.
-    // Це не активність, а залишок: окремий рядок унизу БЕЗ смуги (довга смуга залишку затьмарювала б усе інше
-    // й змушувала порівнювати Online зі «спробою заповнити добу»). Без доступу до статистики рядка нема.
-    // (за об'єднанням Online й записів, без ночі — див. offlineUnloggedMinutes).
-    val restMinutes = offlineMinutes?.takeIf { it > 0 }
-    val visible = rows.filter { it.minutes > 0 || it.belowThreshold }.sortedByDescending { it.minutes }
-    // Смуги — відносно найбільшої активності (Online чи категорії), без залишку.
-    val maxMinutes = visible.maxOfOrNull { it.minutes } ?: 0
-
-    TeperaCard(title = stringResource(R.string.stats_category_breakdown_title)) {
-        if (visible.isEmpty() && restMinutes == null) {
-            Text(stringResource(R.string.stats_no_data), style = MaterialTheme.typography.bodyMedium)
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                visible.forEach { item ->
-                    // Менше 15 хв — точні хвилини (заокруглення до чверті давало б "0 хв" для 5-7 хв).
-                    val (hours, remainderMinutes) =
-                        if (item.minutes < 15) 0 to item.minutes else roundToQuarterHour(item.minutes)
-                    val durationText = when {
-                        item.belowThreshold -> stringResource(R.string.stats_below_five_min)
-                        hours <= 0 -> stringResource(R.string.minutes_short_format, remainderMinutes)
-                        remainderMinutes == 0 -> stringResource(R.string.hours_short_format, hours)
-                        else -> stringResource(R.string.hours_minutes_short_format, hours, remainderMinutes)
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = item.label,
-                                modifier = Modifier.weight(1f),
-                                color = TeperaPalette.buttonBrandDark,
-                                fontFamily = TeperaPalette.headlineFont,
-                                fontWeight = FontWeight.Normal,
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                letterSpacing = 0.25.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = durationText,
-                                color = TeperaPalette.buttonBrandDark,
-                                fontFamily = TeperaPalette.headlineFont,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                letterSpacing = 0.25.sp,
-                                maxLines = 1
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(12.dp)
-                                .clip(RoundedCornerShape(100.dp))
-                                .background(TeperaPalette.buttonBrandDark.copy(alpha = 0.06f))
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth((item.minutes.toFloat() / maxMinutes).coerceAtLeast(0.03f)) // "<5 хв" — тонка смужка, не порожнеча
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(100.dp))
-                                    .background(item.color)
-                            )
-                        }
-                    }
-                }
-                if (restMinutes != null) {
-                    if (visible.isNotEmpty()) {
-                        Box(
-                            Modifier.fillMaxWidth().height(1.dp)
-                                .background(TeperaPalette.buttonBrandDark.copy(alpha = 0.12f))
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(Modifier.size(12.dp).clip(CircleShape).background(TeperaPalette.restOfDayCard))
-                        Text(
-                            text = stringResource(R.string.stats_offline_label),
-                            modifier = Modifier.weight(1f),
-                            color = TeperaPalette.buttonBrandDark,
-                            fontFamily = TeperaPalette.headlineFont,
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp,
-                            letterSpacing = 0.25.sp
-                        )
-                        val (h, m) = if (restMinutes < 15) 0 to restMinutes else roundToQuarterHour(restMinutes)
-                        Text(
-                            text = when {
-                                h <= 0 -> stringResource(R.string.minutes_short_format, m)
-                                m == 0 -> stringResource(R.string.hours_short_format, h)
-                                else -> stringResource(R.string.hours_minutes_short_format, h, m)
-                            },
-                            color = TeperaPalette.buttonBrandDark,
-                            fontFamily = TeperaPalette.headlineFont,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp,
-                            letterSpacing = 0.25.sp
-                        )
-                    }
-                }
-                // Online ≠ екранний час у системі: пояснюємо різницю там, де число видно (лише коли рядок Online є).
-                if (rows.any { it.label == onlineLabel }) {
-                    Text(
-                        text = stringResource(R.string.stats_online_differs_note),
-                        color = TeperaPalette.buttonBrandDark.copy(alpha = 0.7f),
-                        fontFamily = TeperaPalette.headlineFont,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp
-                    )
-                }
-            }
-        }
-    }
-}
-
 /**
  * FR-5.3: тижневий тренд Online-часу за днями — абсолютні години (FR-P.6, SRS v2.5: голий %
  * без контексту читається як оцінка, не факт), не частка від знаменника Grace Period Buffer.
@@ -469,6 +314,14 @@ private fun WeeklyTrendCard(
                 hoursFormat = hoursFormat,
                 // Тиждень закінчується сьогоднішнім (неповним) днем.
                 lastIsPartial = period == StatsPeriod.WEEK
+            )
+            // Online ≠ екранний час у системі: пояснюємо різницю там, де число видно.
+            Text(
+                text = stringResource(R.string.stats_online_differs_note),
+                color = TeperaPalette.buttonBrandDark.copy(alpha = 0.7f),
+                fontFamily = TeperaPalette.headlineFont,
+                fontSize = 12.sp,
+                lineHeight = 16.sp
             )
         }
     }

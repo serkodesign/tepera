@@ -254,7 +254,7 @@ internal fun weekHasData(windows: List<RiskWindowUi>, daysSinceObservation: Int?
     return (if (reference) baseline else current) != null
 }
 
-/** Розділ тижня без власної картки: його вставляють під «Online сьогодні» в одну спільну картку. */
+/** Розділ тижня без власної картки: його вставляють у картку на Статистиці («Тиждень»). */
 @Composable
 internal fun WeekSection(windows: List<RiskWindowUi>, daysSinceObservation: Int?, onOpen: (() -> Unit)?) {
     val baseline = windows.mapNotNull { it.baselineMinutes }.takeIf { it.isNotEmpty() }?.sum()

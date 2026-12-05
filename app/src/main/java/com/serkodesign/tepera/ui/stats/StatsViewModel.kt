@@ -5,33 +5,25 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.serkodesign.tepera.data.GapDetectionConfig
 import com.serkodesign.tepera.data.local.SettingsStore
-import com.serkodesign.tepera.data.local.entity.CategoryEntity
-import com.serkodesign.tepera.data.local.entity.EntrySource
-import com.serkodesign.tepera.data.repository.ActivityRepository
 import com.serkodesign.tepera.data.repository.BalanceRepository
-import com.serkodesign.tepera.data.repository.CategoryRepository
 import com.serkodesign.tepera.data.repository.PauseRepository
 import com.serkodesign.tepera.data.repository.SleepWindowRepository
 import com.serkodesign.tepera.data.repository.UnlockRepository
-import com.serkodesign.tepera.util.offlineUnloggedMinutes
 import com.serkodesign.tepera.util.startOfTodayMillis
 import com.serkodesign.tepera.widget.DAILY_GRID_SLOT_COUNT
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 private const val MS_PER_DAY = 24 * 60 * 60 * 1000L
 
 /**
- * FR-5.2: період для стовпчикової діаграми розподілу офлайн-часу по категоріях. **DAY — це ВЧОРА**
- * (завершена календарна доба, за прямим запитом користувача), а не сьогодні: сьогодні вже є на Home
- * і в Щоденнику, а вчорашня доба — повна й дає змістовну хронологію, паузи та порівняння.
+ * Період Статистики. **DAY — це ВЧОРА** (завершена календарна доба, за прямим запитом користувача), а не сьогодні:
+ * сьогодні вже є на першій вкладці, а вчорашня доба — повна й дає змістовну хронологію, паузи та порівняння.
  */
 enum class StatsPeriod { DAY, WEEK }
 
@@ -46,17 +38,6 @@ fun daysForStatsPeriod(p: StatsPeriod): Int = when (p) {
 }
 
 /**
- * [minutes] — сума ЦІЛИХ хвилин записів категорії за період; [subSeconds] — накопичені секунди коротких
- * таймерів і "хвостів" (див. SubMinuteStore), які враховуються в даних, але не складали цілу хвилину.
- */
-data class CategoryBreakdownItem(val category: CategoryEntity, val minutes: Int, val subSeconds: Int = 0) {
-    val totalSeconds: Int get() = minutes * 60 + subSeconds
-}
-
-/** Категорії з сумою за період менше за цей поріг у графіку показуються як "<5 хв", а не точними хвилинами. */
-const val MIN_SHOWN_CATEGORY_SECONDS = 5 * 60
-
-/**
  * FR-5.3: одна точка тижневого тренду — доба + абсолютні Online-хвилини на неї.
  * FR-P.6 (SRS v2.5): свідомо НЕ частка/відсоток від знаменника Grace Period Buffer — голий %
  * без контексту читається як оцінка, а не факт. Абсолютний час порівнюється сам із собою день
@@ -64,15 +45,8 @@ const val MIN_SHOWN_CATEGORY_SECONDS = 5 * 60
  */
 data class DailyBalancePoint(
     val dayStartMillis: Long,
-    /** Online за ВСЮ добу (на графіку й у рядку "Online") — включно з нічним використанням телефону. */
-    val onlineMinutes: Int,
-    /** Довжина неспаної доби (від старту дня, без вікон сну). */
-    val dayLengthMinutes: Int = 0,
-    /**
-     * "Офлайн без запису" за об'єднанням: неспана доба мінус час, зайнятий Online АБО записом (перекриття
-     * рахується один раз, див. [offlineUnloggedMinutes]).
-     */
-    val offlineMinutes: Int = 0
+    /** Online за ВСЮ добу — включно з нічним використанням телефону. */
+    val onlineMinutes: Int
 )
 
 /**
@@ -94,7 +68,6 @@ data class LastPhoneUseStatsUiState(val weekMedianMillis: Long? = null)
 
 data class StatsUiState(
     val period: StatsPeriod = StatsPeriod.DAY,
-    val categoryBreakdown: List<CategoryBreakdownItem> = emptyList(),
     val weeklyTrend: List<DailyBalancePoint> = emptyList(),
     val hasUsageAccess: Boolean = true,
     val unlockStats: UnlockStatsUiState = UnlockStatsUiState(),
@@ -104,20 +77,14 @@ data class StatsUiState(
 )
 
 /**
- * FR-5.2, FR-5.3: екран "Статистика". Розподіл по категоріях — реактивний (та сама модель, що
- * й Home), тижневий тренд балансу — опитується поштучно (UsageStatsManager без live-потоку),
- * так само як BalanceViewModel.
+* FR-5.3: екран "Статистика". Дані з UsageStatsManager опитуються поштучно (live-потоку нема), так само як BalanceViewModel.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 class StatsViewModel(
-    private val categoryRepository: CategoryRepository,
-    private val activityRepository: ActivityRepository,
     private val balanceRepository: BalanceRepository,
     private val sleepWindowRepository: SleepWindowRepository,
     private val unlockRepository: UnlockRepository,
     private val pauseRepository: PauseRepository,
-    private val settingsStore: SettingsStore,
-    private val subMinuteStore: com.serkodesign.tepera.data.local.SubMinuteStore
+    private val settingsStore: SettingsStore
 ) : ViewModel() {
 
     private val period = MutableStateFlow(StatsPeriod.DAY)
@@ -134,38 +101,13 @@ class StatsViewModel(
         Triple(trend, unlock, lastPhoneUse)
     }
 
-    // "Тиждень"/"Місяць" — ковзне вікно останніх 7/30 днів, не календарний тиждень/місяць
-    // (спрощення MVP, узгоджується з відомим timezone/календарним обмеженням SRS розділ 11).
-    // DAY — вчорашня календарна доба [північ, північ), верхня межа -1 мс, бо запит BETWEEN inclusive.
-    private fun periodRange(p: StatsPeriod): Pair<Long, Long> = when (p) {
-        StatsPeriod.DAY -> (startOfTodayMillis() - MS_PER_DAY) to (startOfTodayMillis() - 1)
-        StatsPeriod.WEEK -> (startOfTodayMillis() - 6 * MS_PER_DAY) to Long.MAX_VALUE
-    }
-
-    private val categoryBreakdown: StateFlow<List<CategoryBreakdownItem>> = period
-        .flatMapLatest { p ->
-            val (from, to) = periodRange(p)
-            combine(
-                categoryRepository.observeActiveCategories(),
-                activityRepository.observeEntriesInRange(from, to),
-                subMinuteStore.observeSecondsByCategory(from, minOf(to, System.currentTimeMillis()))
-            ) { categories, entries, subSeconds ->
-                categories.sortedBy { it.sortOrder }.map { category ->
-                    val minutes = entries.filter { it.categoryId == category.id }.sumOf { it.durationMinutes }
-                    CategoryBreakdownItem(category, minutes, subSeconds[category.id] ?: 0)
-                }
-            }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     val uiState: StateFlow<StatsUiState> = combine(
         period,
-        categoryBreakdown,
         trendAndUnlockStats,
         hasUsageAccess,
         dayDetails
-    ) { p, breakdown, (trend, unlock, lastPhoneUse), access, day ->
-        StatsUiState(p, breakdown, trend, access, unlock, lastPhoneUse, day)
+    ) { p, (trend, unlock, lastPhoneUse), access, day ->
+        StatsUiState(p, trend, access, unlock, lastPhoneUse, day)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
 
     init {
@@ -180,42 +122,21 @@ class StatsViewModel(
 
     private suspend fun computeTrend(p: StatsPeriod): List<DailyBalancePoint> {
         val todayStart = startOfTodayMillis()
-        // FR-3.5 (SRS v2.5): та сама точка старту дня, що на Home (BalanceViewModel.refresh())
-        // — перше суттєве розблокування після вікна сну, не локальна північ. Рахується один
-        // раз тут, бо стосується лише сьогоднішньої (daysAgo == 0) точки тренду.
         val sleepWindows = sleepWindowRepository.getEnabledWindows()
         val todayDayStart = balanceRepository.calculateDayStartMillis(sleepWindows)
         // DAY — єдина точка: вчорашня завершена доба (daysAgo == 1); WEEK — 7 діб, включно із сьогодні.
         val offsets = if (p == StatsPeriod.DAY) listOf(1) else (daysForPeriod(p) - 1 downTo 0).toList()
-        val periodEntries = activityRepository
-            .observeEntriesInRange(todayStart - offsets.max() * MS_PER_DAY, Long.MAX_VALUE).first()
         val now = System.currentTimeMillis()
         return offsets.map { daysAgo ->
-            // Сьогодні (daysAgo == 0) — Online від точки старту дня до "зараз", як на Home. Минулі доби: Online
-            // за ВСЮ календарну добу (нічне використання телефону — теж Online, його не ховаємо). "Офлайн" — окремо:
-            // неспана доба (від старту дня, без вікон сну T-12, той самий інструмент, що на Home) мінус ОБ'ЄДНАННЯ
-            // Online й записів, тож перекриття не віднімається двічі. Точка на графіку лишається прив'язана до
-            // календарного дня, не до точки старту дня — інакше вісь X зсувалась би вбік. Без ділення на
-            // знаменник (FR-P.6) — просто абсолютні хвилини.
+            // Сьогодні (daysAgo == 0) — Online від точки старту дня до "зараз", як на першій вкладці. Минулі доби —
+            // за ВСЮ календарну добу. Точка на графіку прив'язана до календарного дня. Без ділення на знаменник (FR-P.6).
             val midnight = todayStart - daysAgo * MS_PER_DAY
-            val windowStart = if (daysAgo == 0) todayDayStart else balanceRepository.calculateDayStartMillis(sleepWindows, midnight, midnight + MS_PER_DAY)
-            val windowEnd = if (daysAgo == 0) now else midnight + MS_PER_DAY
             val online = if (daysAgo == 0) {
                 balanceRepository.getOnlineMinutes(todayDayStart, now)
             } else {
                 balanceRepository.getOnlineMinutes(midnight, midnight + MS_PER_DAY)
             }
-            if (windowStart >= windowEnd) {
-                // Суттєвого розблокування в добі не було — "неспаної" частини нема.
-                return@map DailyBalancePoint(midnight, online, 0, 0)
-            }
-            val onlineSpans = balanceRepository.getOnlineIntervals(windowStart, windowEnd)
-            val dayEntries = periodEntries.filter { it.startTime < windowEnd && it.startTime + it.durationMinutes * 60_000L > windowStart }
-            DailyBalancePoint(
-                midnight, online,
-                balanceRepository.calculateDayLengthMinutes(windowStart, sleepWindows, windowEnd),
-                offlineUnloggedMinutes(windowStart, windowEnd, onlineSpans, dayEntries, sleepWindows)
-            )
+            DailyBalancePoint(midnight, online)
         }
     }
 
@@ -237,13 +158,10 @@ class StatsViewModel(
     private suspend fun computeDayDetails(access: Boolean): DayDetailsUiState {
         val todayStart = startOfTodayMillis()
         val yesterdayStart = todayStart - MS_PER_DAY
-        val entries = activityRepository.observeEntriesInRange(yesterdayStart, todayStart - 1).first()
-        val categoriesById = categoryRepository.observeAllCategories().first().associateBy { it.id }
         if (!access) {
             return DayDetailsUiState(
                 dayStartMillis = yesterdayStart,
-                timeline = buildDayTimeline(yesterdayStart, null, entries, IntArray(DAILY_GRID_SLOT_COUNT), emptyList(), onlineKnown = false),
-                categoriesById = categoriesById
+                timeline = buildDayTimeline(yesterdayStart, null, emptyList(), IntArray(DAILY_GRID_SLOT_COUNT), emptyList(), onlineKnown = false)
             )
         }
 
@@ -256,14 +174,7 @@ class StatsViewModel(
         val scan = pauseRepository.scan(firstUse ?: yesterdayStart, todayStart, sleepWindows, config)
 
         val longest = scan.gaps.maxByOrNull { it.durationMinutes }
-        val pauses = longest?.let { gap ->
-            val gapEnd = gap.startTime + gap.durationMinutes * 60_000L
-            // Позначена пауза = запис GAP_LABELED усередині проміжку; його категорія й названа в підсумку.
-            val labeled = entries.firstOrNull {
-                it.source == EntrySource.GAP_LABELED && it.startTime >= gap.startTime && it.startTime < gapEnd
-            }
-            PauseSummary(scan.gaps.size, gap, labeled?.let { categoriesById[it.categoryId] })
-        }
+        val pauses = longest?.let { PauseSummary(scan.gaps.size, it) }
 
         // Типовий день: Online за 7 діб ДО вчорашньої (2..8), лише ті, що повністю в системній історії.
         val earliest = balanceRepository.earliestUsageEventMillis(todayStart - 9 * MS_PER_DAY)
@@ -281,8 +192,7 @@ class StatsViewModel(
 
         return DayDetailsUiState(
             dayStartMillis = yesterdayStart,
-            timeline = buildDayTimeline(yesterdayStart, firstUse, entries, online, scan.gaps, sleepWindows = sleepWindows),
-            categoriesById = categoriesById,
+            timeline = buildDayTimeline(yesterdayStart, firstUse, emptyList(), online, scan.gaps, sleepWindows = sleepWindows),
             pauses = pauses,
             comparison = comparison,
             onlineMinutes = balanceRepository.getOnlineMinutes(yesterdayStart, todayStart),
@@ -333,17 +243,14 @@ class StatsViewModel(
     }
 
     class Factory(
-        private val categoryRepository: CategoryRepository,
-        private val activityRepository: ActivityRepository,
         private val balanceRepository: BalanceRepository,
         private val sleepWindowRepository: SleepWindowRepository,
         private val unlockRepository: UnlockRepository,
         private val pauseRepository: PauseRepository,
-        private val settingsStore: SettingsStore,
-        private val subMinuteStore: com.serkodesign.tepera.data.local.SubMinuteStore
+        private val settingsStore: SettingsStore
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            StatsViewModel(categoryRepository, activityRepository, balanceRepository, sleepWindowRepository, unlockRepository, pauseRepository, settingsStore, subMinuteStore) as T
+            StatsViewModel(balanceRepository, sleepWindowRepository, unlockRepository, pauseRepository, settingsStore) as T
     }
 }

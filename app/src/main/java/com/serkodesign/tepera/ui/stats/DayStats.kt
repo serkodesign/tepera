@@ -1,7 +1,6 @@
 package com.serkodesign.tepera.ui.stats
 
 import com.serkodesign.tepera.data.local.entity.ActivityEntryEntity
-import com.serkodesign.tepera.data.local.entity.CategoryEntity
 import com.serkodesign.tepera.data.local.entity.SleepWindowEntity
 import com.serkodesign.tepera.util.SleepWindowCalculator
 
@@ -89,8 +88,8 @@ fun medianOf(values: List<Int>): Int? {
     return if (sorted.size % 2 == 0) (sorted[mid - 1] + sorted[mid]) / 2 else sorted[mid]
 }
 
-/** Підсумок вчорашніх пауз: кількість і найдовша (із категорією, якщо її позначили). */
-data class PauseSummary(val count: Int, val longest: GapCandidate, val longestCategory: CategoryEntity?)
+/** Підсумок вчорашніх пауз: кількість і найдовша. */
+data class PauseSummary(val count: Int, val longest: GapCandidate)
 
 /** Online вчора проти власної типової доби — лише з власною історією, ніколи з "нормою" (FR-P.5). */
 data class OnlineComparison(val yesterdayMinutes: Int, val typicalMinutes: Int, val daysCount: Int)
@@ -99,7 +98,6 @@ data class DayDetailsUiState(
     /** Календарна північ вчорашньої доби. */
     val dayStartMillis: Long = 0L,
     val timeline: List<TimelineSlot> = List(DAILY_GRID_SLOT_COUNT) { TimelineSlot.Blank },
-    val categoriesById: Map<String, CategoryEntity> = emptyMap(),
     val pauses: PauseSummary? = null,
     val comparison: OnlineComparison? = null,
     /**

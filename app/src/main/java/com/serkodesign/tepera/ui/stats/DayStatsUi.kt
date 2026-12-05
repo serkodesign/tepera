@@ -16,10 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,19 +33,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.serkodesign.tepera.ui.theme.TeperaSymbols
 import com.serkodesign.tepera.R
-import com.serkodesign.tepera.ui.category.categoryColor
-import com.serkodesign.tepera.ui.category.categoryTileShape
-import com.serkodesign.tepera.ui.category.categoryDisplayName
-import com.serkodesign.tepera.ui.category.categoryGlyphColor
-import com.serkodesign.tepera.ui.category.categoryIcon
-import com.serkodesign.tepera.ui.category.categoryLineArtIconRes
 import com.serkodesign.tepera.ui.pattern.PatternUiState
 import com.serkodesign.tepera.ui.theme.TeperaStatsBar
 import com.serkodesign.tepera.ui.theme.TeperaCard
@@ -73,11 +63,10 @@ private data class LegendEntry(val key: String, val color: Color, val name: Stri
 
 /** Ключ слота для підсвічування й злиття сусідніх клітинок; порожні/«до початку» — `null` (не підсвічуються). */
 private fun slotKey(slot: TimelineSlot): String? = when (slot) {
-    is TimelineSlot.Category -> slot.categoryId
     is TimelineSlot.Online -> "online"
-    is TimelineSlot.Offline -> "offline"
     is TimelineSlot.Pause -> "pause"
-    is TimelineSlot.BeforeStart, is TimelineSlot.Blank -> null
+    // Решта часу — нейтральна й без назви: ні активностей, ні «Решти дня» тут більше нема.
+    is TimelineSlot.Category, is TimelineSlot.Offline, is TimelineSlot.BeforeStart, is TimelineSlot.Blank -> null
 }
 
 /**
@@ -166,8 +155,6 @@ private fun onlineMinutesForLegend(details: DayDetailsUiState): Int? =
 @Composable
 private fun DayTimelineCard(details: DayDetailsUiState) {
     val timeline = details.timeline
-    val presentCategories = timeline.filterIsInstance<TimelineSlot.Category>()
-        .map { it.categoryId }.distinct().mapNotNull { details.categoriesById[it] }
     val locale = LocalConfiguration.current.locales[0]
     val dateText = remember(details.dayStartMillis, locale) {
         SimpleDateFormat("EEEE, d MMMM", locale).format(Date(details.dayStartMillis)).replaceFirstChar { it.titlecase(locale) }
@@ -176,14 +163,8 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
     // Текстова альтернатива смузі (WCAG 1.1.1): підсумок за типами клітинок (по 30 хв кожна) — приблизно.
     val onlineLabel = stringResource(R.string.balance_online_label)
     val pauseLabel = stringResource(R.string.stats_day_legend_pause)
-    val offlineLabel = stringResource(R.string.stats_day_legend_offline)
     val parts = buildList {
         onlineMinutesForLegend(details)?.let { add(onlineLabel to it) }
-        presentCategories.forEach { c ->
-            val n = timeline.count { it is TimelineSlot.Category && it.categoryId == c.id }
-            if (n > 0) add(categoryDisplayName(c) to n * 30)
-        }
-        timeline.count { it is TimelineSlot.Offline }.takeIf { it > 0 }?.let { add(offlineLabel to it * 30) }
         timeline.count { it is TimelineSlot.Pause }.takeIf { it > 0 }?.let { add(pauseLabel to it * 30) }
     }
     val partsText = parts.map { (name, minutes) -> "$name ${durationText(minutes)}" }.joinToString("; ")
@@ -191,20 +172,13 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
 
     // Обраний рядок таблиці підсвічується на стрічці (решта тьмяніє); повторний тап знімає вибір.
     var selectedKey by remember { mutableStateOf<String?>(null) }
-    val slotColors = timeline.map { slotColor(it, details) }
+    val slotColors = timeline.map { slotColor(it) }
     val axisColor = TeperaPalette.buttonBrandDark.copy(alpha = 0.75f)
 
     // Рядки таблиці: колір, назва, сумарний час за добу — за спаданням часу.
     val rows = buildList {
         onlineMinutesForLegend(details)?.let {
             add(LegendEntry("online", TeperaPalette.onlineCard, onlineLabel, it))
-        }
-        presentCategories.forEach { c ->
-            val n = timeline.count { it is TimelineSlot.Category && it.categoryId == c.id }
-            if (n > 0) add(LegendEntry(c.id, categoryColor(c.colorHex), categoryDisplayName(c), n * 30))
-        }
-        timeline.count { it is TimelineSlot.Offline }.takeIf { it > 0 }?.let {
-            add(LegendEntry("offline", TeperaPalette.restOfDayCard, offlineLabel, it * 30))
         }
         timeline.count { it is TimelineSlot.Pause }.takeIf { it > 0 }?.let {
             add(LegendEntry("pause", SlotPause, pauseLabel, it * 30))
@@ -340,50 +314,22 @@ private fun ComparisonRow(label: String, value: String, emphasized: Boolean) {
 
 @Composable
 @ReadOnlyComposable
-private fun slotColor(slot: TimelineSlot, details: DayDetailsUiState): Color = when (slot) {
-    is TimelineSlot.Category ->
-        details.categoriesById[slot.categoryId]?.let { categoryColor(it.colorHex) } ?: SlotBlank
+private fun slotColor(slot: TimelineSlot): Color = when (slot) {
     is TimelineSlot.Online -> TeperaPalette.onlineCard
-    is TimelineSlot.Offline -> TeperaPalette.restOfDayCard
     is TimelineSlot.Pause -> SlotPause
     is TimelineSlot.BeforeStart -> SlotBeforeStart
-    is TimelineSlot.Blank -> SlotBlank
+    is TimelineSlot.Category, is TimelineSlot.Offline, is TimelineSlot.Blank -> SlotBlank
 }
 
 /**
- * Елемент легенди — тональний "чіп" (M3): кружок кольору 12dp + назва 14sp на приглушеному фоні, висота 32dp.
- * Однакові чіпи переносяться рядками акуратніше, ніж вільний рядок тексту з кольоровими квадратами.
- */
-@Composable
-private fun LegendChip(color: Color, label: String) {
-    Row(
-        modifier = Modifier
-            .heightIn(min = 32.dp)
-            .clip(RoundedCornerShape(100.dp))
-            .background(TeperaPalette.buttonBrandDark.copy(alpha = 0.06f))
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(color))
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = TeperaPalette.buttonBrandDark)
-    }
-}
-
-/**
- * Картка "Паузи без телефону" (за прямим запитом користувача, редизайн): замість двох рядків
- * голого тексту — чипи (кількість/найдовша, той самий `TeperaChip`, що решта Статистики) + тонка
- * 24-годинна вісь-"інфографіка" ([PausePositionBar]), що показує, КОЛИ саме в добі сталась
- * найдовша пауза (не лише скільки), і кольоровий бейдж категорії (той самий стиль 40dp-кружка
- * з `CategoryPickerDialog`/рядків Щоденника, лише менший — тут другорядна деталь, не головний
- * елемент рядка), якщо паузу позначили.
+ * Картка "Паузи без телефону": чипи (кількість/найдовша, той самий `TeperaChip`, що решта Статистики), тонка
+ * 24-годинна вісь ([PausePositionBar]), що показує, коли в добі сталась найдовша пауза, і її проміжок.
  */
 @Composable
 private fun PausesCard(summary: PauseSummary, timeFormat: SimpleDateFormat) {
     val start = summary.longest.startTime
     val end = start + summary.longest.durationMinutes * 60_000L
     val range = "${timeFormat.format(Date(start))}–${timeFormat.format(Date(end))}"
-    val category = summary.longestCategory
 
     TeperaCard(title = stringResource(R.string.stats_day_pauses_title)) {
         FlowRow(
@@ -402,43 +348,7 @@ private fun PausesCard(summary: PauseSummary, timeFormat: SimpleDateFormat) {
 
         PausePositionBar(startMillis = start, endMillis = end)
 
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val badgeColor = category?.let { categoryColor(it.colorHex) } ?: SlotPause
-            Box(
-                modifier = Modifier.size(28.dp).clip(categoryTileShape(28.dp)).background(badgeColor.copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
-            ) {
-                // За прямим запитом користувача: та сама іконка, що на картці категорії Home
-                // (контурний Figma-гліф, якщо є для категорії, інакше Material Symbols);
-                // непозначена пауза (category == null) лишається на PhonelinkOff.
-                val lineArt = category?.let { categoryLineArtIconRes(it.iconName) }
-                if (lineArt != null) {
-                    Icon(
-                        painter = painterResource(lineArt),
-                        contentDescription = null,
-                        tint = categoryGlyphColor(badgeColor),
-                        modifier = Modifier.size(16.dp)
-                    )
-                } else {
-                    Icon(
-                        imageVector = category?.let { categoryIcon(it.iconName) } ?: TeperaSymbols.PhonelinkOff,
-                        contentDescription = null,
-                        tint = categoryGlyphColor(badgeColor),
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-            Column {
-                Text(range, style = MaterialTheme.typography.bodyMedium, color = TeperaPalette.buttonBrandDark)
-                category?.let {
-                    Text(
-                        categoryDisplayName(it),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TeperaPalette.buttonBrandDark.copy(alpha = 0.7f)
-                    )
-                }
-            }
-        }
+        Text(range, style = MaterialTheme.typography.bodyMedium, color = TeperaPalette.buttonBrandDark)
     }
 }
 
