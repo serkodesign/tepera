@@ -8,14 +8,7 @@
     <!-- SRS v2.5, FR-2.1: 5 дефолтних категорій. Сон прибрано з v2.4 (без Sleep API вікно сну
          було здогадкою, поданою як факт) — category_sleep лишається лише для локалізації вже
          заархівованих історичних записів, не використовується як активна дефолтна категорія. -->
-    <string name="category_nature">Природа</string>
-    <string name="category_reading">Читання</string>
-    <string name="category_hobby">Хобі/творчість</string>
-    <string name="category_movement">Рух/спорт</string>
-    <string name="category_social">Живе спілкування</string>
     <!-- T-8 (tepera-dev-spec.md): 6-та, нейтральна дефолтна категорія -->
-    <string name="category_errands">Справи</string>
-    <string name="category_sleep">Сон</string>
 
     <string name="usage_access_prompt_title">Дозволь побачити структуру дня</string>
     <string name="usage_access_prompt_body">Дай доступ до статистики використання — покажемо структуру дня.</string>
@@ -25,33 +18,17 @@
     <string name="minutes_short_format">%d хв</string>
     <string name="hours_short_format">%d год</string>
     <string name="hours_minutes_short_format">%1$d год %2$d хв</string>
-    <string name="settings_nav_action">Налаштування</string>
 
     <!-- Щоденник (нова вкладка навбару, node 2146:320 — замінила неактивну заглушку "Незабаром";
          "Історія" переїхала сюди з екрана Статистики за запитом користувача) -->
     <!-- За прямим запитом користувача підпис вкладки навбару відрізняється від заголовка
          самого екрана (заголовок лишається "Щоденник" — перейменовано лише в навбарі). -->
-    <string name="calendar_screen_title">Календар</string>
 
     <!-- Привітання на Home, за часом доби (Figma-фрейм Everyday_Designs) -->
     <!-- Другий (великий) рядок заголовка Home, Figma "App concept" node 347:3037 — за прямим запитом
          користувача НЕ переклад мотиваційного гасла мокапу ("Make your day productive", суперечить
          FR-P.1–P.6, "без мотиваційних цитат"), а нейтральна назва розділу. -->
-    <string name="home_header_subtitle">Сьогодні</string>
     <!-- Home FINAL hero (docs/HANDOFF.md) -->
-    <string name="hero_since_format">з %1$s минуло</string>
-    <string name="hero_orb_label">без телефону</string>
-    <string name="hero_orb_percent_format">%1$d%% часу</string>
-    <string name="hero_orb_no_data">ще немає даних</string>
-    <string name="hero_orb_no_access">немає даних</string>
-    <string name="hero_empty_hint">Перерви від 30 хв зʼявляться тут автоматично.</string>
-    <string name="hero_more_format">Ще %1$d</string>
-    <string name="hero_collapse">Згорнути</string>
-    <string name="hero_all_activities">Всі активності за сьогодні</string>
-    <string name="hero_named_format">названо %1$s</string>
-    <string name="hero_no_access_title">Потрібен доступ</string>
-    <string name="hero_no_access_body">Щоб бачити день, дай доступ до статистики використання. Дані лишаються на телефоні.</string>
-    <string name="hero_grant_access">Надати доступ</string>
     <!-- Структура доби (FR-3.1–3.12, SRS v2.5, розділ 3.3) — раніше "Online/Offline баланс" (v2.1);
          перейменовано у v2.2, бо пряме протиставлення Online/Offline структурно гарантувало
          відчуття провини. Тепер три нейтральні складові: Online, категорії "Ти відмітив",
@@ -91,7 +68,7 @@
     <string name="analytics_consent_later">Не зараз</string>
     <string name="analytics_consent_details">Події на кшталт «відкрито вкладку» чи «додано віджет», модель пристрою, версії Android і Tepera, мова, часовий пояс і випадковий ID. Без IP-адреси й інформації про тебе.</string>
     <string name="crash_reports_label">Звіти про збої</string>
-    <string name="crash_reports_explanation">Коли застосунок падає, надсилається анонімний звіт (Firebase Crashlytics): модель телефону, версія Android, опис збою. Без записів, активностей і часу в застосунках. Можна вимкнути будь-коли.</string>
+    <string name="crash_reports_explanation">Коли застосунок падає, надсилається анонімний звіт (Firebase Crashlytics): модель телефону, версія Android, опис збою. Без даних про час у застосунках. Можна вимкнути будь-коли.</string>
 
     <!-- "Пропозиція віджета" — останній крок онбордингу (Figma user-flow k6s4prQ9oK9x2uUvzHRghR,
          node 14:791), показується обома гілками "доступ надано? так/ні". -->
@@ -119,8 +96,6 @@
     <string name="stats_trend_partial_note">Останній день ще триває, тому його відрізок пунктирний.</string>
 
     <!-- Тижнева рефлексія "оцінка → реальність" (FR-P.1) -->
-    <string name="weekly_reflection_your_guess_label">Ваша оцінка</string>
-    <string name="weekly_reflection_actual_label">За даними телефону</string>
 
     <!-- Картка виявлених пауз (FR-D.1–D.5, SRS v2.6) -->
 
@@ -180,7 +155,7 @@
 
     <!-- T-11 (tepera-dev-spec.md): пресет чутливості детекції пауз -->
     <string name="settings_gap_sensitivity_label">Чутливість детекції пауз</string>
-    <string name="settings_gap_sensitivity_info">Як часто пропонувати назвати паузи.</string>
+    <string name="settings_gap_sensitivity_info">Яка перерва без телефону вважається паузою.</string>
     <string name="settings_gap_sensitivity_rare">Рідше</string>
     <string name="settings_gap_sensitivity_normal">Звичайно</string>
     <string name="settings_gap_sensitivity_frequent">Частіше</string>
@@ -196,13 +171,13 @@
     <!-- Резервне копіювання (FR-6.1, FR-6.2) -->
     <string name="backup_export_action">Експортувати статистику</string>
     <string name="backup_import_action">Імпортувати статистику</string>
-    <string name="backup_not_included_note">У копії: активності, записи, виключені застосунки, орієнтир, історія Online (у режимі годин скролінгу ще стрічки, години й плани). Налаштування — ні.</string>
+    <string name="backup_not_included_note">У копії: виключені застосунки, орієнтир, історія Online, стрічки, години й плани, а також записи активностей зі старих версій. Налаштування — ні.</string>
     <string name="backup_export_success">Дані експортовано</string>
     <string name="backup_export_failure">Не вдалося експортувати дані</string>
     <string name="backup_import_success">Дані імпортовано</string>
     <string name="backup_import_failure">Не вдалося імпортувати дані — перевірте файл</string>
     <string name="backup_import_confirm_title">Замінити всі дані?</string>
-    <string name="backup_import_confirm_body">Імпорт повністю замінить активності, записи, виключені застосунки, орієнтир, щоденну історію Online і (якщо вони є у файлі) дані годин скролінгу та плани даними з файлу. Це не можна скасувати. Решта налаштувань не відновлюється.</string>
+    <string name="backup_import_confirm_body">Імпорт повністю замінить виключені застосунки, орієнтир, щоденну історію Online, записи активностей зі старих версій і (якщо вони є у файлі) стрічки, години й плани даними з файлу. Це не можна скасувати. Решта налаштувань не відновлюється.</string>
     <string name="backup_import_confirm_action">Імпортувати</string>
 
     <!-- Exclusion List (FR-3.5) -->
@@ -332,27 +307,21 @@
     <string name="knowledge_base_screen_title">База знань</string>
     <string name="knowledge_base_intro">Як Tepera рахує час і чому влаштована саме так.</string>
     <string name="knowledge_base_section_1_title">Звідки беруться дані</string>
-    <string name="knowledge_base_section_1_body">Online-час і структура дня рахуються через системний дозвіл Android «Доступ до статистики використання» (Налаштування → Спеціальний доступ, не спливаюче вікно). Дозвіл дає доступ лише до назв застосунків і моментів, коли вони виходять на передній план чи йдуть у фон. Без нього ручне логування активностей лишається повністю робочим — просто без автоматичного Online-часу.\n\nTepera не бачить зміст екрана: не текст повідомлень, не те, що саме ти читаєш чи дивишся, не скролінг усередині застосунку — хвилина читання виглядає так само, як хвилина гортання стрічки. Tepera не надсилає ці дані нікуди. У мережу йдуть лише анонімні звіти про збої (їх можна вимкнути в Налаштування → Дані й приватність) і кнопка «Запропонувати функцію», яка відкриває браузер, а не сам застосунок. Android може зберігати копію даних у твоєму акаунті Google — це керується налаштуваннями телефона.</string>
+    <string name="knowledge_base_section_1_body">Час у телефоні рахується через системний дозвіл Android «Доступ до статистики використання» (Налаштування → Спеціальний доступ, не спливаюче вікно). Дозвіл дає доступ лише до назв застосунків і моментів, коли вони виходять на передній план чи йдуть у фон. Без нього Tepera не знає часу в застосунках і не знаходить твої години скролінгу, але години можна задати самому.\n\nTepera не бачить зміст екрана: не текст повідомлень, не те, що саме ти читаєш чи дивишся, не скролінг усередині застосунку — хвилина читання виглядає так само, як хвилина гортання стрічки. Tepera не надсилає ці дані нікуди. У мережу йдуть лише анонімні звіти про збої (їх можна вимкнути в Налаштування → Дані й приватність) і кнопка «Запропонувати функцію», яка відкриває браузер, а не сам застосунок. Android може зберігати копію даних у твоєму акаунті Google — це керується налаштуваннями телефона.</string>
     <string name="knowledge_base_section_2_title">Паузи та затримка</string>
-    <string name="knowledge_base_section_2_body">Коли між використаннями телефону минає достатньо часу, Tepera пропонує позначити цей проміжок активністю — так з\'являється картка пауз на Home. Поріг налаштовується трьома рівнями (Рідше / Звичайно / Частіше) у Налаштуваннях, без потреби розуміти цифри алгоритму. Позначення — підказка, не журнал стеження: якщо паузу не позначити, це нікуди не записується як показник.\n\nЗатримка (Налаштування → Застосунки з затримкою) — ручна функція: застосунок і час очікування обираєш ти сам. Android не дає застосункам справді блокувати запуск інших застосунків, тож затримка працює через закріплений ярлик із паузою перед запуском (у тестовій збірці ще й через службу Спеціальних можливостей, яка показує паузу за будь-якого способу відкриття) — оригінальна іконка застосунку лишається на місці й далі відкриває його одразу. Це свідома затримка, яку ти собі поставив, не технічний бар\'єр — вимкнути затримку на сьогодні можна одним тапом, без пояснень.\n\nБерсерк-режим (вимкнений за замовчуванням, лише в тестовій збірці) — суворіша затримка: якщо довго сидиш у стрічці, Tepera закриває її екраном блоку на обраний час і відправляє на робочий стіл. Це теж твій вибір: ти сам вмикаєш і налаштовуєш його, а «Важлива справа» вимикає його до завтра.</string>
+    <string name="knowledge_base_section_2_body">Пауза — проміжок, коли телефоном не користувались достатньо довго. Статистика й віджет показують, скільки таких пауз було і яка найдовша. Поріг налаштовується трьома рівнями (Рідше / Звичайно / Частіше) в Налаштування → Відстеження, без потреби розуміти цифри алгоритму.\n\nЗатримка (вкладка «Затримки») — ручна функція: застосунок і час очікування обираєш ти сам. Вона працює через службу Спеціальних можливостей, яка показує паузу за будь-якого способу відкриття застосунку; затримки, створені раніше як ярлики, працюють через свій ярлик. Це свідома затримка, яку ти собі поставив, не технічний бар\'єр — вимкнути затримку на сьогодні можна одним тапом, без пояснень.\n\nБерсерк-режим (вимкнений за замовчуванням) — суворіша затримка: якщо довго сидиш у стрічці, Tepera закриває її екраном блоку на обраний час і відправляє на робочий стіл. Це теж твій вибір: ти сам вмикаєш і налаштовуєш його, а «Важлива справа» вимикає його до завтра.</string>
     <string name="knowledge_base_section_3_title">Вікно сну</string>
-    <string name="knowledge_base_section_3_body">Вікно сну (Налаштування → Час і межі дня) не показує сон як активність і нічого не каже про те, скільки чи як добре ти спав. Це лише межі часу, які виключаються з розрахунку: хвилини у вікні сну не входять у структуру дня, не стають паузами й не рахуються в лічильнику розблокувань.</string>
+    <string name="knowledge_base_section_3_body">Вікно сну (Налаштування → Відстеження) нічого не каже про те, скільки чи як добре ти спав. Це лише межі часу, які виключаються з розрахунку: розблокування у вікні сну не починають твій день і не рахуються в лічильнику розблокувань, а паузи в ньому не враховуються.</string>
     <string name="knowledge_base_section_4_title">Чому немає сповіщень, стріків і оцінок</string>
     <string name="knowledge_base_section_4_body">Tepera не надсилає сповіщень, що кличуть повернутись, не рахує серій днів поспіль і не видає балів чи бейджів за використання. Числа на екранах — це факти про час, який уже минув, не ціль, до якої треба дотягнутись: тому в застосунку немає слова «ціль», лише «орієнтир», і кольори ніколи не стають «тривожними», скільки б часу не минуло. Порівняння — лише з власною історією, ніколи з середніми показниками інших людей.</string>
     <string name="home_card_first_unlock_label">Початок</string>
-    <string name="hero_structure_info_action">Про смугу дня</string>
-    <string name="hero_structure_info_title">Смуга дня</string>
-    <string name="hero_structure_info_body">Твій день: Online, відмічені активності, решта. Штрихи — час, що ще попереду.</string>
-    <string name="hero_structure_info_body_target">Твій день: Online, відмічені активності, решта. Штрихи — час, що ще попереду. Тиха риска — орієнтир Online.</string>
-    <string name="home_card_info_action">Про цю картку</string>
-    <string name="home_card_info_close">Зрозуміло</string>
     <!-- W-3 (CLAUDE-CODE-TASK-widgets.md): опис у пікері віджетів — тепер "Сьогодні" (форма дня), не кнопки категорій. -->
 
     <!-- Про застосунок (GAP-8) -->
     <string name="settings_about_action">Про застосунок</string>
     <string name="about_screen_title">Про застосунок</string>
     <string name="about_version_format">Версія %1$s</string>
-    <string name="about_tagline">Без облікового запису. Твої записи нікуди не надсилаються.</string>
+    <string name="about_tagline">Без облікового запису. Статистика телефону лишається на телефоні.</string>
     <string name="about_privacy_policy">Політика конфіденційності</string>
     <string name="about_contact">Написати розробнику</string>
     <string name="about_no_app">Застосунок, який може це відкрити, не знайдено</string>
@@ -391,7 +360,7 @@
     <string name="search_no_results">Нічого не знайдено</string>
     <string name="search_clear">Очистити пошук</string>
     <string name="settings_sleep_window_hint">Розблокування в цьому вікні не починають твій день.</string>
-    <string name="settings_gap_sensitivity_hint_format">Пропонує паузи від %1$d хв, не більше %2$d на день.</string>
+    <string name="settings_gap_sensitivity_hint_format">Пауза — від %1$d хв без телефону, не більше %2$d на день.</string>
     <string name="heat_grid_description_peak">Online за годинами доби. Найбільше: %1$s.</string>
     <string name="heat_grid_description_none">Online за годинами доби: даних поки немає.</string>
     <string name="trend_chart_description">Online за днями: %1$s.</string>
@@ -790,7 +759,7 @@
     <string name="widget_gate_label">Затримки: пауза на сьогодні</string>
     <string name="widget_gate_description">Вимкнути затримки застосунків на сьогодні й увімкнути назад одним тапом</string>
     <string name="widget_week_label">Цей тиждень</string>
-    <string name="widget_week_description">Твої години скролінгу за тиждень. Прихований, доки сам не ввімкнеш</string>
+    <string name="widget_week_description">Твої години скролінгу за тиждень</string>
     <string name="widget_pauses_label">Паузи без телефону</string>
     <string name="widget_pauses_description">Паузи без телефону за добу: кількість і найдовша</string>
     <string name="widget_next_now">Зараз</string>

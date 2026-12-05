@@ -46,10 +46,6 @@ import androidx.glance.text.TextStyle
 import com.serkodesign.tepera.MainActivity
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
-import com.serkodesign.tepera.ui.category.categoryColor
-import com.serkodesign.tepera.ui.category.categoryDisplayName
-import com.serkodesign.tepera.ui.home.HeroActivity
-import com.serkodesign.tepera.ui.home.buildDayStructure
 import com.serkodesign.tepera.util.offlineUnloggedMinutes
 import com.serkodesign.tepera.util.roundToQuarterHour
 import com.serkodesign.tepera.util.startOfLogicalDayMillis

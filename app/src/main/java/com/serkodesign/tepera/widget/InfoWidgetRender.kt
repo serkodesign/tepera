@@ -6,7 +6,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import androidx.compose.ui.graphics.toArgb
-import com.serkodesign.tepera.ui.home.DayStructure
 
 /**
  * Растрові малюнки інформаційних віджетів. RemoteViews не має Canvas/Brush, а Glance-контейнери обмежені за кількістю
@@ -60,43 +59,6 @@ internal fun renderRing(sizePx: Int, fraction: Float, trackArgb: Int, fillArgb: 
     return bitmap
 }
 
-/**
- * Смуга структури доби (той самий принцип, що на Home, [DayStructure]): пропорційні сегменти з проміжком 1dp між
- * ними, ще не прожитий час — кольором доріжки, тиха засічка орієнтиру без підпису (FR-3.10).
- */
-internal fun renderStructureBar(
-    widthPx: Int,
-    heightPx: Int,
-    structure: DayStructure,
-    trackArgb: Int,
-    tickArgb: Int,
-    gapPx: Float
-): Bitmap {
-    val bitmap = Bitmap.createBitmap(widthPx.coerceAtLeast(1), heightPx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
-    val w = bitmap.width.toFloat()
-    val h = bitmap.height.toFloat()
-    canvas.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, w, h), h / 2, h / 2, Path.Direction.CW) })
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.color = trackArgb
-    canvas.drawRect(0f, 0f, w, h, paint)
-    structure.segments.forEach { segment ->
-        // Заштрихований (ще не прожитий) відрізок лишається доріжкою — не малюємо поверх.
-        if (segment.hatched) return@forEach
-        paint.color = segment.color.toArgb()
-        val left = segment.start * w
-        val right = (segment.end * w - gapPx).coerceAtLeast(left + 1f)
-        canvas.drawRect(left, 0f, right, h, paint)
-    }
-    structure.targetFraction?.let { fraction ->
-        paint.color = tickArgb
-        val x = fraction * w
-        canvas.drawRect(x - 1f, 0f, x + 1f, h, paint)
-    }
-    return bitmap
-}
-
-/** Орб "без телефону" (як на Home): коло, вода до рівня [level] і хвиля на її поверхні. */
 internal fun renderOrb(sizePx: Int, level: Float, bgArgb: Int, waterArgb: Int): Bitmap {
     val bitmap = Bitmap.createBitmap(sizePx.coerceAtLeast(1), sizePx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
