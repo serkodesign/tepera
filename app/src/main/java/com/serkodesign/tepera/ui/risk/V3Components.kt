@@ -33,7 +33,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +49,7 @@ import com.serkodesign.tepera.R
 import com.serkodesign.tepera.domain.risk.DayType
 import com.serkodesign.tepera.domain.risk.HeatGrid
 import com.serkodesign.tepera.domain.risk.PartOfDay
+import com.serkodesign.tepera.ui.theme.LocalTeperaColors
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.M3Extra
@@ -70,9 +70,38 @@ import java.util.Locale
 internal fun formatWindowTime(startMinute: Int, endMinute: Int): String =
     String.format(Locale.ROOT, "%02d:%02d – %02d:%02d", startMinute / 60 % 24, startMinute % 60, endMinute / 60 % 24, endMinute % 60)
 
+/** Кольори теплової карти тижня — Figma «Tepera», node 1378:298 (темна) і 1384:1721 (світла). */
+private class HeatWeekColors(
+    val cardTop: Color,
+    val cardBottom: Color,
+    val line: Color,
+    val text: Color,
+    val empty: Color,
+    val hour: Color
+) {
+    /** Рівень 0–5 ([HeatLevels]): 0 — порожньо, далі та сама зелень з наростанням непрозорості. */
+    fun feed(level: Int): Color = if (level <= 0) empty else FEED.copy(alpha = FEED_ALPHAS[(level - 1).coerceAtMost(4)])
+
+    companion object {
+        private val FEED = Color(0xFF1FB866)
+        private val FEED_ALPHAS = floatArrayOf(0.34f, 0.50f, 0.66f, 0.83f, 0.96f)
+        val DARK = HeatWeekColors(
+            cardTop = Color(0xFF171D19), cardBottom = Color(0xFF0F1311), line = Color.White.copy(alpha = 0.10f),
+            text = Color(0xFFC3C7C8), empty = Color.White.copy(alpha = 0.05f), hour = Color(0xFFF2C744)
+        )
+        val LIGHT = HeatWeekColors(
+            cardTop = Color.White, cardBottom = Color(0xFFF7F6F4), line = Color(0xFF1A1C1C).copy(alpha = 0.08f),
+            text = Color(0xFF434749), empty = Color(0xFF003926).copy(alpha = 0.06f), hour = Color(0xFFE69D00)
+        )
+    }
+}
+
+private val HeatCardShape = RoundedCornerShape(18.dp)
+private val HeatLabelWidth = 22.dp
+
 /**
- * `v3/HeatWeek`: рядки — дні (підпис дня тижня), колонки — 24 години, інтенсивність — кошики з токенів теплової карти,
- * години ризику — пунктирні рамки (для вікна через північ — дві, як у макеті).
+ * Теплова карта тижня: рядки — дні (підпис дня тижня), колонки — 24 години, інтенсивність зелені — хвилини в стрічках,
+ * година скролінгу — суцільна жовта рамка на всю висоту (для вікна через північ — дві).
  */
 @Composable
 fun HeatWeek(
@@ -83,35 +112,37 @@ fun HeatWeek(
     modifier: Modifier = Modifier
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    // Дизайн-система v3.1 (3.8 плану): клітинки dataHeat0–5 (форма 2dp), пунктир «години ризику» — primary, осі й
-    // легенда onSurfaceVariant, контейнер M3Card (поле 16dp, проміжки 8dp). Кошики HeatGrid 0–4 → рівні 0–5 через
-    // HeatLevels (стара прозорість бурштину → рівень, таблиця 2.2). Підписи осей — bodySmall 12sp, а не labelSmall 11sp
-    // зі специфікації: рішення проєкту CH-10 «змістовний текст ≥ 12sp» (години на осі — зміст).
-    val extra = M3Extra.colors
-    val cellColors = List(5) { bucket -> extra.heat(HeatLevels.levelForBucket(bucket)) }
-    val dashColor = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
-    val axisStyle = MaterialTheme.typography.bodySmall
+    val colors = if (LocalTeperaColors.current.isDark) HeatWeekColors.DARK else HeatWeekColors.LIGHT
+    // Кошики HeatGrid 0–4 → рівні 0–5 через HeatLevels.
+    val cellColors = List(5) { bucket -> colors.feed(HeatLevels.levelForBucket(bucket)) }
+    val textStyle = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.sp)
     val rows = dates.size
 
-    TeperaCard(
-        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = description }
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(HeatCardShape)
+            .background(Brush.verticalGradient(listOf(colors.cardTop, colors.cardBottom)))
+            .border(1.dp, colors.line, HeatCardShape)
+            .semantics(mergeDescendants = true) { contentDescription = description }
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 13.dp)
     ) {
         Row {
-            Column(Modifier.width(28.dp)) {
+            Column(Modifier.width(HeatLabelWidth)) {
                 dates.forEach { date ->
                     Box(Modifier.height(16.dp)) {
                         Text(
                             text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).replaceFirstChar { it.uppercase() },
-                            color = secondary, style = axisStyle, maxLines = 1
+                            color = colors.text, style = textStyle, maxLines = 1
                         )
                     }
                 }
             }
-            Canvas(Modifier.weight(1f).height((rows * 16 - 1).dp)) {
+            // Рамка години виходить на 4dp за клітинки зверху й знизу — Canvas малює і поза своїми межами.
+            Canvas(Modifier.weight(1f).height((rows * 16 - 2).coerceAtLeast(0).dp)) {
                 val pitch = size.width / HeatGrid.HOURS
-                val cellW = pitch - 1.dp.toPx()
-                val cellH = 15.dp.toPx()
+                val gap = 1.2.dp.toPx()
+                val cell = Size(pitch - gap, 14.dp.toPx())
                 val rowPitch = 16.dp.toPx()
                 val radius = CornerRadius(2.dp.toPx())
                 for (r in 0 until rows) for (c in 0 until HeatGrid.HOURS) {
@@ -119,72 +150,69 @@ fun HeatWeek(
                     drawRoundRect(
                         color = cellColors[bucket],
                         topLeft = Offset(c * pitch, r * rowPitch),
-                        size = Size(cellW, cellH),
+                        size = cell,
                         cornerRadius = radius
                     )
                 }
-                val stroke = Stroke(
-                    width = 2.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
-                )
+                val stroke = 1.5.dp.toPx()
                 for ((start, end) in windows) for (range in HeatGrid.windowColumns(start, end)) {
+                    val left = range.first * pitch - 1.dp.toPx()
+                    val width = (range.last - range.first + 1) * pitch + 0.6.dp.toPx()
+                    // Рамка всередині прямокутника (як у макеті): відступаємо на половину товщини.
                     drawRoundRect(
-                        color = dashColor,
-                        topLeft = Offset(range.first * pitch - 1.dp.toPx(), -2.dp.toPx()),
-                        size = Size((range.last - range.first + 1) * pitch + 1.dp.toPx(), rows * rowPitch + 2.dp.toPx()),
-                        cornerRadius = CornerRadius(4.dp.toPx()),
-                        style = stroke
+                        color = colors.hour,
+                        topLeft = Offset(left + stroke / 2, -4.dp.toPx() + stroke / 2),
+                        size = Size(width - stroke, size.height + 8.dp.toPx() - stroke),
+                        cornerRadius = CornerRadius(4.dp.toPx() - stroke / 2),
+                        style = Stroke(stroke)
                     )
                 }
             }
         }
-        // Підпис години — по центру її стовпця, не лівим краєм; крайні не виходять за картку.
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 28.dp).height(16.dp)) {
-            val labelWidth = 20.dp
+        // Підпис години — від лівого краю її стовпця; останній не виходить за картку.
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 12.dp, start = HeatLabelWidth)) {
+            val total = maxWidth
             listOf(0, 6, 12, 18, 23).forEach { hour ->
-                val center = maxWidth * ((hour + 0.5f) / HeatGrid.HOURS)
                 Text(
                     text = String.format(Locale.ROOT, "%02d", hour),
-                    color = secondary, style = axisStyle, maxLines = 1,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.width(labelWidth).offset(x = (center - labelWidth / 2).coerceIn(0.dp, maxWidth - labelWidth))
+                    color = colors.text, style = textStyle, maxLines = 1,
+                    modifier = Modifier.offset(x = (total * (hour.toFloat() / HeatGrid.HOURS)).coerceAtMost(total - 14.dp))
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            LegendItem(stringResource(R.string.v3_heat_legend_feeds)) {
-                Box(Modifier.size(10.dp).clip(TeperaExtraShapes.heatCell).background(extra.signalVivid))
+        Row(
+            Modifier.padding(top = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HeatLegendItem(stringResource(R.string.v3_heat_legend_feeds), colors.text, textStyle) {
+                HeatSwatch(colors.feed(5))
             }
-            LegendItem(stringResource(R.string.v3_heat_legend_window)) {
-                Canvas(Modifier.size(10.dp)) {
-                    drawRoundRect(
-                        color = dashColor,
-                        cornerRadius = CornerRadius(2.dp.toPx()),
-                        style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx())))
-                    )
-                }
+            HeatLegendItem(stringResource(R.string.v3_heat_legend_window), colors.text, textStyle) {
+                Box(Modifier.size(10.dp).border(1.5.dp, colors.hour, RoundedCornerShape(3.dp)))
             }
         }
-        LegendScale(HeatLevels.USED_LEVELS.map { extra.heat(it) })
+        // Шкала «менше → більше» з тих самих рівнів, що й клітинки.
+        Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.v3_heat_legend_less), color = colors.text, style = textStyle)
+            Row(Modifier.padding(start = 6.dp, end = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                HeatLevels.USED_LEVELS.forEach { HeatSwatch(colors.feed(it)) }
+            }
+            Text(stringResource(R.string.v3_heat_legend_more), color = colors.text, style = textStyle)
+        }
     }
 }
 
 @Composable
-private fun LegendItem(label: String, marker: @Composable () -> Unit) {
+private fun HeatSwatch(color: Color) {
+    Box(Modifier.size(10.dp).clip(TeperaExtraShapes.heatCell).background(color))
+}
+
+@Composable
+private fun HeatLegendItem(label: String, color: Color, style: androidx.compose.ui.text.TextStyle, marker: @Composable () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         marker()
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-/** Шкала інтенсивності «менше → більше» з тих самих рівнів, що й клітинки карти (лише вживані кошиками). */
-@Composable
-private fun LegendScale(ramp: List<Color>) {
-    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.v3_heat_legend_less), color = secondary, style = MaterialTheme.typography.bodySmall)
-        ramp.forEach { Box(Modifier.size(10.dp).clip(TeperaExtraShapes.heatCell).background(it)) }
-        Text(stringResource(R.string.v3_heat_legend_more), color = secondary, style = MaterialTheme.typography.bodySmall)
+        Text(label, color = color, style = style)
     }
 }
 
