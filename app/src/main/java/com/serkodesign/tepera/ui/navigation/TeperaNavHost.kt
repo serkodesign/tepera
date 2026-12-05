@@ -1164,22 +1164,39 @@ private fun TeperaBottomNavBar(
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + navigationBarInset)
             .height(66.dp)
             .clip(RoundedCornerShape(32.dp))
-            // До Android 12 (API < 31) розмиття недоступне — Haze малює лише fallbackTint, тож там фон щільніший.
-            .hazeEffect(
-                state = hazeState,
-                style = HazeStyle(
-                    tint = null,
-                    blurRadius = 24.dp,
-                    noiseFactor = 0f,
-                    fallbackTint = HazeTint(if (isDark) Color(0xFF1E2622) else Color.White.copy(alpha = 0.92f))
+            // Матове скло: розмите тло + ледь помітне зерно — лише там, де Haze розмиває сам (Android 12L+). На старіших
+            // примусовий RenderScript-режим малює суцільну темну пластину, що не оновлюється при прокрутці (Huawei P9,
+            // Android 8), тож там — напівпрозоре тло без розмиття: контент ледь просвічує.
+            .then(
+                if (android.os.Build.VERSION.SDK_INT >= 32) Modifier.hazeEffect(
+                    state = hazeState,
+                    style = HazeStyle(
+                        tint = null,
+                        blurRadius = 24.dp,
+                        noiseFactor = 0.08f,
+                        fallbackTint = HazeTint(if (isDark) Color(0xFF1E2622).copy(alpha = 0.85f) else Color.White.copy(alpha = 0.85f))
+                    )
+                ) else Modifier.background(if (isDark) Color(0xFF16201B).copy(alpha = 0.80f) else Color.White.copy(alpha = 0.78f))
+            )
+            // Напівпрозорий відтінок поверх розмиття: зверху світліше — «відблиск» скла.
+            .background(
+                Brush.verticalGradient(
+                    if (isDark) listOf(Color(0xFF9DB8A8).copy(alpha = 0.18f), Color(0xFF121714).copy(alpha = 0.40f))
+                    else listOf(Color.White.copy(alpha = 0.50f), Color.White.copy(alpha = 0.22f))
                 )
             )
-            .then(
-                if (isDark) Modifier.background(
-                    Brush.verticalGradient(listOf(Color(0xFF3C4A42).copy(alpha = 0.72f), Color(0xFF121714).copy(alpha = 0.92f)))
-                ) else Modifier.background(Color.White.copy(alpha = 0.55f))
+            // Кромка скла: яскравіша зверху, майже зникає по боках і ледь повертається знизу.
+            .border(
+                1.dp,
+                Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = if (isDark) 0.28f else 0.95f),
+                        Color.White.copy(alpha = if (isDark) 0.04f else 0.35f),
+                        Color.White.copy(alpha = if (isDark) 0.10f else 0.70f)
+                    )
+                ),
+                RoundedCornerShape(32.dp)
             )
-            .border(1.dp, Color.White.copy(alpha = if (isDark) 0.09f else 0.9f), RoundedCornerShape(32.dp))
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
