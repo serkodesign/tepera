@@ -19,7 +19,7 @@ import com.serkodesign.tepera.util.ProvideAppLocale
 /**
  * Берсерк-режим (beta): екран блокування стрічки поверх неї. Окрема activity в власній задачі, як лист плану. «Добре» й
  * «назад» ведуть на робочий стіл (під екраном стоїть сама стрічка, лишати її відкритою не можна); «Важлива справа»
- * вимикає берсерк до завтра й закриває екран.
+ * вимикає берсерк на 1 годину (раз до кінця доби) й закриває екран.
  */
 class BerserkActivity : ComponentActivity() {
 
@@ -52,10 +52,10 @@ class BerserkActivity : ComponentActivity() {
                         joke = joke,
                         blockedName = appName,
                         untilMillis = until,
-                        canSkip = !BerserkStore.isSkippedToday(this@BerserkActivity),
+                        canSkip = BerserkStore.canSkip(this@BerserkActivity),
                         onOk = { goHome() },
                         onSkipToday = {
-                            BerserkStore.skipToday(this@BerserkActivity)
+                            BerserkStore.skipForHour(this@BerserkActivity)
                             finish()
                         }
                     )

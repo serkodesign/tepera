@@ -37,7 +37,8 @@ fun BerserkSettings() {
     var enabled by remember { mutableStateOf(BerserkStore.isEnabled(context)) }
     var hour by remember { mutableStateOf(BerserkStore.hourMinutes(context)) }
     var block by remember { mutableStateOf(BerserkStore.blockMinutes(context)) }
-    var skipped by remember { mutableStateOf(BerserkStore.isSkippedToday(context)) }
+    var canSkip by remember { mutableStateOf(BerserkStore.canSkip(context)) }
+    var skipActive by remember { mutableStateOf(BerserkStore.isSkipped(context)) }
     var confirmSkip by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -72,9 +73,15 @@ fun BerserkSettings() {
                 M3ListDivider()
                 M3ListItem(
                     title = stringResource(R.string.berserk_skip_title),
-                    supporting = stringResource(if (skipped) R.string.berserk_skip_done else R.string.berserk_skip_supporting),
+                    supporting = stringResource(
+                        when {
+                            skipActive -> R.string.berserk_skip_done
+                            !canSkip -> R.string.berserk_skip_used
+                            else -> R.string.berserk_skip_supporting
+                        }
+                    ),
                     icon = TeperaSymbols.Close,
-                    onClick = if (skipped) null else ({ confirmSkip = true })
+                    onClick = if (canSkip) ({ confirmSkip = true }) else null
                 )
             }
         }
@@ -89,8 +96,9 @@ fun BerserkSettings() {
             dismissText = stringResource(R.string.dialog_cancel),
             onConfirm = {
                 confirmSkip = false
-                BerserkStore.skipToday(context)
-                skipped = true
+                BerserkStore.skipForHour(context)
+                canSkip = false
+                skipActive = true
             }
         )
     }

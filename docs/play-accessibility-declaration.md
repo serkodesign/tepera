@@ -42,7 +42,7 @@
 > "Berserk mode" is an optional feature that is off by default; the user turns it on and sets two values themselves: how many
 > minutes in the chosen feed apps before a block, and how long the block lasts. When that time in the chosen feeds is reached,
 > Tepera shows its own full-screen block screen over the feed for the chosen time and takes the user to the home screen
-> (GLOBAL_ACTION_HOME or a HOME intent). While the block lasts, opening that feed shows the block screen again; when it ends the app opens normally. The block screen offers "OK" and "Important thing", which turns Berserk mode off until the next day.
+> (GLOBAL_ACTION_HOME or a HOME intent). While the block lasts, opening that feed shows the block screen again; when it ends the app opens normally. The block screen offers "OK" and "Important thing", which turns Berserk mode off for 1 hour (once until the end of the day).
 > Berserk mode can be turned off at any time in Tepera's settings or by turning the service off in Android Settings.
 
 **Why other APIs are not enough**
@@ -168,7 +168,7 @@
 
 | 11e | **Берсерк-режим** (Налаштування → Цифровий детокс → Застосунки-стрічки): увімкнути, поставити «1 хв» і «2 хв»; сидіти в стрічці | «Berserk mode is optional and off by default; the user sets the time» |
 | 11f | Екран блоку поверх стрічки → «Добре» → робочий стіл; повторне відкриття стрічки — екран блоку знову | «After the set time Tepera shows a block screen and takes the user home» |
-| 11g | «Важлива справа» → режим вимкнено до завтра | «The user can switch it off for the day» |
+| 11g | «Важлива справа» → режим вимкнено на 1 годину | «The user can switch it off for an hour» |
 
 **Берсерк обов'язково має бути у відео** (додано 23.11.2026): без нього декларація й відео описують менше, ніж робить збірка. Також додати кадри відео до `play-store/accessibility-demo.en.srt`.
 

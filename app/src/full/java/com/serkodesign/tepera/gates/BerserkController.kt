@@ -33,6 +33,7 @@ class BerserkController(
     private var lastLaunchAt = 0L
     private var checkRunnable: Runnable? = null
     private var checkKey: String? = null
+    private var resumeRunnable: Runnable? = null
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -58,8 +59,15 @@ class BerserkController(
      */
     fun onForeground(pkg: String): Boolean {
         val now = System.currentTimeMillis()
-        if (!BerserkStore.isEnabled(service) || BerserkStore.isSkippedToday(service, now)) {
+        if (!BerserkStore.isEnabled(service)) {
             onLeft()
+            return false
+        }
+        if (BerserkStore.isSkipped(service, now)) {
+            // Годинне вимкнення: відлік не накопичується, після його кінця починається з нуля.
+            sTracker.clear()
+            cancelCheck()
+            scheduleResumeAfterSkip()
             return false
         }
         if (pkg !in feeds()) {
@@ -93,6 +101,8 @@ class BerserkController(
 
     fun destroy() {
         cancelCheck()
+        resumeRunnable?.let { handler.removeCallbacks(it) }
+        resumeRunnable = null
         runCatching { service.unregisterReceiver(screenReceiver) }
     }
 
@@ -113,6 +123,21 @@ class BerserkController(
         handler.postDelayed(r, left + 500L)
     }
 
+    /**
+     * Після кінця годинного вимкнення людина може просто лишитись у тій самій стрічці без нових подій переднього плану —
+     * тоді відлік не стартував би. Тому на кінець вимкнення ставимо повторну перевірку.
+     */
+    private fun scheduleResumeAfterSkip() {
+        resumeRunnable?.let { handler.removeCallbacks(it) }
+        val left = (BerserkStore.skipUntilMillis(service) - System.currentTimeMillis()).coerceAtLeast(0L)
+        val r = Runnable {
+            resumeRunnable = null
+            if (power.isInteractive) foregroundPackage()?.let { onForeground(it) }
+        }
+        resumeRunnable = r
+        handler.postDelayed(r, left + 500L)
+    }
+
     private fun cancelCheck() {
         checkRunnable?.let { handler.removeCallbacks(it) }
         checkRunnable = null
@@ -123,7 +148,7 @@ class BerserkController(
         checkRunnable = null
         checkKey = null
         val now = System.currentTimeMillis()
-        if (!BerserkStore.isEnabled(service) || BerserkStore.isSkippedToday(service, now)) return onLeft()
+        if (!BerserkStore.isEnabled(service) || BerserkStore.isSkipped(service, now)) return onLeft()
         if (!power.isInteractive || !sTracker.isActive(key)) return
         val hourMillis = BerserkStore.hourMinutes(service) * 60_000L
         val elapsed = sTracker.elapsed(key, now)
