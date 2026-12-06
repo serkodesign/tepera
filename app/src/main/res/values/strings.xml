@@ -294,7 +294,7 @@
     <string name="knowledge_base_section_1_title">Where the data comes from</string>
     <string name="knowledge_base_section_1_body">Phone time is counted through Android\'s system \"Usage access\" permission (Settings → Special access, not a pop-up dialog). It gives app names and the moments they move to the foreground or background. Without it Tepera doesn\'t know the time spent in apps and can\'t find your hours, but you can set hours yourself.\n\nThe Accessibility service is switched on separately and is needed to notice that a feed or a delayed app has been opened. It does not read what is on the screen.\n\nTepera sees neither message text nor what you are reading or watching: a minute of reading looks the same as a minute of scrolling a feed. The data about how you use your phone stays on it. What goes over the network: anonymous crash reports (you can turn them off in Settings → Data and privacy), app usage statistics only if you agreed to it, the update check, and the \"Suggest a feature\" form, which opens in the browser. Android may keep a copy of your data in your Google account — that is controlled by your phone settings.</string>
     <string name="knowledge_base_section_2_title">Pauses and delays</string>
-    <string name="knowledge_base_section_2_body">A pause is a stretch when the phone wasn\'t used for long enough. Statistics and the widget show how many pauses there were and which was the longest. The threshold is set by three levels (Less often / Normal / More often) in Settings → Tracking, with no need to understand the algorithm\'s numbers.\n\nThe delay (the Delayed apps tab) is a manual feature: you choose the app and the wait time yourself. It works through the Accessibility service, which shows the pause however you open the app; delays created earlier as shortcuts work through their shortcut. This is a deliberate delay you set for yourself, not a technical barrier — turning the delay off for the day is one tap, no explanation needed.\n\nBerserk mode (off by default) is a stricter delay: if you stay in a feed for the time you set, Tepera covers it with a block screen for the time you set and takes you to the home screen. It is your choice too: you turn it on and set it yourself, and “Important thing” switches it off until tomorrow.</string>
+    <string name="knowledge_base_section_2_body">A pause is a stretch when the phone wasn\'t used for long enough. Statistics and the widget show how many pauses there were and which was the longest. The threshold is set by three levels (Less often / Normal / More often) in Settings → Tracking, with no need to understand the algorithm\'s numbers.\n\nThe delay (the Delayed apps tab) is a manual feature: you choose the app and the wait time yourself. It works through the Accessibility service, which shows the pause however you open the app; delays created earlier as shortcuts work through their shortcut. This is a deliberate delay you set for yourself, not a technical barrier — turning the delay off for the day is one tap, no explanation needed.\n\nBerserk mode (off by default) is a stricter delay: if you stay in a feed for the time you set, Tepera covers it with a block screen for the time you set and takes you to the home screen. It is your choice too: you turn it on and set it yourself, and “Important thing” switches it off for 1 hour, once until the end of the day.</string>
     <string name="knowledge_base_section_3_title">Sleep window</string>
     <string name="knowledge_base_section_3_body">The sleep window (Settings → Tracking) says nothing about how much or how well you slept. It\'s only a time range excluded from the calculation: unlocks inside it don\'t start your day and don\'t count toward the unlock counter, and pauses inside it are ignored.</string>
     <string name="knowledge_base_section_4_title">Notifications and scores</string>
@@ -688,7 +688,7 @@
     <string name="berserk_resting_all">All feed apps are resting. They come back when the timer ends.</string>
     <string name="berserk_ok">OK, I am off</string>
     <string name="berserk_important">Important thing</string>
-    <string name="berserk_important_hint">Turns Berserk mode off until tomorrow. Once a day.</string>
+    <string name="berserk_important_hint">Turns Berserk mode off for 1 hour. Once until the end of the day.</string>
     <string-array name="berserk_jokes">
         <item>An hour in the feed. The feed knows you better than your mum now. Break time!</item>
         <item>Your thumb asked for a day off. Let us give it an hour.</item>
@@ -703,11 +703,12 @@
     <string name="berserk_toggle_supporting">If you stay in a feed for too long, a bear will come and close the app</string>
     <string name="berserk_hour_label">Stretch in feeds before the block, min</string>
     <string name="berserk_block_label">Block length, min</string>
-    <string name="berserk_skip_title">Switch off until tomorrow</string>
-    <string name="berserk_skip_supporting">For something important. Once a day</string>
-    <string name="berserk_skip_done">Off until tomorrow</string>
-    <string name="berserk_skip_confirm_title">Switch Berserk mode off until tomorrow?</string>
-    <string name="berserk_skip_confirm_body">It can be done once a day and cannot be undone until tomorrow.</string>
+    <string name="berserk_skip_title">Switch off for 1 hour</string>
+    <string name="berserk_skip_supporting">For something important. Once until the end of the day</string>
+    <string name="berserk_skip_done">Off for 1 hour</string>
+    <string name="berserk_skip_used">Already used today</string>
+    <string name="berserk_skip_confirm_title">Switch Berserk mode off for 1 hour?</string>
+    <string name="berserk_skip_confirm_body">It can be done once until the end of the day. Berserk mode switches back on after an hour.</string>
     <string name="berserk_skip_confirm_action">Switch off</string>
     <string name="preview_title">Windows preview (test)</string>
     <string name="preview_hint">Shows the pop-ups over feeds right away. Statistics aren\'t changed.</string>

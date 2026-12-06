@@ -28,7 +28,7 @@ We rarely pick up the phone by accident: it mostly happens at the same hours and
 
 🌗 **Gentle exit** — after "Open for 5 min" the screen dims a little and Tepera quietly reminds you of the time: "5 more" or "Leave". The dimming only reminds you of the time; the app stays available, no penalties.
 
-🐻 **Berserk mode (optional, off by default)** — if you stay in your chosen feeds for the time you set, Tepera covers the feed with a block screen for the time you set and takes you to the home screen. You turn it on and configure it yourself; "Important thing" switches it off until tomorrow. This mode works only in the test (beta) version and uses the Accessibility service.
+🐻 **Berserk mode (optional, off by default)** — if you stay in your chosen feeds for the time you set, Tepera covers the feed with a block screen for the time you set and takes you to the home screen. You turn it on and configure it yourself; "Important thing" switches it off for 1 hour, once until the end of the day. This mode works only in the test (beta) version and uses the Accessibility service.
 
 📊 **Weekly summary** — compared only with your own observation week, never with a "norm" or other people's averages.
 

@@ -25,6 +25,7 @@ object BerserkStore {
     private const val KEY_BLOCK_LEN = "block_len_minutes"
     private const val KEY_MODE = "count_mode"
     private const val KEY_SKIP_UNTIL = "skip_until"
+    private const val KEY_SKIP_USED_UNTIL = "skip_used_until"
     private const val KEY_BLOCK_ALL = "blocked_all"
     private const val KEY_BLOCK_PREFIX = "blocked_pkg_"
 
@@ -69,35 +70,50 @@ object BerserkStore {
         prefs(context).edit().putLong(key, untilMillis).apply()
     }
 
-    /** «Важлива справа»: берсерк вимкнений до кінця логічної доби (01:00), чинні блокування знімаються. */
-    fun skipToday(context: Context, nowMillis: Long = System.currentTimeMillis()) {
+    /** Скільки триває «Важлива справа». */
+    const val SKIP_MILLIS = 60 * 60_000L
+
+    /**
+     * «Важлива справа»: берсерк вимкнений на 1 годину, чинні блокування знімаються. Скористатись можна один раз до кінця
+     * логічної доби (01:00) — після цього [canSkip] повертає `false` навіть коли година вже минула.
+     */
+    fun skipForHour(context: Context, nowMillis: Long = System.currentTimeMillis()) {
         val p = prefs(context)
-        val edit = p.edit().putLong(KEY_SKIP_UNTIL, nextDayRolloverMillis(nowMillis))
+        val edit = p.edit()
+            .putLong(KEY_SKIP_UNTIL, nowMillis + SKIP_MILLIS)
+            .putLong(KEY_SKIP_USED_UNTIL, nextDayRolloverMillis(nowMillis))
         clearBlocks(edit, p)
         edit.apply()
     }
+
+    /** Чи можна зараз скористатись «Важливою справою» (ще не використано в цій логічній добі). */
+    fun canSkip(context: Context, nowMillis: Long = System.currentTimeMillis()): Boolean =
+        nowMillis >= prefs(context).getLong(KEY_SKIP_USED_UNTIL, 0L)
 
     /**
      * Лише для екрана тестувальників: вмикає берсерк із ультракороткими інтервалами (година 1 хв, блок 2 хв), знімає
-     * пропуск «на сьогодні» і чинні блокування, щоб увесь цикл можна було пройти за кілька хвилин.
+     * годинне вимкнення з його добовим обліком і чинні блокування, щоб увесь цикл можна було пройти за кілька хвилин.
      */
     fun applyTestValues(context: Context) {
         val p = prefs(context)
-        val edit = p.edit().putBoolean(KEY_ENABLED, true).putInt(KEY_HOUR, 1).putInt(KEY_BLOCK_LEN, 2).remove(KEY_SKIP_UNTIL)
+        val edit = p.edit().putBoolean(KEY_ENABLED, true).putInt(KEY_HOUR, 1).putInt(KEY_BLOCK_LEN, 2).remove(KEY_SKIP_UNTIL).remove(KEY_SKIP_USED_UNTIL)
         clearBlocks(edit, p)
         edit.apply()
     }
 
-    /** Повертає звичайні значення: вимкнено, година 60 хв, блок 60 хв, без пропуску й блокувань. */
+    /** Повертає звичайні значення: вимкнено, година 60 хв, блок 60 хв, без вимкнення й блокувань. */
     fun resetToDefaults(context: Context) {
         val p = prefs(context)
-        val edit = p.edit().putBoolean(KEY_ENABLED, false).putInt(KEY_HOUR, 60).putInt(KEY_BLOCK_LEN, 60).remove(KEY_SKIP_UNTIL)
+        val edit = p.edit().putBoolean(KEY_ENABLED, false).putInt(KEY_HOUR, 60).putInt(KEY_BLOCK_LEN, 60).remove(KEY_SKIP_UNTIL).remove(KEY_SKIP_USED_UNTIL)
         clearBlocks(edit, p)
         edit.apply()
     }
 
-    /** Чи зараз діє пропуск «на сьогодні». */
-    fun isSkippedToday(context: Context, nowMillis: Long = System.currentTimeMillis()): Boolean =
+    /** Момент, до якого діє годинне вимкнення (0 — не діяло). */
+    fun skipUntilMillis(context: Context): Long = prefs(context).getLong(KEY_SKIP_UNTIL, 0L)
+
+    /** Чи зараз діє годинне вимкнення. */
+    fun isSkipped(context: Context, nowMillis: Long = System.currentTimeMillis()): Boolean =
         nowMillis < prefs(context).getLong(KEY_SKIP_UNTIL, 0L)
 
     private fun clearBlocks(edit: SharedPreferences.Editor, p: SharedPreferences) {

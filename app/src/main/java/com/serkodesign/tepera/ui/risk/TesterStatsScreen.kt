@@ -225,5 +225,5 @@ private fun BerserkTestCard() {
 private fun berserkSummary(context: android.content.Context): String {
     val s = com.serkodesign.tepera.util.BerserkStore
     return "${if (s.isEnabled(context)) "ON" else "OFF"} · ${s.hourMinutes(context)} / ${s.blockMinutes(context)} min · " +
-        "${s.countMode(context)} · skip today: ${if (s.isSkippedToday(context)) "yes" else "no"}"
+        "${s.countMode(context)} · skip 1h: ${if (s.isSkipped(context)) "active" else if (s.canSkip(context)) "available" else "used today"}"
 }
