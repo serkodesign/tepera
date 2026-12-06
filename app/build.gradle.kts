@@ -66,15 +66,15 @@ android {
         }
         create("production") {
             dimension = "distribution"
-            versionName = "1.5.2"
-            versionCode = 64
+            versionName = "1.6.1"
+            versionCode = 66
             buildConfigField("boolean", "GATE_ACCESSIBILITY", "true")
             buildConfigField("boolean", "V3_MVP", "true")
         }
         create("beta") {
             dimension = "distribution"
-            versionName = "1.5.2"
-            versionCode = 64
+            versionName = "1.6.1"
+            versionCode = 66
             buildConfigField("boolean", "GATE_ACCESSIBILITY", "true")
             buildConfigField("boolean", "V3_MVP", "true")
         }
