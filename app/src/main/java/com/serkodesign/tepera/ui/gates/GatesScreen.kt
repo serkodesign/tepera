@@ -66,6 +66,7 @@ import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.data.repository.GateRepository
 import com.serkodesign.tepera.ui.theme.NavChevron
+import com.serkodesign.tepera.ui.theme.TeperaIcons
 import com.serkodesign.tepera.ui.theme.teperaSwitchColors
 import com.serkodesign.tepera.ui.theme.TeperaDatePickerDialog
 import com.serkodesign.tepera.ui.theme.TeperaIconCircle
@@ -105,6 +106,7 @@ fun GatesScreen(
     gateRepository: GateRepository,
     installedAppsProvider: InstalledAppsProvider,
     onOpenSchedule: () -> Unit,
+    onOpenFreeOpens: () -> Unit,
     // null — екран відкрито як вкладку нижнього навбару.
     onBack: (() -> Unit)? = null
 ) {
@@ -167,9 +169,12 @@ fun GatesScreen(
                             AccessibilityGateCard(enabled = a11yEnabled, onOpen = requestA11y)
                         }
                         item {
-                            FreeOpensCard(
-                                perDay = freeOpensPerDay,
-                                onChange = { viewModel.setFreeOpensPerDay(it) }
+                            GlassRow(
+                                label = stringResource(R.string.free_opens_title),
+                                supporting = freeOpensValue(freeOpensPerDay),
+                                onClick = onOpenFreeOpens,
+                                leading = { TeperaIconCircle(TeperaIcons.OpenFeed) },
+                                trailing = { NavChevron() }
                             )
                         }
                     }

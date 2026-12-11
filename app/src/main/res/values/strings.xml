@@ -381,7 +381,10 @@
     <string name="a11y_disclosure_not_enabled">Doesn\'t look turned on yet. In the list find Tepera, switch it on and come back.</string>
     <string name="free_opens_title">Opens without delay</string>
     <string name="free_opens_off">Off</string>
-    <string name="free_opens_count_format">%d per day</string>
+    <plurals name="free_opens_count">
+        <item quantity="one">%d time a day</item>
+        <item quantity="other">%d times a day</item>
+    </plurals>
     <string name="free_opens_decrease">Fewer</string>
     <string name="free_opens_increase">More</string>
 
@@ -796,4 +799,18 @@
     <string name="update_ready_dismiss">Later</string>
     <string name="knowledge_base_section_5_title">Scrolling hours</string>
     <string name="knowledge_base_section_5_body">You choose your feed apps, and Tepera counts the time in them. When they keep showing up at the same hours day after day, those hours are shown as your scrolling hours. This takes a few days of history; you can also add an hour yourself without waiting.\n\nEach hour comes with an idea of what to do instead of the feed. You see it on the first tab, and if Accessibility is on, it appears over the feed the moment you open it. You decide: accept it, open the feed for a short while, or switch the hour off altogether.</string>
+    <string name="free_opens_allow">Allow</string>
+    <string name="free_opens_used_format">Used today: %1$d of %2$d</string>
+    <string name="free_opens_hint">This many times a day an app with a delay opens right away, with no pause. The count is shared by all such apps and starts over every day.</string>
+    <string name="free_opens_input_title">Your number</string>
+    <string name="free_opens_input_label">Times a day, 1–%d</string>
+    <string name="free_opens_reset">Reset</string>
+    <plurals name="free_opens_times">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <plurals name="free_opens_unit">
+        <item quantity="one">time a day</item>
+        <item quantity="other">times a day</item>
+    </plurals>
 </resources>

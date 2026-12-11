@@ -35,7 +35,8 @@ fun TeperaTextField(
     label: String,
     modifier: Modifier = Modifier,
     singleLine: Boolean = true,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -64,6 +65,7 @@ fun TeperaTextField(
             onValueChange = onValueChange,
             singleLine = singleLine,
             enabled = enabled,
+            keyboardOptions = keyboardOptions,
             interactionSource = interactionSource,
             textStyle = TextStyle(fontSize = 16.sp, lineHeight = 21.sp, color = TeperaPalette.textPrimary),
             cursorBrush = SolidColor(TeperaPalette.buttonBrand),

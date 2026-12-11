@@ -1,6 +1,5 @@
 package com.serkodesign.tepera.ui.gates
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
@@ -28,8 +27,6 @@ import com.serkodesign.tepera.R
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaCard
-import com.serkodesign.tepera.ui.theme.TeperaIconButton
-import com.serkodesign.tepera.ui.theme.TeperaSymbols
 
 /**
  * Єдина точка входу до функцій, що потребують служби доступності (розкриття → згода → системні налаштування).
@@ -84,53 +81,6 @@ fun AccessibilityGateCard(enabled: Boolean, onOpen: () -> Unit, modifier: Modifi
         )
     }
 }
-
-/** Картка «Відкриття без затримки»: − / + і лічильник за сьогодні. 0 = вимкнено. */
-@Composable
-fun FreeOpensCard(perDay: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
-    TeperaCard(modifier = modifier, title = stringResource(R.string.free_opens_title)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TeperaIconButton(
-                icon = TeperaSymbols.Remove,
-                contentDescription = stringResource(R.string.free_opens_decrease),
-                onClick = { onChange((perDay - 1).coerceAtLeast(0)) },
-                enabled = perDay > 0,
-                containerColor = freeOpensFill(perDay > 0),
-                contentColor = freeOpensIcon(perDay > 0),
-                disabledAlpha = 1f
-            )
-            Text(
-                text = if (perDay == 0) stringResource(R.string.free_opens_off) else stringResource(R.string.free_opens_count_format, perDay),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.weight(1f)
-            )
-            TeperaIconButton(
-                icon = TeperaSymbols.Add,
-                contentDescription = stringResource(R.string.free_opens_increase),
-                onClick = { onChange((perDay + 1).coerceAtMost(MAX_FREE_OPENS)) },
-                enabled = perDay < MAX_FREE_OPENS,
-                containerColor = freeOpensFill(perDay < MAX_FREE_OPENS),
-                contentColor = freeOpensIcon(perDay < MAX_FREE_OPENS),
-                disabledAlpha = 1f
-            )
-        }
-    }
-}
-
-private const val MAX_FREE_OPENS = 10
-
-/** Кнопки «−» і «+»: активна — білий 100% з темно-зеленою іконкою, неактивна — білий 15% з білою іконкою. */
-private fun freeOpensFill(enabled: Boolean) =
-    androidx.compose.ui.graphics.Color.White.copy(alpha = if (enabled) 1f else 0.15f)
-
-private fun freeOpensIcon(enabled: Boolean) =
-    if (enabled) androidx.compose.ui.graphics.Color(0xFF003926) else androidx.compose.ui.graphics.Color.White
-
 
 /**
  * Крок онбордингу з розкриттям (вимога Play: prominent disclosure у звичайному потоці, до запиту дозволу). Стоїть після

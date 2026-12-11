@@ -394,7 +394,12 @@
     <string name="a11y_disclosure_not_enabled">Схоже, ще не ввімкнено. У списку знайди Tepera, увімкни й повернись.</string>
     <string name="free_opens_title">Відкриття без затримки</string>
     <string name="free_opens_off">Вимкнено</string>
-    <string name="free_opens_count_format">%d на день</string>
+    <plurals name="free_opens_count">
+        <item quantity="one">%d раз на день</item>
+        <item quantity="few">%d рази на день</item>
+        <item quantity="many">%d разів на день</item>
+        <item quantity="other">%d раза на день</item>
+    </plurals>
     <string name="free_opens_decrease">Менше</string>
     <string name="free_opens_increase">Більше</string>
 
@@ -813,4 +818,22 @@
     <string name="update_ready_dismiss">Пізніше</string>
     <string name="knowledge_base_section_5_title">Години скролінгу</string>
     <string name="knowledge_base_section_5_body">Ти обираєш застосунки-стрічки, і Tepera рахує час саме в них. Якщо в ті самі години вони з\'являються день у день, ці години показуються як твої години скролінгу. Для цього потрібно кілька днів історії; свою годину можна додати й самому, не чекаючи.\n\nДля кожної години є ідея, чим зайнятись замість стрічки. Вона видна на першій вкладці, а якщо ввімкнено Спеціальні можливості, з\'являється поверх стрічки в момент відкриття. Вирішуєш ти: можна погодитись, відкрити стрічку ненадовго або вимкнути годину зовсім.</string>
+    <string name="free_opens_allow">Дозволити</string>
+    <string name="free_opens_used_format">Сьогодні використано %1$d з %2$d</string>
+    <string name="free_opens_hint">Стільки разів на день застосунок із затримкою відкриється одразу, без паузи. Лік спільний для всіх таких застосунків і щодня починається заново.</string>
+    <string name="free_opens_input_title">Своє число</string>
+    <string name="free_opens_input_label">Разів на день, 1–%d</string>
+    <string name="free_opens_reset">Скинути</string>
+    <plurals name="free_opens_times">
+        <item quantity="one">%d раз</item>
+        <item quantity="few">%d рази</item>
+        <item quantity="many">%d разів</item>
+        <item quantity="other">%d раза</item>
+    </plurals>
+    <plurals name="free_opens_unit">
+        <item quantity="one">раз на день</item>
+        <item quantity="few">рази на день</item>
+        <item quantity="many">разів на день</item>
+        <item quantity="other">раза на день</item>
+    </plurals>
 </resources>

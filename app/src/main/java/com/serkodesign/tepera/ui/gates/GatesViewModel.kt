@@ -82,9 +82,6 @@ class GatesViewModel(
     val freeOpensUsed: StateFlow<Int> = gateRepository.freeOpensUsedToday()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    fun setFreeOpensPerDay(count: Int) {
-        viewModelScope.launch { gateRepository.setFreeOpensPerDay(count) }
-    }
 
     fun setGrowingDelay(enabled: Boolean) {
         viewModelScope.launch { gateRepository.setGrowingDelay(enabled) }
