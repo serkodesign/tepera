@@ -796,4 +796,11 @@
     <string name="update_ready_dismiss">Later</string>
     <string name="knowledge_base_section_5_title">Scrolling hours</string>
     <string name="knowledge_base_section_5_body">You choose your feed apps, and Tepera counts the time in them. When they keep showing up at the same hours day after day, those hours are shown as your scrolling hours. This takes a few days of history; you can also add an hour yourself without waiting.\n\nEach hour comes with an idea of what to do instead of the feed. You see it on the first tab, and if Accessibility is on, it appears over the feed the moment you open it. You decide: accept it, open the feed for a short while, or switch the hour off altogether.</string>
+    <string name="gate_rules_title">Delay rules</string>
+    <string name="gate_rules_no_free_opens">no free opens</string>
+    <string name="gate_rules_growing">growing delay</string>
+    <plurals name="gate_rules_free_opens">
+        <item quantity="one">%d free open a day</item>
+        <item quantity="other">%d free opens a day</item>
+    </plurals>
 </resources>
