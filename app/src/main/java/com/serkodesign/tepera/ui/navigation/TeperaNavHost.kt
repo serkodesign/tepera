@@ -156,7 +156,6 @@ private object Routes {
     const val V3_WINDOW_EDIT = "v3_window_edit/{windowId}"
     const val PRO_INTEREST = "pro_interest"
     const val GATE_SCHEDULE = "gate_schedule"
-    const val GATE_RULES = "gate_rules"
     const val STATS = "stats"
     const val GATES = "gates"
     const val KNOWLEDGE_BASE = "knowledge_base"
@@ -177,7 +176,7 @@ private object Routes {
     val GRADIENT_ROUTES = BOTTOM_NAV_ROUTES + setOf(
         APPEARANCE, TRACKING_SETTINGS, EXCLUSION_LIST, BACKUP_RESTORE, STATS_SHARE, ABOUT, LANGUAGE_SETTINGS, RISK_SPIKE,
         FEED_PICKER, FEED_OPENING, BERSERK_SETTINGS, TESTER_STATS, V3_WELCOME, V3_ACCESS, V3_FEEDS, V3_HOURS, V3_WHY,
-        V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATE_SCHEDULE, GATE_RULES, A11Y_ONBOARDING, GATE_PAUSE, KNOWLEDGE_BASE,
+        V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATE_SCHEDULE, A11Y_ONBOARDING, GATE_PAUSE, KNOWLEDGE_BASE,
         KNOWLEDGE_SCROLLING
     )
 
@@ -512,14 +511,7 @@ fun TeperaNavHost(
                 GatesScreen(
                     gateRepository = gateRepository,
                     installedAppsProvider = installedAppsProvider,
-                    onOpenRules = { navController.navigate(Routes.GATE_RULES) }
-                )
-            }
-            composable(Routes.GATE_RULES) {
-                com.serkodesign.tepera.ui.gates.GateRulesScreen(
-                    gateRepository = gateRepository,
-                    onOpenSchedule = { navController.navigate(Routes.GATE_SCHEDULE) },
-                    onBack = { navController.popBackStack() }
+                    onOpenSchedule = { navController.navigate(Routes.GATE_SCHEDULE) }
                 )
             }
             composable(

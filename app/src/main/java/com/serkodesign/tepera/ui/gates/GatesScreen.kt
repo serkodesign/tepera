@@ -35,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
@@ -53,8 +54,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
-import com.serkodesign.tepera.ui.theme.TeperaIcons
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
@@ -67,6 +66,7 @@ import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.data.repository.GateRepository
 import com.serkodesign.tepera.ui.theme.NavChevron
+import com.serkodesign.tepera.ui.theme.teperaSwitchColors
 import com.serkodesign.tepera.ui.theme.TeperaDatePickerDialog
 import com.serkodesign.tepera.ui.theme.TeperaIconCircle
 import com.serkodesign.tepera.ui.theme.TeperaHint
@@ -104,7 +104,7 @@ private val DELAY_OPTIONS = listOf(3, 5, 10)
 fun GatesScreen(
     gateRepository: GateRepository,
     installedAppsProvider: InstalledAppsProvider,
-    onOpenRules: () -> Unit,
+    onOpenSchedule: () -> Unit,
     // null — екран відкрито як вкладку нижнього навбару.
     onBack: (() -> Unit)? = null
 ) {
@@ -149,17 +149,7 @@ fun GatesScreen(
     Scaffold(containerColor = Color.Transparent) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             if (!searchActive) {
-                GlassScreenHeader(title = stringResource(R.string.gates_screen_title), onBack = onBack) {
-                    // Пауза — дія «зараз», тому на самому екрані, а не в «Правилах затримки».
-                    TeperaIconButton(
-                        icon = TeperaSymbols.Pause,
-                        contentDescription = stringResource(R.string.gates_pause_dialog_title),
-                        onClick = { showPauseDialog = true },
-                        shape = CircleShape,
-                        containerColor = TeperaPalette.cardTranslucent,
-                        iconSize = 20.dp
-                    )
-                }
+                GlassScreenHeader(title = stringResource(R.string.gates_screen_title), onBack = onBack)
             }
 
             when {
@@ -172,8 +162,16 @@ fun GatesScreen(
                     contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomNavClearance()),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    if (!searchActive && viaA11y && !a11yEnabled) item {
-                        AccessibilityGateCard(enabled = a11yEnabled, onOpen = requestA11y)
+                    if (!searchActive && GateAccessibility.isAvailable) {
+                        if (viaA11y && !a11yEnabled) item {
+                            AccessibilityGateCard(enabled = a11yEnabled, onOpen = requestA11y)
+                        }
+                        item {
+                            FreeOpensCard(
+                                perDay = freeOpensPerDay,
+                                onChange = { viewModel.setFreeOpensPerDay(it) }
+                            )
+                        }
                     }
                     if (!searchActive && !viaA11y) item {
                         TeperaHint(
@@ -181,35 +179,50 @@ fun GatesScreen(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
                         )
                     }
-                    // Поки пауза чинна (або запланована), її видно одразу й можна зняти одним тапом.
-                    if (!searchActive && state.pause != null) item {
-                        GlassRow(
-                            label = stringResource(R.string.gates_pause_label),
-                            supporting = pauseSummary(state.pause),
-                            onClick = { showPauseDialog = true },
-                            leading = { TeperaIconCircle(TeperaSymbols.PauseCircle) },
-                            trailing = {
-                                TeperaButton(
-                                    text = stringResource(R.string.gates_pause_end_now),
-                                    onClick = { viewModel.endPause() },
-                                    size = TeperaButtonSize.Small,
-                                    type = TeperaButtonType.Secondary
-                                )
-                            }
-                        )
-                    }
                     if (!searchActive) item {
-                        GlassRow(
-                            label = stringResource(R.string.gate_rules_title),
-                            supporting = rulesSummary(
-                                hasSchedule = state.schedule != null,
-                                freeOpensPerDay = if (GateAccessibility.isAvailable) freeOpensPerDay else null,
-                                growingDelay = growingDelay
-                            ),
-                            onClick = onOpenRules,
-                            leading = { TeperaIconCircle(TeperaIcons.Settings) },
-                            trailing = { NavChevron() }
-                        )
+                        // CC-5: ворота активні = зараз вікно розкладу І немає паузи.
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            GlassRow(
+                                label = stringResource(R.string.gates_pause_label),
+                                onClick = { showPauseDialog = true },
+                                leading = { TeperaIconCircle(TeperaSymbols.PauseCircle) },
+                                trailing = {
+                                    Text(
+                                        text = pauseSummary(state.pause),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    NavChevron()
+                                }
+                            )
+                            GlassRow(
+                                label = stringResource(R.string.gates_schedule_label),
+                                onClick = onOpenSchedule,
+                                leading = { TeperaIconCircle(TeperaSymbols.Schedule) },
+                                trailing = {
+                                    Text(
+                                        text = stringResource(
+                                            if (state.schedule == null) R.string.gates_schedule_always
+                                            else R.string.gates_schedule_custom
+                                        ),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    NavChevron()
+                                }
+                            )
+                            // CC-6: опційна «зростаюча» затримка; лічильник повторних відкриттів ніде не показується.
+                            GlassRow(
+                                label = stringResource(R.string.gates_growing_delay_label),
+                                supporting = stringResource(R.string.gates_growing_delay_hint),
+                                leading = { TeperaIconCircle(TeperaSymbols.Timer) },
+                                trailing = {
+                                    Switch(
+                                        checked = growingDelay,
+                                        onCheckedChange = { viewModel.setGrowingDelay(it) },
+                                        colors = teperaSwitchColors()
+                                    )
+                                }
+                            )
+                        }
                     }
 
                     // Пошук — під налаштуваннями, липкий: клавіатура не закриває список. Діє на обидва списки.
@@ -354,20 +367,6 @@ fun GatesScreen(
             onConfirm = { pinFailed = false }
         )
     }
-}
-
-/** Один рядок під «Правила затримки»: що зараз увімкнено, без заходу всередину. */
-@Composable
-private fun rulesSummary(hasSchedule: Boolean, freeOpensPerDay: Int?, growingDelay: Boolean): String {
-    val parts = mutableListOf(
-        stringResource(if (hasSchedule) R.string.gates_schedule_custom else R.string.gates_schedule_always)
-    )
-    if (freeOpensPerDay != null) {
-        parts += if (freeOpensPerDay == 0) stringResource(R.string.gate_rules_no_free_opens)
-        else pluralStringResource(R.plurals.gate_rules_free_opens, freeOpensPerDay, freeOpensPerDay)
-    }
-    if (growingDelay) parts += stringResource(R.string.gate_rules_growing)
-    return parts.joinToString(" · ")
 }
 
 @Composable

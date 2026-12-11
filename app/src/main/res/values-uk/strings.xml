@@ -813,13 +813,4 @@
     <string name="update_ready_dismiss">Пізніше</string>
     <string name="knowledge_base_section_5_title">Години скролінгу</string>
     <string name="knowledge_base_section_5_body">Ти обираєш застосунки-стрічки, і Tepera рахує час саме в них. Якщо в ті самі години вони з\'являються день у день, ці години показуються як твої години скролінгу. Для цього потрібно кілька днів історії; свою годину можна додати й самому, не чекаючи.\n\nДля кожної години є ідея, чим зайнятись замість стрічки. Вона видна на першій вкладці, а якщо ввімкнено Спеціальні можливості, з\'являється поверх стрічки в момент відкриття. Вирішуєш ти: можна погодитись, відкрити стрічку ненадовго або вимкнути годину зовсім.</string>
-    <string name="gate_rules_title">Правила затримки</string>
-    <string name="gate_rules_no_free_opens">без вільних відкриттів</string>
-    <string name="gate_rules_growing">зростаюча</string>
-    <plurals name="gate_rules_free_opens">
-        <item quantity="one">%d вільне відкриття на день</item>
-        <item quantity="few">%d вільні відкриття на день</item>
-        <item quantity="many">%d вільних відкриттів на день</item>
-        <item quantity="other">%d вільного відкриття на день</item>
-    </plurals>
 </resources>
