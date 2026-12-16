@@ -61,8 +61,8 @@ android {
     productFlavors {
         create("production") {
             dimension = "distribution"
-            versionName = "1.6.6"
-            versionCode = 71
+            versionName = "1.6.7"
+            versionCode = 72
             buildConfigField("boolean", "GATE_ACCESSIBILITY", "true")
         }
         create("beta") {
