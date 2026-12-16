@@ -77,6 +77,8 @@ data class RiskHomeState(
     val loading: Boolean = true,
     val hasAccess: Boolean = true,
     val feedCount: Int = 0,
+    /** Обрані застосунки-стрічки, за назвою: для іконок у рядку на Головній. */
+    val feedPackages: List<String> = emptyList(),
     /** Завершені логічні доби з даними (0–7). */
     val observedDays: Int = 0,
     val enoughData: Boolean = false,
@@ -189,7 +191,8 @@ class RiskHomeViewModel(private val app: TeperaApp) : ViewModel() {
                 it.copy(
                     softExit = if (seStarted > 0) seStarted to seOnTime else null,
                     daysSinceObservation = daysSinceObservation,
-                    loading = false, hasAccess = hasAccess, feedCount = feed.size, observedDays = observed,
+                    loading = false, hasAccess = hasAccess, feedCount = feed.size,
+                    feedPackages = feed.sortedBy { p -> (labels[p] ?: p).lowercase() }, observedDays = observed,
                     enoughData = observed >= cfg.minObservedDays, dates = dates,
                     feedMinutesToday = (records.filter { r -> RiskWindowFinder.logicalDate(r.date, r.slot, cfg) == logicalToday }
                         .sumOf { r -> r.seconds } / 60).takeIf { m -> m > 0 },

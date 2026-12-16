@@ -414,7 +414,7 @@
     <string name="widget_info_hours_value_format">%1$d:%2$02d год</string>
 
     <!-- v3.0 MVP (docs/CLAUDE-CODE-PLAN-v3-MVP.md): години скролінгу. Поки лише в beta-збірці. -->
-    <string name="v3_home_feeds_row">Застосунки-стрічки: обрано %1$d</string>
+    <string name="v3_home_feeds_row">Застосунки-стрічки</string>
     <string name="v3_feed_picker_action">Застосунки-стрічки</string>
     <string name="v3_feed_title">Застосунки-стрічки</string>
     <string name="v3_feed_hint">Обери застосунки, де «зависаєш». Час рахується лише в них.</string>
@@ -543,6 +543,12 @@
     <string name="v3_why_app_format">%1$s (%2$d хв)</string>
     <string name="v3_why_and">" і "</string>
     <string name="v3_why_line3_format">У %1$s вікна не було — і це теж нормально.</string>
+    <string name="v3_why_label_repeat">Повторюється</string>
+    <string name="v3_why_range_format">між %1$s і %2$s</string>
+    <string name="v3_why_avg_label">у стрічках у середньому</string>
+    <string name="v3_why_label_apps">Найчастіше</string>
+    <string name="v3_why_label_missed">Без вікна</string>
+    <string name="v3_why_missed_note">І це теж нормально.</string>
     <string name="v3_why_footer">Це не оцінка, а лише повторюваність. Tepera рахує все на телефоні.</string>
     <string name="v3_why_toggle">Вважати це вікно годиною скролінгу</string>
     <string name="v3_card_disabled">Вимкнено — вікно не враховується</string>

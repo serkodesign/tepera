@@ -526,10 +526,7 @@ private fun PauseDialog(
                     selected = selected == choice,
                     onClick = null,
                     modifier = Modifier.padding(12.dp),
-                    colors = RadioButtonDefaults.colors(
-                        selectedColor = TeperaPalette.buttonBrand,
-                        unselectedColor = TeperaPalette.buttonBrandDark
-                    )
+                    colors = com.serkodesign.tepera.ui.theme.teperaRadioColors()
                 )
                 Text(text = stringResource(label), style = MaterialTheme.typography.bodyLarge)
             }

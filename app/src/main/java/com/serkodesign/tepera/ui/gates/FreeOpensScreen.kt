@@ -24,7 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.serkodesign.tepera.ui.theme.TeperaButton
+import com.serkodesign.tepera.ui.theme.TeperaButtonSize
+import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -177,9 +179,10 @@ private fun CountCard(perDay: Int, onSet: (Int) -> Unit, onInput: () -> Unit) {
                 }
             }
             // 0 = вимкнено: картка ховається, головний перемикач гасне.
-            TextButton(onClick = { onSet(0) }) {
-                Text(stringResource(R.string.free_opens_reset))
-            }
+            TeperaButton(
+                text = stringResource(R.string.free_opens_reset), onClick = { onSet(0) },
+                size = TeperaButtonSize.Compact, type = TeperaButtonType.Tertiary
+            )
         }
     }
 }
@@ -200,7 +203,8 @@ private fun TodayCard(used: Int, perDay: Int) {
             LinearProgressIndicator(
                 progress = { used / perDay.toFloat() },
                 modifier = Modifier.fillMaxWidth(),
-                trackColor = scheme.surfaceContainerHighest
+                trackColor = scheme.surfaceContainerHighest,
+                color = if (com.serkodesign.tepera.ui.theme.LocalTeperaColors.current.isDark) com.serkodesign.tepera.ui.theme.TeperaSelectedGreen else scheme.primary
             )
         }
     }

@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -118,31 +119,83 @@ fun WindowWhyScreen(windowId: String, onBack: () -> Unit, onEdit: (String) -> Un
     }
 }
 
+/**
+ * Пояснення «Чому це вікно?»: три секції з підписом (labelLarge, приглушений), головним фактом (крупно) і чіпами —
+ * повторюваність із середнім часом, найчастіші застосунки, дні без вікна. Замість суцільного тексту одним шрифтом.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun Explanation(data: WhyUi) {
     val primary = TeperaPalette.textPrimary
-    val and = stringResource(R.string.v3_why_and)
-    val appTemplate = stringResource(R.string.v3_why_app_format)
-    val weekdayNames = stringArrayResource(R.array.v3_weekdays_accusative)
+    val secondary = TeperaPalette.textSecondary
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     TeperaCard {
-        Text(
-            stringResource(
-                if (data.dayType == DayType.WEEKDAYS) R.string.v3_why_line1_weekdays else R.string.v3_why_line1_days,
-                data.hitCount, data.observedDays,
-                formatClock(data.startMinute), formatClock(data.endMinute), data.avgMinutes
-            ),
-            color = primary, fontSize = 14.sp, lineHeight = 18.sp
-        )
-        if (data.apps.isNotEmpty()) {
-            val apps = joinNatural(data.apps.map { (name, minutes) -> String.format(appTemplate, name, minutes) }, and)
-            Text(stringResource(R.string.v3_why_line2_format, apps), color = primary, fontSize = 14.sp, lineHeight = 18.sp)
+        // 1. Повторюваність.
+        WhySection(stringResource(R.string.v3_why_label_repeat)) {
+            Text(
+                stringResource(
+                    if (data.dayType == DayType.WEEKDAYS) R.string.v3_card_recurrence_weekdays else R.string.v3_card_recurrence_days,
+                    data.hitCount, data.observedDays
+                ),
+                style = androidx.compose.material3.MaterialTheme.typography.titleLarge, color = primary
+            )
+            Text(
+                stringResource(R.string.v3_why_range_format, formatClock(data.startMinute), formatClock(data.endMinute)),
+                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = secondary
+            )
+            FactChip(stringResource(R.string.v3_why_avg_label), stringResource(R.string.v3_card_avg_value, data.avgMinutes), Modifier.padding(top = 4.dp))
         }
+        // 2. Найчастіші застосунки.
+        if (data.apps.isNotEmpty()) {
+            androidx.compose.material3.HorizontalDivider(color = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant)
+            WhySection(stringResource(R.string.v3_why_label_apps)) {
+                data.apps.forEach { (name, minutes) ->
+                    FactChip(name, stringResource(R.string.v3_card_avg_value, minutes))
+                }
+            }
+        }
+        // 3. Дні без вікна.
         if (data.missedWeekdays.isNotEmpty()) {
-            val days = joinNatural(data.missedWeekdays.map { weekdayNames[it.value - 1] }, and)
-            Text(stringResource(R.string.v3_why_line3_format, days), color = primary, fontSize = 14.sp, lineHeight = 18.sp)
+            androidx.compose.material3.HorizontalDivider(color = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant)
+            WhySection(stringResource(R.string.v3_why_label_missed)) {
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    data.missedWeekdays.forEach { day ->
+                        val fill = if (com.serkodesign.tepera.ui.theme.LocalTeperaColors.current.isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.10f)
+                        Box(
+                            Modifier.clip(CircleShape).background(fill).padding(horizontal = 10.dp, vertical = 4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                day.getDisplayName(java.time.format.TextStyle.SHORT, locale),
+                                style = androidx.compose.material3.MaterialTheme.typography.labelMedium, color = primary
+                            )
+                        }
+                    }
+                }
+                Text(
+                    stringResource(R.string.v3_why_missed_note),
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = secondary
+                )
+            }
         }
     }
 }
+
+/** Секція пояснення: приглушений підпис і вміст під ним (проміжок 6dp). */
+@Composable
+private fun WhySection(label: String, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            label,
+            style = androidx.compose.material3.MaterialTheme.typography.labelLarge, color = TeperaPalette.textSecondary,
+            modifier = Modifier.semantics { heading() }
+        )
+        content()
+    }
+}
+
 
 private fun formatClock(minute: Int) = String.format(java.util.Locale.ROOT, "%02d:%02d", minute / 60 % 24, minute % 60)
 

@@ -399,7 +399,7 @@
     <string name="widget_info_hours_value_format">%1$d:%2$02d h</string>
 
     <!-- v3.0 MVP (docs/CLAUDE-CODE-PLAN-v3-MVP.md): scrolling hours. Beta build only for now. -->
-    <string name="v3_home_feeds_row">Feed apps: %1$d selected</string>
+    <string name="v3_home_feeds_row">Feed apps</string>
     <string name="v3_feed_picker_action">Feed apps</string>
     <string name="v3_feed_title">Feed apps</string>
     <string name="v3_feed_hint">Choose the apps where you get stuck. Only they are counted.</string>
@@ -524,6 +524,12 @@
     <string name="v3_why_app_format">%1$s (%2$d min)</string>
     <string name="v3_why_and">" and "</string>
     <string name="v3_why_line3_format">On %1$s there was no window — and that is fine too.</string>
+    <string name="v3_why_label_repeat">Repeats</string>
+    <string name="v3_why_range_format">between %1$s and %2$s</string>
+    <string name="v3_why_avg_label">in feeds on average</string>
+    <string name="v3_why_label_apps">Most often</string>
+    <string name="v3_why_label_missed">No window</string>
+    <string name="v3_why_missed_note">And that is fine too.</string>
     <string name="v3_why_footer">This is not a grade, only how often it repeats. Tepera counts everything on the phone.</string>
     <string name="v3_why_toggle">Treat this window as a scrolling hour</string>
     <string name="v3_card_disabled">Turned off — this window is not counted</string>

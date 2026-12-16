@@ -41,7 +41,7 @@ fun LanguageSettingsScreen(onBack: () -> Unit) {
                         M3ListItem(
                             title = label,
                             modifier = Modifier.selectable(selected = current == tag, role = Role.RadioButton, onClick = { AppLocale.set(context, tag) }),
-                            trailing = { RadioButton(selected = current == tag, onClick = null) }
+                            trailing = { RadioButton(selected = current == tag, onClick = null, colors = com.serkodesign.tepera.ui.theme.teperaRadioColors()) }
                         )
                     }
                 }

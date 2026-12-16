@@ -32,8 +32,22 @@ object TestDataSeeder {
     }
 
     suspend fun seed(app: TeperaApp) {
-        val pkg = app.feedAppRepository.packages().firstOrNull() ?: run {
-            Log.w("TestData", "Спершу обери хоч один застосунок-стрічку")
+        // Щоб побачити рядок іконок стрічок («+N»), доповнюємо вибір до 8 встановлених застосунків із ярликом.
+        val pm = app.packageManager
+        if (app.feedAppRepository.packages().size < 8) {
+            val launch = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+            pm.queryIntentActivities(launch, 0)
+                .map { it.activityInfo.packageName }.distinct()
+                .filter { it != app.packageName }
+                .take(8)
+                .forEach { p ->
+                    val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(p, 0)).toString() }.getOrDefault(p)
+                    app.feedAppRepository.setConfirmed(p, label, true)
+                }
+        }
+        val feedPkgs = app.feedAppRepository.packages().toList()
+        if (feedPkgs.isEmpty()) {
+            Log.w("TestData", "Нема жодного застосунку з ярликом для стрічок")
             return
         }
         setFrozen(app, true)
@@ -46,9 +60,11 @@ object TestDataSeeder {
             val date = today.minusDays(back.toLong())
             // Давніший тиждень (спостереження) — трохи більше, останні дні — трохи менше.
             val scale = if (back > 10) 1.0 else 0.7
+            // Час ділимо між кількома застосунками (частіше — перші два), щоб «Чому це вікно?» мало що розкласти.
             val slots = daySlots(date, random)
                 .filter { back > 0 || it.key < slotNow }
                 .map { (slot, seconds) ->
+                    val pkg = feedPkgs[if (random.nextInt(10) < 6) random.nextInt(minOf(2, feedPkgs.size)) else random.nextInt(feedPkgs.size)]
                     UsageSlotEntity(date.toEpochDay(), slot, pkg, (seconds * scale).toInt().coerceIn(1, 900))
                 }
             dao.replaceDay(date.toEpochDay(), slots)

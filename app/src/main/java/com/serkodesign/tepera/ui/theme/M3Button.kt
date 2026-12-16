@@ -1,6 +1,7 @@
 package com.serkodesign.tepera.ui.theme
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -55,15 +56,20 @@ fun M3Button(
         type == M3ButtonType.Text -> 12.dp
         else -> 16.dp
     }
+    val isDark = LocalTeperaColors.current.isDark
+    // Макет «Нове в 1.3.0» (Figma 1233:143): основна дія — зелений градієнт (однаковий в обох темах), білий текст.
+    val gradientFill = type == M3ButtonType.Filled && enabled
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(if (size == M3ButtonSize.M) 18.dp else 14.dp)
     val container: Color = when (type) {
-        M3ButtonType.Filled -> scheme.primary
+        M3ButtonType.Filled -> if (gradientFill) Color.Transparent else scheme.primary
         M3ButtonType.Tonal -> scheme.surfaceContainerHighest
         M3ButtonType.Outlined, M3ButtonType.Text -> Color.Transparent
     }
     val content: Color = when (type) {
-        M3ButtonType.Filled -> scheme.onPrimary
+        M3ButtonType.Filled -> if (gradientFill) Color.White else scheme.onPrimary
         M3ButtonType.Tonal -> scheme.onSurface
-        M3ButtonType.Outlined, M3ButtonType.Text -> scheme.primary
+        // Макет: вторинна/текстова дія — м'ятний #5FD99A на темному.
+        M3ButtonType.Outlined, M3ButtonType.Text -> TeperaActionAccent
     }
     val colors = ButtonDefaults.buttonColors(
         containerColor = container,
@@ -73,15 +79,16 @@ fun M3Button(
         disabledContentColor = scheme.onSurface.copy(alpha = 0.38f)
     )
     val border = if (type == M3ButtonType.Outlined) {
-        BorderStroke(1.dp, if (enabled) scheme.outlineVariant else scheme.onSurface.copy(alpha = 0.12f))
+        BorderStroke(1.dp, if (!enabled) scheme.onSurface.copy(alpha = 0.12f) else if (isDark) Color.White.copy(alpha = 0.14f) else TeperaActionAccent)
     } else null
     val sizing = if (size == M3ButtonSize.S) modifier.minimumInteractiveComponentSize() else modifier
+    val fill = if (gradientFill) Modifier.background(TeperaGreenGradient, shape) else Modifier
 
     Button(
         onClick = onClick,
-        modifier = sizing.height(height),
+        modifier = sizing.height(height).then(fill),
         enabled = enabled,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+        shape = shape,
         colors = colors,
         border = border,
         elevation = null,

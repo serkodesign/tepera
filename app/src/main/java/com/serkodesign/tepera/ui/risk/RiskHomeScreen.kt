@@ -200,7 +200,7 @@ fun RiskHomeScreen(
     Scaffold(containerColor = Color.Transparent) { padding ->
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(scroll)
-                .padding(top = 12.dp, bottom = bottomNavClearance()),
+                .padding(top = 12.dp),
             // Порядок (перебудова структури): наступна година → рядок стрічок → години скролінгу → «Online сьогодні» →
             // «Сьогодні вже було». Тиждень — на Статистиці.
             verticalArrangement = Arrangement.spacedBy(24.dp)
@@ -245,9 +245,9 @@ fun RiskHomeScreen(
             if (ready) {
                 Box(Modifier.padding(horizontal = 16.dp)) {
                     M3ListGroup {
-                        M3ListItem(
-                            title = stringResource(R.string.v3_home_feeds_row, state.feedCount),
-                            icon = TeperaIcons.OpenFeed,
+                        FeedAppsRow(
+                            title = stringResource(R.string.v3_home_feeds_row),
+                            packages = state.feedPackages,
                             onClick = onOpenFeedPicker
                         )
                     }
@@ -291,7 +291,8 @@ fun RiskHomeScreen(
                 }
             }
             // Запас під навбар-«таблетку», щоб останній рядок прокручувався над нею.
-            Spacer(Modifier.height(bottomNavClearance()))
+            // Підібрано замірами на пристрої: між останнім елементом і навбаром 40dp.
+            Spacer(Modifier.height(73.dp))
         }
     }
     if (tutorialOn) {

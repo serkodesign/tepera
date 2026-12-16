@@ -42,6 +42,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -229,12 +231,14 @@ fun NavChevron(modifier: Modifier = Modifier) {
 @Composable
 fun teperaSwitchColors() = SwitchDefaults.colors(
     // «Світанок»: світлий персиковий трек (акцент) і темний движок для чіткого контрасту; решта — як було.
-    checkedTrackColor = TeperaPalette.colors.let { if (it.isDawn) it.primaryFill else TeperaPalette.brandAccent },
-    checkedThumbColor = TeperaPalette.onPrimary,
+    // Макет «Нове в 1.3.0»: зелений трек (середина градієнта #27CC74→#14A657; M3-трек не вміє градієнт) і білий кружок.
+    checkedTrackColor = Color(0xFF1FB866),
+    checkedThumbColor = Color.White,
     checkedBorderColor = Color.Transparent,
-    uncheckedTrackColor = TeperaPalette.switchTrackOff,
-    uncheckedThumbColor = TeperaPalette.switchOutlineOff,
-    uncheckedBorderColor = TeperaPalette.switchOutlineOff
+    // Темна тема: без сірої заливки вимкненого треку — лише контур і кружок.
+    uncheckedTrackColor = if (TeperaPalette.colors.isDark) Color.Transparent else TeperaPalette.switchTrackOff,
+    uncheckedThumbColor = if (TeperaPalette.colors.isDark) TeperaPalette.switchOutlineOff else TeperaActionAccent,
+    uncheckedBorderColor = if (TeperaPalette.colors.isDark) TeperaPalette.switchOutlineOff else TeperaActionAccent
 )
 
 /**
@@ -257,9 +261,9 @@ fun <T> PillSegmentedControl(
         modifier = modifier
             .fillMaxWidth()
             .height(44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(TeperaPalette.cardTranslucent)
-            .border(1.dp, TeperaPalette.fieldBorder, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (TeperaPalette.colors.isDark) Color.White.copy(alpha = 0.05f) else TeperaPalette.cardTranslucent)
+            .then(if (TeperaPalette.colors.isDark) Modifier else Modifier.border(1.dp, TeperaPalette.fieldBorder, RoundedCornerShape(14.dp)))
             .padding(4.dp)
     ) {
         val itemWidth = (maxWidth - gap * (options.size - 1)) / options.size
@@ -273,8 +277,7 @@ fun <T> PillSegmentedControl(
                 .offset(x = indicatorOffset)
                 .width(itemWidth)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(8.dp))
-                .background(TeperaPalette.colors.primaryFill)
+                .background(TeperaGreenGradient, RoundedCornerShape(11.dp))
         )
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
             options.forEach { (value, label) ->
@@ -282,7 +285,7 @@ fun <T> PillSegmentedControl(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(11.dp))
                         .selectable(selected = value == selected, role = Role.RadioButton, onClick = { onSelect(value) }),
                     contentAlignment = Alignment.Center
                 ) {
@@ -290,7 +293,11 @@ fun <T> PillSegmentedControl(
                     Text(
                         label,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (value == selected) TeperaPalette.onPrimary else TeperaPalette.buttonBrandDark
+                        color = when {
+                            value == selected -> Color.White
+                            TeperaPalette.colors.isDark -> Color(0xFFA3AAA5)
+                            else -> TeperaActionAccent
+                        }
                     )
                 }
             }
@@ -424,6 +431,14 @@ fun HourRangeSlider(
     }
 }
 
+/** Зелений градієнт основної дії й вибраного сегмента (Figma «Нове в 1.3.0», 1233:508): #27CC74 → #14A657, однаковий в обох темах. */
+val TeperaGreenGradient: androidx.compose.ui.graphics.Brush =
+    androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF27CC74), Color(0xFF14A657)))
+
+/** Колір вторинних/текстових дій і контурів: м'ятний на темному, глибокий зелений із того ж градієнта на світлому (контраст ≥ 4.5:1 на білому). */
+val TeperaActionAccent: Color
+    @Composable get() = if (LocalTeperaColors.current.isDark) Color(0xFF5FD99A) else Color(0xFF0B7A40)
+
 enum class TeperaButtonSize(val height: Dp, val textSize: TextUnit, val fontWeight: FontWeight) {
     Big(108.dp, 14.sp, FontWeight.Medium),
     Medium(48.dp, 14.sp, FontWeight.Medium),
@@ -462,18 +477,21 @@ fun TeperaButton(
     leadingIcon: ImageVector? = null
 ) {
     val big = size == TeperaButtonSize.Big
-    val shape = RoundedCornerShape(12.dp)
+    // Макет «Нове в 1.3.0» (Figma 1233:143): великі кнопки — радіус 18, поп-апи й малі — 14.
+    val shape = RoundedCornerShape(if (size == TeperaButtonSize.Big || size == TeperaButtonSize.Medium) 18.dp else 14.dp)
+    val isDark = LocalTeperaColors.current.isDark
 
     val background: Color = when (type) {
-        TeperaButtonType.Primary -> TeperaPalette.primaryButtonFill
+        TeperaButtonType.Primary -> Color.Transparent // градієнт малюється нижче
         // Темна тема — #DCF6ED 30% (за запитом), світла — як раніше.
         TeperaButtonType.Filled -> if (LocalTeperaColors.current.isDark) Color(0x4DDCF6ED) else TeperaPalette.surfaceBrandLight.copy(alpha = 0.5f)
         else -> Color.Transparent
     }
     val contentColor: Color = when {
-        type == TeperaButtonType.Primary -> TeperaPalette.primaryButtonContent
+        type == TeperaButtonType.Primary -> Color.White
         type == TeperaButtonType.Filled -> TeperaPalette.buttonBrand
-        else -> TeperaPalette.buttonBrandDark
+        // Макет: вторинна/текстова дія — м'ятний #5FD99A на темному (на світлому лишається темно-зелений для контрасту).
+        else -> TeperaActionAccent
     }
 
     // Без тіней (за прямим запитом користувача — у застосунку їх немає ніде); вимкнення плавне (M3 effects).
@@ -486,8 +504,13 @@ fun TeperaButton(
             .clip(shape)
             .background(background)
             .then(
+                if (type == TeperaButtonType.Primary) {
+                    Modifier.background(TeperaGreenGradient, shape)
+                } else Modifier
+            )
+            .then(
                 if (type == TeperaButtonType.Secondary) {
-                    Modifier.border(1.dp, TeperaPalette.buttonBrandDark, shape)
+                    Modifier.border(1.dp, if (isDark) Color.White.copy(alpha = 0.14f) else TeperaActionAccent, shape)
                 } else {
                     Modifier
                 }
@@ -507,7 +530,7 @@ fun TeperaButton(
                 fontSize = textSizeOverride ?: size.textSize,
                 lineHeight = lineHeightOverride ?: TextUnit.Unspecified,
                 letterSpacing = if (textSizeOverride != null) 0.sp else TextUnit.Unspecified,
-                fontWeight = size.fontWeight,
+                fontWeight = if (type == TeperaButtonType.Primary || size == TeperaButtonSize.Compact) FontWeight.SemiBold else size.fontWeight,
                 // Одна строка: текст у кнопці не переноситься (за запитом); задовгий обрізається "…", тож тексти
                 // коротші (strings.xml). Раніше було 2 рядки — звідси перенос "Створити ворота".
                 maxLines = 1,
@@ -1228,17 +1251,38 @@ fun TeperaDialog(
     actions: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? = null,
     content: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? = null
 ) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismissRequest) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        // Лист знизу (Figma 1268:152, PlanSheet): притиснутий до низу вікна, затемнення 45%.
+        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        androidx.compose.runtime.SideEffect {
+            dialogWindow?.setGravity(android.view.Gravity.BOTTOM)
+            dialogWindow?.setDimAmount(0.45f)
+        }
         // Вікно діалогу скидає LocalContext на Activity — повертаємо вибрану мову застосунку.
         com.serkodesign.tepera.util.ProvideAppLocale {
+        // Відступ 8dp від країв екрана (знизу — над навігаційною панеллю й клавіатурою), радіус 24, «ручка» 32×4.
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(8.dp)
+                .clip(RoundedCornerShape(24.dp))
                 .background(TeperaPalette.dialogSurface)
-                .padding(24.dp),
+                .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            Box(
+                Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(bottom = 8.dp)
+                    .size(width = 32.dp, height = 4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(TeperaPalette.buttonBrandDark.copy(alpha = 0.3f))
+            )
             title?.let {
                 Text(
                     text = it,
@@ -1269,25 +1313,24 @@ fun TeperaDialog(
                 actions()
                 return@Column
             }
-            // Макет 1.3.0: кнопки 40dp за вмістом, праворуч, проміжок 8dp (раніше — дві рівні за шириною по 48dp).
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
-            ) {
+            // Лист (Figma 1268:152): кнопки на всю ширину стовпчиком — основна зверху, відмова текстовою під нею, проміжок 8dp.
+            Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TeperaButton(
+                    text = confirmText,
+                    onClick = onConfirm,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = confirmEnabled,
+                    size = TeperaButtonSize.Medium
+                )
                 if (dismissText != null) {
                     TeperaButton(
                         text = dismissText,
                         onClick = onDismiss,
-                        size = TeperaButtonSize.Compact,
-                        type = dismissType
+                        modifier = Modifier.fillMaxWidth(),
+                        size = TeperaButtonSize.Medium,
+                        type = if (dismissType == TeperaButtonType.Secondary) TeperaButtonType.Tertiary else dismissType
                     )
                 }
-                TeperaButton(
-                    text = confirmText,
-                    onClick = onConfirm,
-                    enabled = confirmEnabled,
-                    size = TeperaButtonSize.Compact
-                )
             }
         }
         }
@@ -1303,3 +1346,12 @@ fun TeperaDialog(
 fun bottomNavClearance(): Dp =
     66.dp + 16.dp + androidx.compose.foundation.layout.WindowInsets.navigationBars
         .asPaddingValues().calculateBottomPadding() + 24.dp
+
+/** Зелений вибраних елементів у темній темі — той самий, що трек увімкненого перемикача (замість м'ятного primary). */
+val TeperaSelectedGreen = Color(0xFF1FB866)
+
+/** Радіокнопка: у темній темі вибраний стан зелений (як у кнопок), у світлій — стандартні кольори теми. */
+@Composable
+fun teperaRadioColors(): androidx.compose.material3.RadioButtonColors =
+    if (LocalTeperaColors.current.isDark) androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = TeperaSelectedGreen)
+    else androidx.compose.material3.RadioButtonDefaults.colors()
