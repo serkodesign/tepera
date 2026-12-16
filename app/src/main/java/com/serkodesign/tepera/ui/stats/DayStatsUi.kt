@@ -104,40 +104,54 @@ fun DayDetailsSection(
         details.lastUseMillis?.let { add(stringResource(R.string.stats_day_last_use_label) to timeFormat.format(Date(it))) }
         details.unlockCount?.let { add(stringResource(R.string.diary_unlock_yesterday_label) to it.toString()) }
     }
-    if (boundaryStats.isNotEmpty()) TeperaStatsBar(stats = boundaryStats)
-    // Як визначено початок дня: від нього залежать усі підсумки, а при нетиповому ранку він може здивувати.
-    if (details.firstUseMillis != null) {
-        Text(
-            text = stringResource(R.string.stats_day_start_note),
-            color = TeperaPalette.buttonBrandDark.copy(alpha = 0.7f),
-            fontFamily = TeperaPalette.headlineFont,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
-            modifier = Modifier.padding(horizontal = 8.dp)
-        )
+    val boundaries: @Composable () -> Unit = {
+        if (boundaryStats.isNotEmpty()) TeperaStatsBar(stats = boundaryStats)
+        // Як визначено початок дня: від нього залежать усі підсумки, а при нетиповому ранку він може здивувати.
+        if (details.firstUseMillis != null) {
+            Text(
+                text = stringResource(R.string.stats_day_start_note),
+                color = TeperaPalette.buttonBrandDark.copy(alpha = 0.7f),
+                fontFamily = TeperaPalette.headlineFont,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+        }
     }
-
-    // За прямим запитом користувача: тепловий патерн переїхав одразу під картки меж дня — вище
-    // хронології/пауз/порівняння, які раніше йшли одразу за чипами.
-    PatternCard(state = patternState, period = StatsPeriod.DAY)
 
     // GAP-9: у день встановлення "вчора" ще не існує — один спокійний рядок замість порожнього екрана чи нулів
     // (розділ 4 SRS: без докору, "Поки порожньо", не "Ти нічого не зафіксував").
     val nothingYet = details.firstUseMillis == null && details.lastUseMillis == null &&
         details.unlockCount == null && !details.hasTimelineData && details.pauses == null
-    if (hasUsageAccess && nothingYet) {
-        TeperaCard {
-            Text(
-                stringResource(R.string.stats_day_first_day_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = TeperaPalette.buttonBrandDark.copy(alpha = 0.85f)
-            )
+    val rest: @Composable () -> Unit = {
+        if (hasUsageAccess && nothingYet) {
+            TeperaCard {
+                Text(
+                    stringResource(R.string.stats_day_first_day_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TeperaPalette.buttonBrandDark.copy(alpha = 0.85f)
+                )
+            }
         }
+        if (details.hasTimelineData) DayTimelineCard(details)
+        details.pauses?.let { PausesCard(it, timeFormat) }
     }
 
-    if (details.hasTimelineData) DayTimelineCard(details)
-
-    details.pauses?.let { PausesCard(it, timeFormat) }
+    if (com.serkodesign.tepera.ui.theme.LocalNavRail.current) {
+        // Широке вікно: ліворуч межі дня, хронологія й паузи, праворуч тепловий патерн.
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) { boundaries(); rest() }
+            Column(Modifier.weight(1f)) { PatternCard(state = patternState, period = StatsPeriod.DAY) }
+        }
+    } else {
+        boundaries()
+        // За прямим запитом користувача: тепловий патерн переїхав одразу під картки меж дня — вище
+        // хронології/пауз/порівняння, які раніше йшли одразу за чипами.
+        PatternCard(state = patternState, period = StatsPeriod.DAY)
+        rest()
+    }
 }
 
 /**

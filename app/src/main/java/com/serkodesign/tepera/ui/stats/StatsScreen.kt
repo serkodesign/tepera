@@ -9,6 +9,7 @@ import com.serkodesign.tepera.ui.theme.TeperaScreenTitle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -162,11 +163,11 @@ fun StatsScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
 
-            // T-14 (tepera-dev-spec.md): "доступне... в тижневому огляді — звичайним рядком,
-            // без виділення" — саме тут (Stats, period == WEEK), НЕ на Home (розділ 2.2 забороняє
-            // пасивний показ на головному екрані). null = нема доступу/API < 28 — рядок відсутній,
-            // не "0". За прямим запитом користувача — дві картки в ряд (`StatTile`), не чипи.
-            if (state.period == StatsPeriod.WEEK) {
+            val weekTop: @Composable () -> Unit = {
+                // T-14 (tepera-dev-spec.md): "доступне... в тижневому огляді — звичайним рядком,
+                // без виділення" — саме тут (Stats, period == WEEK), НЕ на Home (розділ 2.2 забороняє
+                // пасивний показ на головному екрані). null = нема доступу/API < 28 — рядок відсутній,
+                // не "0". За прямим запитом користувача — дві картки в ряд (`StatTile`), не чипи.
                 // «Цей тиждень у години детоксу» (перенесено з першої вкладки). Поки триває спостереження — не показуємо.
                 val observing = risk.windows.none { !it.isManual } && !risk.enoughData
                 if (!risk.loading && risk.hasAccess && risk.feedCount > 0 && !observing &&
@@ -184,8 +185,31 @@ fun StatsScreen(
                     }
                 }
                 if (weekStats.isNotEmpty()) TeperaStatsBar(stats = weekStats)
+            }
+            val weekTrend: @Composable () -> Unit = {
+                WeeklyTrendCard(
+                    points = state.weeklyTrend,
+                    period = state.period,
+                    hasUsageAccess = state.hasUsageAccess,
+                    onOpenUsageAccessSettings = {
+                        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                    }
+                )
+            }
+
+            if (state.period == StatsPeriod.WEEK && com.serkodesign.tepera.ui.theme.LocalNavRail.current) {
+                // Широке вікно: ліворуч тиждень і тренд, праворуч тепловий патерн.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        weekTop(); weekTrend()
+                    }
+                    Column(Modifier.weight(1f)) { PatternCard(state = patternState, period = state.period) }
+                }
+            } else if (state.period == StatsPeriod.WEEK) {
+                weekTop()
                 // За прямим запитом користувача: тепловий патерн одразу під картками вище.
                 PatternCard(state = patternState, period = state.period)
+                weekTrend()
             }
 
             // "День" = вчора: замість тренду з однією точкою — деталі доби (межі, хронологія, паузи,
@@ -199,17 +223,6 @@ fun StatsScreen(
                         context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
                     },
                     patternState = patternState
-                )
-            }
-
-            if (state.period == StatsPeriod.WEEK) {
-                WeeklyTrendCard(
-                    points = state.weeklyTrend,
-                    period = state.period,
-                    hasUsageAccess = state.hasUsageAccess,
-                    onOpenUsageAccessSettings = {
-                        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                    }
                 )
             }
         }

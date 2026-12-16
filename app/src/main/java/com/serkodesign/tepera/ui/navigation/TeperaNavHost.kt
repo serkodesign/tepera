@@ -19,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -30,6 +31,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.material3.Icon
@@ -334,7 +338,10 @@ fun TeperaNavHost(
     // Матове скло навбару (Haze): джерело розмиття — фон і контент екрана (окремий Box нижче), навбар
     // малюється ПОВЕРХ нього, а не всередині Scaffold, інакше він потрапив би у власне джерело.
     val hazeState = remember { HazeState() }
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    val barVisible = currentRoute in Routes.BOTTOM_NAV_ROUTES && !hideBarForOnboarding
+    val railMode = maxWidth >= com.serkodesign.tepera.ui.theme.MediumWindowWidth && barVisible
+    androidx.compose.runtime.CompositionLocalProvider(com.serkodesign.tepera.ui.theme.LocalNavRail provides railMode) {
     Box(
         modifier = Modifier.hazeSource(hazeState).then(
             when {
@@ -365,9 +372,13 @@ fun TeperaNavHost(
                 startDestination = startDestination,
                 modifier = Modifier.padding(
                     top = scaffoldPadding.calculateTopPadding(),
-                    start = scaffoldPadding.calculateStartPadding(layoutDirection),
+                    start = scaffoldPadding.calculateStartPadding(layoutDirection) + if (railMode) 88.dp else 0.dp,
                     end = scaffoldPadding.calculateEndPadding(layoutDirection)
-                ),
+                )
+                    // Широке вікно (розкладений складаний, планшет): контент не ширший за 640dp й по центру.
+                    .fillMaxSize()
+                    .wrapContentWidth(Alignment.CenterHorizontally)
+                    .widthIn(max = if (currentRoute == Routes.HOME || currentRoute == Routes.STATS) 1000.dp else 640.dp),
                 enterTransition = {
                     if (isTopLevelSwitch()) {
                         fadeIn(TeperaSpecs.enterFade()) +
@@ -433,7 +444,8 @@ fun TeperaNavHost(
                         onOpenFeedPicker = { navController.navigate(Routes.FEED_PICKER) },
                         onOpenAccess = { navController.navigate(Routes.V3_ACCESS) },
                         onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) },
-                        onAddWindow = { navController.navigate(Routes.V3_WINDOW_NEW) }
+                        onAddWindow = { navController.navigate(Routes.V3_WINDOW_NEW) },
+                        onEditWindow = { id -> navController.navigate(Routes.v3WindowEdit(id)) }
                     )
                 } else {
                     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize())
@@ -689,20 +701,80 @@ fun TeperaNavHost(
         }
     }
     }
-    if (currentRoute in Routes.BOTTOM_NAV_ROUTES && !hideBarForOnboarding) {
-        TeperaBottomNavBar(
-            currentRoute = currentRoute,
-            navController = navController,
-            hazeState = hazeState,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            onReselected = { route ->
-                when (route) {
-                    Routes.HOME -> homeScrollToTopSignal++
-                    Routes.STATS -> statsScrollToTopSignal++
-                }
+    if (barVisible) {
+        val onReselected: (String) -> Unit = { route ->
+            when (route) {
+                Routes.HOME -> homeScrollToTopSignal++
+                Routes.STATS -> statsScrollToTopSignal++
             }
-        )
+        }
+        if (railMode) {
+            // Широке вікно (розкладений складаний, планшет): вертикальна панель ліворуч замість нижньої «таблетки».
+            TeperaNavRail(
+                currentRoute = currentRoute,
+                navController = navController,
+                modifier = Modifier.align(Alignment.CenterStart),
+                onReselected = onReselected
+            )
+        } else {
+            TeperaBottomNavBar(
+                currentRoute = currentRoute,
+                navController = navController,
+                hazeState = hazeState,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                onReselected = onReselected
+            )
+        }
     }
+    }
+    }
+}
+
+/** Бічна навігаційна панель: ті самі чотири вкладки, що в нижній «таблетці», вертикально. */
+@Composable
+private fun TeperaNavRail(
+    currentRoute: String?,
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    onReselected: (String) -> Unit
+) {
+    val isDark = com.serkodesign.tepera.ui.theme.LocalTeperaColors.current.isDark
+    val shape = RoundedCornerShape(32.dp)
+    androidx.compose.foundation.layout.Column(
+        modifier = modifier
+            .padding(start = 12.dp)
+            .clip(shape)
+            .background(if (isDark) Color(0xFF16201B).copy(alpha = 0.80f) else Color.White.copy(alpha = 0.78f))
+            .border(1.dp, Color.White.copy(alpha = if (isDark) 0.12f else 0.7f), shape)
+            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        val tabs = listOf(
+            NavTabSpec(Routes.HOME, TeperaSymbols.Schedule, R.string.nav_tab_hours),
+            NavTabSpec(Routes.GATES, TeperaSymbols.PauseCircle, R.string.nav_tab_gates),
+            NavTabSpec(Routes.STATS, TeperaIcons.LeaderboardFilled, R.string.stats_nav_action),
+            NavTabSpec(Routes.SETTINGS, TeperaIcons.Settings, R.string.settings_screen_title)
+        )
+        tabs.forEach { tab ->
+            NavPillTab(
+                icon = tab.icon,
+                label = stringResource(tab.label),
+                selected = currentRoute == tab.route,
+                modifier = Modifier.width(56.dp),
+                onClick = {
+                    if (currentRoute != tab.route) {
+                        navController.navigate(tab.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    } else {
+                        onReselected(tab.route)
+                    }
+                }
+            )
+        }
     }
 }
 
@@ -787,6 +859,7 @@ private fun TeperaBottomNavBar(
     val isDark = com.serkodesign.tepera.ui.theme.LocalTeperaColors.current.isDark
     Row(
         modifier = modifier
+            .widthIn(max = 640.dp)
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + navigationBarInset)
             .height(66.dp)

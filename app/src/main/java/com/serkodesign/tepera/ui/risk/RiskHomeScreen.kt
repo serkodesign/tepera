@@ -5,10 +5,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -99,7 +101,8 @@ fun RiskHomeScreen(
     onOpenFeedPicker: () -> Unit,
     onOpenAccess: () -> Unit,
     onOpenWhy: (String) -> Unit,
-    onAddWindow: () -> Unit
+    onAddWindow: () -> Unit,
+    onEditWindow: (String) -> Unit = {}
 ) {
     val app = LocalContext.current.applicationContext as TeperaApp
     val vm: RiskHomeViewModel = viewModel(factory = RiskHomeViewModel.Factory(app))
@@ -197,16 +200,14 @@ fun RiskHomeScreen(
     }
 
     Box(Modifier.fillMaxSize()) {
+    // Широке вікно: «Чому це вікно?» відкривається панеллю праворуч, а не окремим екраном.
+    var selectedWhy by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     Scaffold(containerColor = Color.Transparent) { padding ->
-        Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(scroll)
-                .padding(top = 12.dp),
-            // Порядок (перебудова структури): наступна година → рядок стрічок → години скролінгу → «Online сьогодні» →
-            // «Сьогодні вже було». Тиждень — на Статистиці.
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                HomeV2Header(headerDate)
+      // Ширина вікна, не екрана: розкладений складаний / планшет / розділений екран. Від 600dp — дві колонки.
+      BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
+        val wide = maxWidth >= com.serkodesign.tepera.ui.theme.MediumWindowWidth
+        val openWhy: (String) -> Unit = { id -> if (wide) selectedWhy = id else onOpenWhy(id) }
+        val headerBlock: @Composable () -> Unit = {
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when {
                         state.loading -> HomeSkeleton()
@@ -240,8 +241,9 @@ fun RiskHomeScreen(
                         AnalysisHintCard(onDismissed = { analysisDismissed = true })
                     }
                 }
-            }
-            // 2. Рядок вибору стрічок. Без доступу чи без стрічок замість нього — заклик вище.
+        }
+        // 2. Рядок вибору стрічок. Без доступу чи без стрічок замість нього — заклик вище.
+        val feedsBlock: @Composable () -> Unit = {
             if (ready) {
                 Box(Modifier.padding(horizontal = 16.dp)) {
                     M3ListGroup {
@@ -253,8 +255,10 @@ fun RiskHomeScreen(
                     }
                 }
             }
+        }
+        // 3. Години скролінгу каруселлю з «+»: ручні вікна видно й у тиждень спостереження.
+        val hoursBlock: @Composable () -> Unit = {
             if (ready || (!state.loading && state.windows.isNotEmpty())) {
-                // 3. Години скролінгу каруселлю з «+»: ручні вікна видно й у тиждень спостереження.
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.padding(horizontal = 16.dp)) {
                         WindowsHeader(onAddWindow, addModifier = Modifier.tutorialTarget(targets, "add"))
@@ -268,32 +272,78 @@ fun RiskHomeScreen(
                     }
                     val ordered = occurrences.mapNotNull { byId[it.id] }.distinctBy { it.id }
                     Box(Modifier.tutorialTarget(targets, "hours")) {
-                        WindowsCarousel(ordered + state.windows.filter { w -> ordered.none { it.id == w.id } } + state.disabledWindows, onOpenWhy)
+                        WindowsCarousel(ordered + state.windows.filter { w -> ordered.none { it.id == w.id } } + state.disabledWindows, openWhy, vertical = wide || com.serkodesign.tepera.ui.theme.LocalNavRail.current)
                     }
                 }
             }
-            // 4. Online сьогодні (тиждень — на Статистиці).
-            if (!state.loading) {
-                Box(Modifier.padding(horizontal = 16.dp)) {
-                    OnlineTodayCard(balanceState, state.feedMinutesToday)
+        }
+        // 4–5. Online сьогодні (тиждень — на Статистиці) і минулі за сьогодні години рядками.
+        val todayBlock: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                if (!state.loading) {
+                    Box(Modifier.padding(horizontal = 16.dp)) {
+                        OnlineTodayCard(balanceState, state.feedMinutesToday)
+                    }
+                }
+                if (ready && !observing) {
+                    Box(Modifier.padding(horizontal = 16.dp)) {
+                        TodayRows(state.windows, now, logicalToday, onOpenWhy = openWhy)
+                    }
                 }
             }
+        }
+        // 6. Пропозиція зсунути вікно — лише коли вона є.
+        val shiftBlock: @Composable () -> Unit = {
             if (ready && !observing) {
-                // 5. Минулі за сьогодні години рядками.
-                Box(Modifier.padding(horizontal = 16.dp)) {
-                    TodayRows(state.windows, now, logicalToday, onOpenWhy = onOpenWhy)
-                }
-            }
-            if (ready && !observing) {
-                // 6. Пропозиція зсунути вікно — лише коли вона є.
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     ShiftSuggestions(state.windows, vm::applyShift, vm::dismissShift)
                 }
             }
+        }
+        Column(
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(top = 12.dp),
+            // Порядок (перебудова структури): наступна година → рядок стрічок → години скролінгу → «Online сьогодні» →
+            // «Сьогодні вже було». Тиждень — на Статистиці.
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            HomeV2Header(headerDate)
+            if (wide) {
+                // Дві колонки: ліворуч головне (ідея, години), праворуч довідка (стрічки, сьогодні).
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                        headerBlock(); hoursBlock(); shiftBlock()
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                        feedsBlock(); todayBlock()
+                    }
+                }
+            } else {
+                headerBlock(); feedsBlock(); hoursBlock(); todayBlock(); shiftBlock()
+            }
             // Запас під навбар-«таблетку», щоб останній рядок прокручувався над нею.
             // Підібрано замірами на пристрої: між останнім елементом і навбаром 40dp.
-            Spacer(Modifier.height(73.dp))
+            Spacer(Modifier.height(if (com.serkodesign.tepera.ui.theme.LocalNavRail.current) 24.dp else 73.dp))
         }
+        // Панель деталей (master–detail): «Чому це вікно?» поверх правої колонки.
+        val whyId = selectedWhy
+        // «Назад» спершу закриває панель деталей, а не Головну.
+        androidx.activity.compose.BackHandler(enabled = wide && whyId != null) { selectedWhy = null }
+        if (wide && whyId != null) {
+            Box(
+                Modifier.align(Alignment.TopEnd).fillMaxHeight().width(maxWidth / 2 - 4.dp)
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+            ) {
+                WindowWhyScreen(
+                    windowId = whyId,
+                    onBack = { selectedWhy = null },
+                    onEdit = { id -> selectedWhy = null; onEditWindow(id) },
+                    embedded = true
+                )
+            }
+        }
+      }
     }
     if (tutorialOn) {
         val scope = androidx.compose.runtime.rememberCoroutineScope()

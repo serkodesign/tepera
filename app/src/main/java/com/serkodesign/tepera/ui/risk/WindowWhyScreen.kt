@@ -56,13 +56,17 @@ import com.serkodesign.tepera.ui.theme.teperaSwitchColors
  * вікно (вимкнене лишається в списку приглушеним, нагадувань про нього не буде).
  */
 @Composable
-fun WindowWhyScreen(windowId: String, onBack: () -> Unit, onEdit: (String) -> Unit = {}) {
+fun WindowWhyScreen(windowId: String, onBack: () -> Unit, onEdit: (String) -> Unit = {}, embedded: Boolean = false) {
     val app = LocalContext.current.applicationContext as TeperaApp
     val vm: WindowWhyViewModel = viewModel(key = "why_$windowId", factory = WindowWhyViewModel.Factory(app, windowId))
     val ui by vm.ui.collectAsState()
     var confirmDelete by remember { mutableStateOf(false) }
 
-    Scaffold(containerColor = Color.Transparent) { padding ->
+    // embedded: панель деталей на широкому вікні — без системних відступів (вони вже враховані зовні).
+    Scaffold(
+        containerColor = Color.Transparent,
+        contentWindowInsets = if (embedded) androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0) else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets
+    ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             val data = ui
             GlassScreenHeader(

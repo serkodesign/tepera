@@ -42,6 +42,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
@@ -1266,6 +1268,10 @@ fun TeperaDialog(
         // Відступ 8dp від країв екрана (знизу — над навігаційною панеллю й клавіатурою), радіус 24, «ручка» 32×4.
         Column(
             modifier = modifier
+                // Широке вікно: лист не ширший за 560dp й по центру.
+                .fillMaxWidth()
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .imePadding()
@@ -1343,7 +1349,7 @@ fun TeperaDialog(
  * 3-кнопковою панеллю (Huawei P9) нижні елементи залишались під таблеткою — WCAG 2.4.11 (Focus Not Obscured).
  */
 @Composable
-fun bottomNavClearance(): Dp =
+fun bottomNavClearance(): Dp = if (LocalNavRail.current) 24.dp else
     66.dp + 16.dp + androidx.compose.foundation.layout.WindowInsets.navigationBars
         .asPaddingValues().calculateBottomPadding() + 24.dp
 
@@ -1355,3 +1361,9 @@ val TeperaSelectedGreen = Color(0xFF1FB866)
 fun teperaRadioColors(): androidx.compose.material3.RadioButtonColors =
     if (LocalTeperaColors.current.isDark) androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = TeperaSelectedGreen)
     else androidx.compose.material3.RadioButtonDefaults.colors()
+
+/** true, коли навігація — бічна панель (широке вікно): екрани не резервують місце під нижню «таблетку». */
+val LocalNavRail = androidx.compose.runtime.compositionLocalOf { false }
+
+/** Межа «середнього» класу розміру вікна (WindowSizeClass.Medium): від неї — бічна панель і широкі макети. */
+val MediumWindowWidth = 600.dp
