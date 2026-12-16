@@ -15,7 +15,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import com.serkodesign.tepera.ui.theme.TeperaActionAccent
+import com.serkodesign.tepera.ui.theme.TeperaGreenGradient
+import com.serkodesign.tepera.ui.theme.TeperaSelectedGreen
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -40,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -139,7 +145,11 @@ private fun CountCard(perDay: Int, onSet: (Int) -> Unit, onInput: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalIconButton(onClick = { onSet(perDay - 1) }, enabled = perDay > 1, modifier = Modifier.size(56.dp)) {
+                OutlinedIconButton(
+                    onClick = { onSet(perDay - 1) }, enabled = perDay > 1, modifier = Modifier.size(56.dp),
+                    colors = IconButtonDefaults.outlinedIconButtonColors(contentColor = TeperaActionAccent),
+                    border = BorderStroke(1.dp, TeperaActionAccent.copy(alpha = if (perDay > 1) 0.6f else 0.2f))
+                ) {
                     Icon(TeperaSymbols.Remove, contentDescription = stringResource(R.string.free_opens_decrease))
                 }
                 // Тап по числу — ввести своє; олівець підказує, що значення редагується.
@@ -161,7 +171,13 @@ private fun CountCard(perDay: Int, onSet: (Int) -> Unit, onInput: () -> Unit) {
                         Icon(TeperaIcons.Edit, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(16.dp))
                     }
                 }
-                FilledIconButton(onClick = { onSet(perDay + 1) }, enabled = perDay < MAX_FREE_OPENS, modifier = Modifier.size(56.dp)) {
+                FilledIconButton(
+                    onClick = { onSet(perDay + 1) }, enabled = perDay < MAX_FREE_OPENS,
+                    modifier = Modifier.size(56.dp).then(
+                        if (perDay < MAX_FREE_OPENS) Modifier.background(TeperaGreenGradient, CircleShape) else Modifier
+                    ),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.Transparent, contentColor = Color.White)
+                ) {
                     Icon(TeperaSymbols.Add, contentDescription = stringResource(R.string.free_opens_increase))
                 }
             }
@@ -171,6 +187,11 @@ private fun CountCard(perDay: Int, onSet: (Int) -> Unit, onInput: () -> Unit) {
                     FilterChip(
                         selected = selected,
                         onClick = { onSet(preset) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = TeperaSelectedGreen,
+                            selectedLabelColor = Color.White,
+                            selectedLeadingIconColor = Color.White
+                        ),
                         label = { Text(pluralStringResource(R.plurals.free_opens_times, preset, preset)) },
                         leadingIcon = if (selected) {
                             { Icon(TeperaSymbols.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }

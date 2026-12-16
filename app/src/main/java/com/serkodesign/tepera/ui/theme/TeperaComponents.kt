@@ -576,10 +576,10 @@ fun HourStepper(
             icon = TeperaSymbols.Remove,
             contentDescription = decreaseDescription,
             onClick = { onHoursChange((hours - 1).coerceAtLeast(minHours)) },
-            modifier = Modifier.width(44.dp),
+            modifier = Modifier.width(44.dp).border(1.dp, TeperaActionAccent.copy(alpha = if (hours > minHours) 0.6f else 0.3f), CircleShape),
             shape = CircleShape,
-            containerColor = brand,
-            contentColor = TeperaPalette.onPrimary,
+            containerColor = Color.Transparent,
+            contentColor = TeperaActionAccent,
             enabled = hours > minHours,
             height = 44.dp,
             iconSize = 24.dp
@@ -615,10 +615,12 @@ fun HourStepper(
             icon = TeperaSymbols.Add,
             contentDescription = increaseDescription,
             onClick = { onHoursChange((hours + 1).coerceAtMost(maxHours)) },
-            modifier = Modifier.width(44.dp),
+            modifier = Modifier.width(44.dp).then(
+                if (hours < maxHours) Modifier.background(TeperaGreenGradient, CircleShape) else Modifier
+            ),
             shape = CircleShape,
-            containerColor = brand,
-            contentColor = TeperaPalette.onPrimary,
+            containerColor = if (hours < maxHours) Color.Transparent else TeperaActionAccent,
+            contentColor = Color.White,
             enabled = hours < maxHours,
             height = 44.dp,
             iconSize = 24.dp

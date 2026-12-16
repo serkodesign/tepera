@@ -45,8 +45,8 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
 
     fun dp(value: Int) = (value * density).roundToInt()
 
-    private val primary get() = scheme.primary.toArgb()
-    private val onPrimary get() = scheme.onPrimary.toArgb()
+    /** Той самий колір, що `TeperaActionAccent` у Compose. */
+    private val actionAccent get() = if (dark) 0xFF5FD99A.toInt() else 0xFF0B7A40.toInt()
     private val onSurface get() = scheme.onSurface.toArgb()
     private val onSurfaceVariant get() = scheme.onSurfaceVariant.toArgb()
     private val surfaceContainerLow get() = scheme.surfaceContainerLow.toArgb()
@@ -82,26 +82,37 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
     /** bodyMedium: 14/20, Normal — основний текст. */
     fun body(value: String, color: Int = onSurfaceVariant) = text(value, 14f, 20f, 400, 0f, color)
 
-    /** Кнопка за розділом 3.1 плану: S — 40dp, M — 56dp, форма full; текст S — labelLarge 14/20, M — titleMedium 16/24. */
+    /**
+     * Кнопка в стилі «1.3.0» (Figma 1233:143), той самий вигляд, що `M3Button` у Compose: основна — зелений градієнт
+     * і білий текст, вторинна/текстова — м'ятна на темному й темно-зелена на світлому. S — 40dp і радіус 14,
+     * M — 56dp і радіус 18; текст S — 14/20, M — 16/24.
+     */
     fun button(type: ButtonType, size: ButtonSize, label: String, onClick: () -> Unit, heightDp: Int? = null): TextView {
         val isM = size == ButtonSize.M
         // Text-кнопка без фону: висота 48dp (мінімальна ціль дотику M3) невидима, але дає зручне натискання.
         val height = dp(heightDp ?: if (isM) 56 else if (type == ButtonType.TEXT) 48 else 40)
         val horizontal = dp(if (isM) 24 else if (type == ButtonType.TEXT) 12 else 16)
-        val (container, content) = when (type) {
-            ButtonType.FILLED -> primary to onPrimary
-            ButtonType.TONAL -> surfaceContainerHighest to onSurface
-            ButtonType.OUTLINED -> Color.TRANSPARENT to primary
-            ButtonType.TEXT -> Color.TRANSPARENT to primary
+        val content = when (type) {
+            ButtonType.FILLED -> Color.WHITE
+            ButtonType.TONAL -> onSurface
+            ButtonType.OUTLINED, ButtonType.TEXT -> actionAccent
         }
-        return text(label, if (isM) 16f else 14f, if (isM) 24f else 20f, 500, 0f, content).apply {
+        val weight = if (type == ButtonType.FILLED) 600 else 500
+        return text(label, if (isM) 16f else 14f, if (isM) 24f else 20f, weight, 0f, content).apply {
             gravity = Gravity.CENTER
             minHeight = height
             setPadding(horizontal, 0, horizontal, 0)
             background = GradientDrawable().apply {
-                setColor(container)
-                cornerRadius = dp(12).toFloat()
-                if (type == ButtonType.OUTLINED) setStroke(dp(1), outlineVariant)
+                when (type) {
+                    ButtonType.FILLED -> {
+                        orientation = GradientDrawable.Orientation.TOP_BOTTOM
+                        colors = intArrayOf(0xFF27CC74.toInt(), 0xFF14A657.toInt())
+                    }
+                    ButtonType.TONAL -> setColor(surfaceContainerHighest)
+                    ButtonType.OUTLINED, ButtonType.TEXT -> setColor(Color.TRANSPARENT)
+                }
+                cornerRadius = dp(if (isM) 18 else 14).toFloat()
+                if (type == ButtonType.OUTLINED) setStroke(dp(1), if (dark) 0x24FFFFFF else actionAccent)
             }
             isClickable = true
             setOnClickListener { onClick() }
