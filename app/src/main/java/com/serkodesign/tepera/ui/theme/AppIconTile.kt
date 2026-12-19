@@ -22,7 +22,7 @@ internal fun AppIconTile() {
             .clip(RoundedCornerShape(20.6.dp))
     ) {
         Image(
-            painter = painterResource(R.drawable.ic_launcher_art),
+            painter = painterResource(R.drawable.ic_launcher_full),
             contentDescription = stringResource(R.string.app_name),
             modifier = Modifier.fillMaxSize()
         )

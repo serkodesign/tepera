@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Повна іконка (фон + "Т") для заставки й екранів застосунку — Figma "Tepera", node 1433:534. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="512dp"
+    android:height="512dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path android:pathData="M0,0H512V512H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="256" android:startY="0"
+                android:endX="256" android:endY="512">
+                <item android:offset="0" android:color="#FF27CC74" />
+                <item android:offset="1" android:color="#FF14A657" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M386,152.169C386,182.095 361.772,206.354 331.885,206.354H300.722C297.408,206.354 294.722,209.04 294.722,212.354V314.316C294.722,344.241 270.493,368.5 240.607,368.5H220.631C217.318,368.5 214.631,365.814 214.631,362.5V251.868C214.631,192.018 263.088,143.5 322.861,143.5H380C383.314,143.5 386,146.186 386,149.5V152.169Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M254.202,143.5C257.842,143.5 259.233,148.672 256.221,150.717C237.126,163.678 221.564,181.466 211.283,202.33C210.245,204.436 208.123,205.812 205.775,205.812H132C128.686,205.812 126,203.126 126,199.812V197.684C126,167.759 158.228,143.5 188.115,143.5H254.202Z" />
+</vector>
