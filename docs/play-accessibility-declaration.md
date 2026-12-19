@@ -12,7 +12,7 @@
 | `canRetrieveWindowContent` | `false` — вміст екрана недоступний |
 | `isAccessibilityTool` | не виставлено (Tepera не інструмент для людей з інвалідністю) |
 | Що читається | лише `packageName` вікна, що вийшло на передній план |
-| Що робиться | (1) «Застосунки з затримкою»: якщо пакет у списку, обраному користувачем, — запускається екран паузи Tepera (кнопки «Не зараз»/«Відкрити»); (2) «Години скролінгу» (v3): коли відкрито обрану стрічку у власну годину ризику — підказка Tepera поверх екрана (з 3-го повторного відкриття — коротка головоломка до 30 с, якщо ввімкнено «Puzzles on re-entry»; завжди можна вийти), а після обраного таймера на 5 хв — тимчасове затемнення (`TYPE_ACCESSIBILITY_OVERLAY`) з кнопками «5 more»/«Leave»; (3) **Берсерк-режим** (необов'язковий, вимкнений за замовчуванням): після заданого користувачем часу в обраних стрічках `BerserkActivity` показує екран блоку на заданий час і відправляє на робочий стіл (`GLOBAL_ACTION_HOME` / інтент HOME); «Важлива справа» вимикає режим до завтра; (4) єдина дія в чужих застосунках — повернення на робочий стіл (`performGlobalAction(GLOBAL_ACTION_HOME)` у `SoftExitController` на «Leave», запуск HOME-інтента в `BerserkActivity`) |
+| Що робиться | (1) «Застосунки з затримкою»: якщо пакет у списку, обраному користувачем, — запускається екран паузи Tepera (кнопки «Не зараз»/«Відкрити»); (2) «Години скролінгу» (v3): коли відкрито обрану стрічку у власну годину ризику — підказка Tepera поверх екрана (з 3-го повторного відкриття — коротка головоломка до 30 с, якщо ввімкнено «Puzzles on re-entry»; завжди можна вийти), а після обраного таймера на 5 хв — тимчасове затемнення (`TYPE_ACCESSIBILITY_OVERLAY`) з кнопками «5 more»/«Leave»; (3) **Режим заземлення** (необов'язковий, вимкнений за замовчуванням): після заданого користувачем часу в обраних стрічках `BerserkActivity` показує екран блоку на заданий час і відправляє на робочий стіл (`GLOBAL_ACTION_HOME` / інтент HOME); «Важлива справа» вимикає режим до завтра; (4) єдина дія в чужих застосунках — повернення на робочий стіл (`performGlobalAction(GLOBAL_ACTION_HOME)` у `SoftExitController` на «Leave», запуск HOME-інтента в `BerserkActivity`) |
 | Зберігається | локально: пакет + результат (PROCEEDED/CANCELLED) у `gate_events` |
 | Передається | нічого, нікому |
 | Вмикається | лише користувачем. Екран розкриття — останній крок онбордингу (після «Start», годин, доступу до статистики й стрічок; до запиту Спеціальних можливостей); тим, хто оновився з попередньої версії, він показується один раз з Home; далі — з Налаштувань → Digital detox → «Apps with a delay» → «Turn on». «I agree» → системні налаштування доступності, де службу названо «Tepera: pauses and ideas» (Installed apps) |
@@ -39,11 +39,11 @@
 > nothing but the package name, does not read other apps' content, and does not click, scroll or type in other apps. The user can
 > close every element, continue to the app, and turn the feature off in Tepera or the service off in Android Settings.
 >
-> "Berserk mode" is an optional feature that is off by default; the user turns it on and sets two values themselves: how many
+> "Grounding mode" is an optional feature that is off by default; the user turns it on and sets two values themselves: how many
 > minutes in the chosen feed apps before a block, and how long the block lasts. When that time in the chosen feeds is reached,
 > Tepera shows its own full-screen block screen over the feed for the chosen time and takes the user to the home screen
-> (GLOBAL_ACTION_HOME or a HOME intent). While the block lasts, opening that feed shows the block screen again; when it ends the app opens normally. The block screen offers "OK" and "Important thing", which turns Berserk mode off for 1 hour (once until the end of the day).
-> Berserk mode can be turned off at any time in Tepera's settings or by turning the service off in Android Settings.
+> (GLOBAL_ACTION_HOME or a HOME intent). While the block lasts, opening that feed shows the block screen again; when it ends the app opens normally. The block screen offers "OK" and "Important thing", which turns Grounding mode off for 1 hour (once until the end of the day).
+> Grounding mode can be turned off at any time in Tepera's settings or by turning the service off in Android Settings.
 
 **Why other APIs are not enough**
 > UsageStatsManager reports usage only after the fact (with a delay) and cannot trigger a pause at the moment of opening.
@@ -70,7 +70,7 @@
 
 Фактичний текст (`a11y_disclosure_*`, оновлено 23.11.2026): заголовок + розділи Why / What Tepera sees / What Tepera doesn't see or do / Where the data goes + один підсумковий рядок.
 
-- EN: «To show ideas over feeds, Tepera needs Accessibility. **Why:** Tepera learns which app is open to offer an idea or a pause in your hour, dim the screen after 5 minutes and, if you turn on Berserk mode, block a feed you stay in too long. **What Tepera sees:** Only the name of the app that's currently open. **What Tepera doesn't see or do:** It does not read messages, text or passwords and taps nothing for you. It only takes you to the home screen: when you tap "Leave", or in Berserk mode. **Where the data goes:** Nowhere. It all stays on your phone. You can turn it off anytime in Android settings. Without it the rest of Tepera works.» — кнопки «I agree» / «Not now».
+- EN: «To show ideas over feeds, Tepera needs Accessibility. **Why:** Tepera learns which app is open to offer an idea or a pause in your hour, dim the screen after 5 minutes and, if you turn on Grounding mode, block a feed you stay in too long. **What Tepera sees:** Only the name of the app that's currently open. **What Tepera doesn't see or do:** It does not read messages, text or passwords and taps nothing for you. It only takes you to the home screen: when you tap "Leave", or in Grounding mode. **Where the data goes:** Nowhere. It all stays on your phone. You can turn it off anytime in Android settings. Without it the rest of Tepera works.» — кнопки «I agree» / «Not now».
 - UA: те саме в `values-uk/strings.xml` (`a11y_disclosure_*`, кнопки «Погоджуюсь» / «Не зараз»).
 
 З 03.12.2026 в онбордингу режиму v3 (Welcome → години → Головна) розкриття не є окремим кроком: після того як користувач сам надав доступ до статистики й обрав стрічки, на Головній з'являється тиха картка (`A11yPromptCard`), «Увімкнути» відкриває це розкриття; далі — з Налаштувань → Digital detox → Apps with a delay → Turn on і з перемикача режиму v3. Тим, хто пройшов онбординг раніше й ще не бачив розкриття, — один раз з Home. Відео під новий порядок НЕ перезняте. Тексти тут і в застосунку мають збігатися; якщо міняєш один — міняй обидва.
@@ -166,11 +166,11 @@
 | 11c | Через 5 хв з'являється затемнення з «Ще 5» / «Вийти» | «After the timer: dimming with "5 more" / "Leave"» |
 | 11d | Тап «Вийти» → робочий стіл | «The user can leave in one tap» |
 
-| 11e | **Берсерк-режим** (Налаштування → Цифровий детокс → Застосунки-стрічки): увімкнути, поставити «1 хв» і «2 хв»; сидіти в стрічці | «Berserk mode is optional and off by default; the user sets the time» |
+| 11e | **Режим заземлення** (Налаштування → Цифровий детокс → Застосунки-стрічки): увімкнути, поставити «1 хв» і «2 хв»; сидіти в стрічці | «Grounding mode is optional and off by default; the user sets the time» |
 | 11f | Екран блоку поверх стрічки → «Добре» → робочий стіл; повторне відкриття стрічки — екран блоку знову | «After the set time Tepera shows a block screen and takes the user home» |
 | 11g | «Важлива справа» → режим вимкнено на 1 годину | «The user can switch it off for an hour» |
 
-**Берсерк обов'язково має бути у відео** (додано 23.11.2026): без нього декларація й відео описують менше, ніж робить збірка. Також додати кадри відео до `play-store/accessibility-demo.en.srt`.
+**Режим заземлення обов'язково має бути у відео** (додано 23.11.2026): без нього декларація й відео описують менше, ніж робить збірка. Також додати кадри відео до `play-store/accessibility-demo.en.srt`.
 
 `play-store/accessibility-demo.en.srt` цих кадрів ще не має — дописати після запису. Також звірити розділ 3 з реальним
 `a11y_disclosure_*`: поточний текст розкриття згадує лише «коротку паузу», а не підказку поверх стрічки й затемнення —

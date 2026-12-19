@@ -28,7 +28,7 @@ We rarely pick up the phone by accident: it mostly happens at the same hours and
 
 🌗 **Gentle exit** — after "Open for 5 min" the screen dims a little and Tepera quietly reminds you of the time: "5 more" or "Leave". The dimming only reminds you of the time; the app stays available, no penalties.
 
-🐻 **Berserk mode (optional, off by default)** — if you stay in your chosen feeds for the time you set, Tepera covers the feed with a block screen for the time you set and takes you to the home screen. You turn it on and configure it yourself; "Important thing" switches it off for 1 hour, once until the end of the day. This mode works only in the test (beta) version and uses the Accessibility service.
+**Grounding mode (optional, off by default)** — if you stay in your chosen feeds for the time you set, Tepera covers the feed with a block screen for the time you set and takes you to the home screen. You turn it on and configure it yourself; "Important thing" switches it off for 1 hour, once until the end of the day. This mode works only in the test (beta) version and uses the Accessibility service.
 
 📊 **Weekly summary** — compared only with your own observation week, never with a "norm" or other people's averages.
 
@@ -50,7 +50,7 @@ We rarely pick up the phone by accident: it mostly happens at the same hours and
 
 **Permissions and Accessibility:**
 • **Usage access** (Settings → Special access) — needed to count Online time and find scrolling hours. Without it the offline log still works fully.
-• **The Accessibility service is optional** (listed in Android settings as "Tepera: pauses and ideas"). It is needed only to show a pause before apps you chose, a suggestion over a feed you chose during your scrolling hours, a gentle dim and reminder after the timer you set, or, if you turn on Berserk mode, a block screen after too long in a feed and a return to the home screen. The service sees only the name of the app that has just opened and does not read screen content, text, passwords or messages and does not tap, scroll or type in other apps; its only action in them is taking you to the home screen. Tepera explains this on the second screen of the initial setup; the service turns on only if you tap "I agree" and enable it yourself in Android settings. You can turn it off any time there. Tepera does not send this data anywhere.
+• **The Accessibility service is optional** (listed in Android settings as "Tepera: pauses and ideas"). It is needed only to show a pause before apps you chose, a suggestion over a feed you chose during your scrolling hours, a gentle dim and reminder after the timer you set, or, if you turn on Grounding mode, a block screen after too long in a feed and a return to the home screen. The service sees only the name of the app that has just opened and does not read screen content, text, passwords or messages and does not tap, scroll or type in other apps; its only action in them is taking you to the home screen. Tepera explains this on the second screen of the initial setup; the service turns on only if you tap "I agree" and enable it yourself in Android settings. You can turn it off any time there. Tepera does not send this data anywhere.
 • **Notifications** — optional: the weekly summary and, once, a note that your scrolling hours were found.
 
 Built in a "monastic" style: no badges, no streaks, no points for usage. Just a calm look at your day for people who want a healthier balance between the phone and real life.

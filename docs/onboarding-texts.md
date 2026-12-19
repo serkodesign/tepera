@@ -248,8 +248,8 @@ UA: Навіщо
 EN: Why
 
 ### a11y_disclosure_why
-UA: Tepera дізнається, який застосунок відкрито, щоб запропонувати ідею чи паузу, затемнити екран через 5 хвилин і, якщо ввімкнеш Берсерк-режим, закрити стрічку, у якій ти сидиш надто довго.
-EN: Tepera learns which app is open to offer an idea or a pause in your hour, dim the screen after 5 minutes and, if you turn on Berserk mode, block a feed you stay in too long.
+UA: Tepera дізнається, який застосунок відкрито, щоб запропонувати ідею чи паузу, затемнити екран через 5 хвилин і, якщо ввімкнеш Режим заземлення, закрити стрічку, у якій ти сидиш надто довго.
+EN: Tepera learns which app is open to offer an idea or a pause in your hour, dim the screen after 5 minutes and, if you turn on Grounding mode, block a feed you stay in too long.
 
 ### a11y_disclosure_sees_label
 UA: Що Tepera бачить
@@ -264,8 +264,8 @@ UA: Чого Tepera не бачить і не робить
 EN: What Tepera doesn't see or do
 
 ### a11y_disclosure_not
-UA: Не читає повідомлення, текст і паролі, нічого не натискає за тебе. Лише повертає на робочий стіл: за кнопкою «Вийти» або в Берсерк-режимі.
-EN: It does not read messages, text or passwords and taps nothing for you. It only takes you to the home screen: when you tap “Leave”, or in Berserk mode.
+UA: Не читає повідомлення, текст і паролі, нічого не натискає за тебе. Лише повертає на робочий стіл: за кнопкою «Вийти» або в �режимі заземлення.
+EN: It does not read messages, text or passwords and taps nothing for you. It only takes you to the home screen: when you tap “Leave”, or in Grounding mode.
 
 ### a11y_disclosure_data_label
 UA: Куди йдуть дані
