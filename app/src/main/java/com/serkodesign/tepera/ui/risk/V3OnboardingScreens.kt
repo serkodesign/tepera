@@ -1,5 +1,7 @@
 package com.serkodesign.tepera.ui.risk
 
+import com.serkodesign.tepera.ui.theme.TeperaButton
+import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaCardVariant
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,9 +45,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.TeperaApp
 import com.serkodesign.tepera.ui.theme.AppIconTile
-import com.serkodesign.tepera.ui.theme.M3Button
-import com.serkodesign.tepera.ui.theme.M3ButtonSize
-import com.serkodesign.tepera.ui.theme.M3ButtonType
 import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.TeperaDialog
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
@@ -54,7 +53,7 @@ import com.serkodesign.tepera.ui.theme.TeperaSymbols
 /**
  * v3.0 MVP, Етап 3, L1 «Вітання» (Figma "App concept" 911:162): іконка, заголовок, пояснення, одна кнопка.
  * Дизайн-система v3.1 (I18a): заголовок `headlineLarge` (Onboarding/Title, таблиця стилів 2.3) кольору `primary`
- * (text/brand-dark → primary, таблиця 4), пояснення `bodyLarge`/`onSurfaceVariant`, кнопка `M3Button(Filled, M)`.
+ * (text/brand-dark → primary, таблиця 4), пояснення `bodyLarge`/`onSurfaceVariant`, кнопка `TeperaButton`.
  */
 @Composable
 fun V3WelcomeScreen(onStart: () -> Unit) {
@@ -90,9 +89,7 @@ fun V3WelcomeScreen(onStart: () -> Unit) {
                     )
                 }
             }
-            M3Button(
-                type = M3ButtonType.Filled,
-                size = M3ButtonSize.M,
+            TeperaButton(
                 text = stringResource(R.string.v3_welcome_start),
                 onClick = onStart,
                 modifier = Modifier.fillMaxWidth().padding(vertical = TeperaSpacing.l)
@@ -159,9 +156,7 @@ fun V3AccessScreen(onGranted: () -> Unit, onSkip: () -> Unit) {
                 }
             }
             Column(Modifier.padding(vertical = TeperaSpacing.s), verticalArrangement = Arrangement.spacedBy(TeperaSpacing.betweenButtons)) {
-                M3Button(
-                    type = M3ButtonType.Filled,
-                    size = M3ButtonSize.M,
+                TeperaButton(
                     text = stringResource(R.string.v3_access_grant),
                     onClick = {
                         openedSettings = true
@@ -169,9 +164,8 @@ fun V3AccessScreen(onGranted: () -> Unit, onSkip: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
-                M3Button(
-                    type = M3ButtonType.Text,
-                    size = M3ButtonSize.S,
+                TeperaButton(
+                    type = TeperaButtonType.Tertiary,
                     text = stringResource(R.string.v3_access_skip),
                     onClick = onSkip,
                     modifier = Modifier.fillMaxWidth()

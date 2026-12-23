@@ -45,9 +45,8 @@ import com.serkodesign.tepera.data.suggestionTextRes
 import com.serkodesign.tepera.data.repository.GateRepository
 import com.serkodesign.tepera.domain.risk.ActivitySuggestions
 import com.serkodesign.tepera.domain.risk.QuickPuzzles
-import com.serkodesign.tepera.ui.theme.M3Button
-import com.serkodesign.tepera.ui.theme.M3ButtonSize
-import com.serkodesign.tepera.ui.theme.M3ButtonType
+import com.serkodesign.tepera.ui.theme.TeperaButton
+import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
 import com.serkodesign.tepera.util.PlanOverlayStore
 import kotlinx.coroutines.launch
@@ -266,8 +265,8 @@ private fun SuggestionStep(
             modifier = Modifier.semantics { heading() }
         )
         Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.s), modifier = Modifier.fillMaxWidth()) {
-            M3Button(M3ButtonType.Filled, M3ButtonSize.M, stringResource(R.string.v3_sg_yes), onYes, Modifier.fillMaxWidth())
-            M3Button(M3ButtonType.Text, M3ButtonSize.S, stringResource(R.string.v3_overlay_open_five), onOpenFive, Modifier.fillMaxWidth())
+            TeperaButton(stringResource(R.string.v3_sg_yes), onYes, Modifier.fillMaxWidth())
+            TeperaButton(stringResource(R.string.v3_overlay_open_five), onOpenFive, Modifier.fillMaxWidth(), type = TeperaButtonType.Tertiary)
         }
     }
 }
@@ -309,8 +308,8 @@ private fun WatchingStep(
     }
     // Як у 3.5: Filled M «Вийти» на всю ширину, під нею Text S на всю ширину.
     Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.s), modifier = Modifier.fillMaxWidth()) {
-        M3Button(M3ButtonType.Filled, M3ButtonSize.M, stringResource(R.string.v3_watch_leave), onLeave, Modifier.fillMaxWidth())
-        M3Button(M3ButtonType.Text, M3ButtonSize.S, stringResource(R.string.v3_overlay_open_five), onOpenFive, Modifier.fillMaxWidth())
+        TeperaButton(stringResource(R.string.v3_watch_leave), onLeave, Modifier.fillMaxWidth())
+        TeperaButton(stringResource(R.string.v3_overlay_open_five), onOpenFive, Modifier.fillMaxWidth(), type = TeperaButtonType.Tertiary)
     }
 }
 

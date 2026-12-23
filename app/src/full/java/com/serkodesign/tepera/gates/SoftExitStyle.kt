@@ -83,14 +83,14 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
     fun body(value: String, color: Int = onSurfaceVariant) = text(value, 14f, 20f, 400, 0f, color)
 
     /**
-     * Кнопка в стилі «1.3.0» (Figma 1233:143), той самий вигляд, що `M3Button` у Compose: основна — зелений градієнт
+     * Кнопка в стилі «1.3.0» (Figma 1233:143), той самий вигляд, що `TeperaButton` у Compose: основна — зелений градієнт
      * і білий текст, вторинна/текстова — м'ятна на темному й темно-зелена на світлому. S — 40dp і радіус 14,
-     * M — 56dp і радіус 18; текст S — 14/20, M — 16/24.
+     * M — 48dp, радіус 12 в обох; текст S — 14/20, M — 16/24.
      */
     fun button(type: ButtonType, size: ButtonSize, label: String, onClick: () -> Unit, heightDp: Int? = null): TextView {
         val isM = size == ButtonSize.M
         // Text-кнопка без фону: висота 48dp (мінімальна ціль дотику M3) невидима, але дає зручне натискання.
-        val height = dp(heightDp ?: if (isM) 56 else if (type == ButtonType.TEXT) 48 else 40)
+        val height = dp(heightDp ?: if (isM) 48 else if (type == ButtonType.TEXT) 48 else 40)
         val horizontal = dp(if (isM) 24 else if (type == ButtonType.TEXT) 12 else 16)
         val content = when (type) {
             ButtonType.FILLED -> Color.WHITE

@@ -18,9 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.ui.theme.M3Background
-import com.serkodesign.tepera.ui.theme.M3Button
-import com.serkodesign.tepera.ui.theme.M3ButtonSize
-import com.serkodesign.tepera.ui.theme.M3ButtonType
+import com.serkodesign.tepera.ui.theme.TeperaButton
+import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
 
 /**
@@ -70,18 +69,15 @@ fun AccessibilityDisclosureScreen(onAgree: () -> Unit, onDismiss: () -> Unit, st
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 )
             }
-            M3Button(
-                type = M3ButtonType.Filled,
-                size = M3ButtonSize.M,
+            TeperaButton(
                 text = stringResource(R.string.a11y_disclosure_continue),
                 onClick = onAgree,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 12.dp)
             )
-            M3Button(
-                type = M3ButtonType.Text,
-                size = M3ButtonSize.M,
+            TeperaButton(
+                type = TeperaButtonType.Tertiary,
                 text = stringResource(R.string.a11y_disclosure_cancel),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()

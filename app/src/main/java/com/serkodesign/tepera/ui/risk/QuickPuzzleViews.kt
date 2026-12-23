@@ -40,9 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.domain.risk.QuickPuzzles
-import com.serkodesign.tepera.ui.theme.M3Button
-import com.serkodesign.tepera.ui.theme.M3ButtonSize
-import com.serkodesign.tepera.ui.theme.M3ButtonType
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaRadius
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
@@ -79,8 +76,8 @@ fun PuzzleStep(total: Int, level: QuickPuzzles.Level, onAllSolved: () -> Unit, o
             onWrong = { attempt++ }
         )
     }
-    M3Button(
-        M3ButtonType.Filled, M3ButtonSize.M, stringResource(R.string.v3_watch_leave),
+    TeperaButton(
+        stringResource(R.string.v3_watch_leave),
         {
             if (trackEvents && !finished) context.track(AnalyticsEvent.PuzzleAbandoned(puzzleTypeFor(kinds[index])))
             onLeave()
