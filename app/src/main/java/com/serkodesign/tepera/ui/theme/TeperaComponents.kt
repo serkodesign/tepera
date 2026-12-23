@@ -263,9 +263,9 @@ fun <T> PillSegmentedControl(
         modifier = modifier
             .fillMaxWidth()
             .height(44.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(TeperaRadius.card))
             .background(if (TeperaPalette.colors.isDark) Color.White.copy(alpha = 0.05f) else TeperaPalette.cardTranslucent)
-            .then(if (TeperaPalette.colors.isDark) Modifier else Modifier.border(1.dp, TeperaPalette.fieldBorder, RoundedCornerShape(14.dp)))
+            .then(if (TeperaPalette.colors.isDark) Modifier else Modifier.border(1.dp, TeperaPalette.fieldBorder, RoundedCornerShape(TeperaRadius.card)))
             .padding(4.dp)
     ) {
         val itemWidth = (maxWidth - gap * (options.size - 1)) / options.size
@@ -279,7 +279,7 @@ fun <T> PillSegmentedControl(
                 .offset(x = indicatorOffset)
                 .width(itemWidth)
                 .fillMaxHeight()
-                .background(TeperaGreenGradient, RoundedCornerShape(11.dp))
+                .background(TeperaGreenGradient, RoundedCornerShape(TeperaRadius.control))
         )
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
             options.forEach { (value, label) ->
@@ -287,7 +287,7 @@ fun <T> PillSegmentedControl(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(11.dp))
+                        .clip(RoundedCornerShape(TeperaRadius.control))
                         .selectable(selected = value == selected, role = Role.RadioButton, onClick = { onSelect(value) }),
                     contentAlignment = Alignment.Center
                 ) {
@@ -479,8 +479,8 @@ fun TeperaButton(
     leadingIcon: ImageVector? = null
 ) {
     val big = size == TeperaButtonSize.Big
-    // Макет «Нове в 1.3.0» (Figma 1233:143): великі кнопки — радіус 18, поп-апи й малі — 14.
-    val shape = RoundedCornerShape(if (size == TeperaButtonSize.Big || size == TeperaButtonSize.Medium) 18.dp else 14.dp)
+    // Один радіус для всіх розмірів (рішення власника 23.12.2026, Figma «DS · 1.6.8»).
+    val shape = RoundedCornerShape(TeperaRadius.control)
     val isDark = LocalTeperaColors.current.isDark
 
     val background: Color = when (type) {
@@ -643,7 +643,7 @@ fun TeperaTimeField(
     var showPicker by remember { mutableStateOf(false) }
     val text = "%02d:%02d".format(minute / 60, minute % 60)
     // Стиль поля "Назва" (TeperaTextField): блок 56dp, радіус 8, заливка inputSurface, підпис 11sp і значення 16sp.
-    val fieldShape = RoundedCornerShape(8.dp)
+    val fieldShape = RoundedCornerShape(TeperaRadius.control)
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -810,7 +810,7 @@ fun TeperaSearchField(
             // Темна тема (за рішенням власника): білий 10% замість кольору карток.
             .then(blur)
             .background(fill)
-            .padding(start = 16.dp, end = 8.dp),
+            .padding(start = 12.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -953,7 +953,7 @@ fun TeperaOnboardingTitle(text: String, modifier: Modifier = Modifier) {
  * Заголовок — M3 titleMedium (16sp/24sp Medium, tracking 0.15) шрифтом застосунку, необов'язковий
  * підзаголовок — bodySmall приглушеним кольором. Вміст — колонка, тож блоки самі отримують проміжок.
  *
- * Єдиний стандарт карток: один компонент, три варіанти ([TeperaCardVariant]), проміжок між блоками завжди 12,
+ * Єдиний стандарт карток: один компонент, два варіанти ([TeperaCardVariant]), проміжок між блоками завжди 12,
  * одна рамка [TeperaPalette.cardBorder]. Зовнішніх відступів картка не має — їх задає екран
  * (`TeperaSpacing.screenHorizontal` з боків, `TeperaSpacing.betweenCards` між картками).
  * [containerColor]/[borderColor] — лише для карток із власною тонуванням (напр. `NextHourCard`).
@@ -1278,9 +1278,9 @@ fun TeperaDialog(
                 .navigationBarsPadding()
                 .imePadding()
                 .padding(8.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(TeperaRadius.panel))
                 .background(TeperaPalette.dialogSurface)
-                .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
+                .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Box(

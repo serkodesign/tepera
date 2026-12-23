@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.serkodesign.tepera.ui.theme.TeperaCardVariant
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.data.repository.GateRepository
@@ -148,7 +149,7 @@ private fun DayCard(
     val dayName = remember(day) {
         day.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()).replaceFirstChar { it.uppercase() }
     }
-    TeperaCard(title = dayName) {
+    TeperaCard(title = dayName, variant = TeperaCardVariant.Action) {
         if (intervals.isEmpty()) {
             Text(
                 text = stringResource(R.string.gate_schedule_day_off),

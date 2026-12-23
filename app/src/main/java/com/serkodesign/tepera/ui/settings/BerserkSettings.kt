@@ -106,7 +106,7 @@ fun BerserkSettings() {
 
 @Composable
 private fun CountModePicker(mode: BerserkStore.CountMode, onSelect: (BerserkStore.CountMode) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.count_mode_group), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
         PillSegmentedControl(
             options = listOf(
@@ -121,7 +121,7 @@ private fun CountModePicker(mode: BerserkStore.CountMode, onSelect: (BerserkStor
 
 @Composable
 private fun IntervalPicker(label: String, options: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
         PillSegmentedControl(options = options.map { it to it.toString() }, selected = selected, onSelect = onSelect)
     }

@@ -140,7 +140,7 @@ private fun CountCard(perDay: Int, onSet: (Int) -> Unit, onInput: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     M3ListGroup {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -213,7 +213,7 @@ private fun TodayCard(used: Int, perDay: Int) {
     val scheme = MaterialTheme.colorScheme
     M3ListGroup {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(

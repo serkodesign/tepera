@@ -40,7 +40,7 @@ fun TeperaTextField(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(TeperaRadius.control)
     val borderColor = if (focused) TeperaPalette.buttonBrand else TeperaPalette.inputSurface
 
     Column(

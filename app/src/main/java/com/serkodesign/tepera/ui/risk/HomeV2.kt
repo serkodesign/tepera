@@ -56,9 +56,11 @@ import com.serkodesign.tepera.ui.theme.M3ListGroup
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaCard
+import com.serkodesign.tepera.ui.theme.TeperaCardVariant
 import com.serkodesign.tepera.ui.theme.TeperaIconButton
 import com.serkodesign.tepera.ui.theme.TeperaIcons
 import com.serkodesign.tepera.ui.theme.TeperaPalette
+import com.serkodesign.tepera.ui.theme.TeperaRadius
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
 import com.serkodesign.tepera.util.PlanOverlayStore
 import java.time.Duration
@@ -125,7 +127,7 @@ internal fun NextHourCard(
         dark -> Color.White.copy(alpha = 0.07f)
         else -> MaterialTheme.colorScheme.outlineVariant
     }
-    val cardShape = RoundedCornerShape(18.dp)
+    val cardShape = RoundedCornerShape(TeperaRadius.panel)
     val cardBackground = if (dark) {
         Modifier.background(Brush.verticalGradient(listOf(Color(0x4D415247), Color(0x4D131815))), cardShape)
     } else {
@@ -151,8 +153,8 @@ internal fun NextHourCard(
         )
         Column(
             Modifier.fillMaxWidth().clip(cardShape).then(cardBackground).border(1.dp, borderColor, cardShape)
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Лівий блок (частина доби + час) має пріоритет за шириною; права колонка бере залишок і за потреби переноситься.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -191,7 +193,7 @@ internal fun NextHourCard(
                 }
             }
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(panelColor).padding(horizontal = 14.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(TeperaRadius.control)).background(panelColor).padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -323,7 +325,7 @@ private fun WeekBar(label: String, minutes: Double, scale: Double, color: androi
 private fun TodayRow(window: RiskWindowUi, onClick: () -> Unit, supporting: @Composable () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -386,7 +388,7 @@ internal fun ShiftSuggestions(windows: List<RiskWindowUi>, onApply: (String) -> 
     if (withShift.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         withShift.forEach { w ->
-            TeperaCard {
+            TeperaCard(variant = TeperaCardVariant.Action) {
                 Text(
                     formatWindowTime(w.startMinute, w.endMinute), style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

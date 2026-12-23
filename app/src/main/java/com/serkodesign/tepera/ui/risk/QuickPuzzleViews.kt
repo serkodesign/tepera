@@ -44,6 +44,7 @@ import com.serkodesign.tepera.ui.theme.M3Button
 import com.serkodesign.tepera.ui.theme.M3ButtonSize
 import com.serkodesign.tepera.ui.theme.M3ButtonType
 import com.serkodesign.tepera.ui.theme.TeperaButton
+import com.serkodesign.tepera.ui.theme.TeperaRadius
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
 import com.serkodesign.tepera.ui.theme.TeperaButtonSize
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
@@ -239,9 +240,9 @@ private fun SudokuBody(puzzle: QuickPuzzles.Sudoku, onSolved: () -> Unit, onWron
                             modifier = Modifier
                                 .padding(end = if (c == 1) 8.dp else 2.dp)
                                 .size(56.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(TeperaRadius.control))
                                 .background(if (given) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
-                                .then(if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurfaceVariant, RoundedCornerShape(10.dp)) else Modifier)
+                                .then(if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurfaceVariant, RoundedCornerShape(TeperaRadius.control)) else Modifier)
                                 .clickable(enabled = !given, role = Role.Button) { selected = i },
                             contentAlignment = Alignment.Center
                         ) {

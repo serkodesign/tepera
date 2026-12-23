@@ -158,7 +158,7 @@ private fun StepCard(
     val shape = RoundedCornerShape(24.dp)
     Column(
         modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(1.dp, M3Extra.colors.cardStroke, shape).padding(20.dp),
+            .border(1.dp, M3Extra.colors.cardStroke, shape).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(

@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
  * Кольори — токени M3 ([MaterialTheme.colorScheme], [M3Extra]), тож темна тема й настрої працюють без окремих значень.
  */
 
-private val GroupShape = RoundedCornerShape(16.dp)
+private val GroupShape = RoundedCornerShape(TeperaRadius.card)
 
 /** `group label`: Title Medium (16sp, макет 1.3.0) кольору primary, відступ зліва 16dp, зверху 12dp, знизу 4dp. */
 @Composable
@@ -44,7 +44,7 @@ fun M3GroupLabel(text: String, modifier: Modifier = Modifier, top: Dp = 12.dp, b
         text = text,
         style = sectionTitleStyle(),
         color = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier.fillMaxWidth().padding(start = 16.dp, top = top, bottom = bottom).semantics { heading() }
+        modifier = modifier.fillMaxWidth().padding(start = 12.dp, top = top, bottom = bottom).semantics { heading() }
     )
 }
 
@@ -92,7 +92,7 @@ fun M3ListIcon(icon: ImageVector, modifier: Modifier = Modifier) {
 }
 
 /**
- * `v32/ListItem`: від 56dp заввишки, поля 16×8dp, проміжок 12dp. Назва — Body Large onSurface, підпис — Body Medium
+ * `v32/ListItem`: від 56dp заввишки, поля 12×8dp, проміжок 12dp. Назва — Body Large onSurface, підпис — Body Medium
  * onSurfaceVariant, значення праворуч — Body Medium onSurfaceVariant. [trailing] за замовчуванням — шеврон, якщо рядок
  * клікабельний; для перемикача передати власний слот.
  */
@@ -111,7 +111,7 @@ fun M3ListItem(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

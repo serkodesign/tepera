@@ -111,7 +111,7 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
                     ButtonType.TONAL -> setColor(surfaceContainerHighest)
                     ButtonType.OUTLINED, ButtonType.TEXT -> setColor(Color.TRANSPARENT)
                 }
-                cornerRadius = dp(if (isM) 18 else 14).toFloat()
+                cornerRadius = dp(12).toFloat()
                 if (type == ButtonType.OUTLINED) setStroke(dp(1), if (dark) 0x24FFFFFF else actionAccent)
             }
             isClickable = true
@@ -205,7 +205,7 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
     }
 
     /**
-     * `ExitPill` (3.6): `surfaceContainerHigh`, форма 28dp, без обвідки, поля 16dp зверху/знизу й 20dp з боків, проміжки
+     * `ExitPill` (3.6): `surfaceContainerHigh`, форма 24dp, без обвідки, поля 12dp з усіх боків, проміжки
      * 12dp. Голова — іконка 22dp `signal`, заголовок titleMedium, підпис bodyMedium. Кнопки в рядку з проміжком 8dp:
      * `Outlined S` «Ще 5» і `Filled S` «Вийти» — за вмістом у компактній стадії, `weight(1f)` після [ExitPillViews.expand].
      * Плашка завжди темна: створюйте [SoftExitStyle] з `dark = true`.
@@ -213,8 +213,8 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
     fun exitPill(title: String, body: String, moreText: String, leaveText: String, onMore: () -> Unit, onLeave: () -> Unit): ExitPillViews {
         val pill = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply { setColor(surfaceContainerHigh); cornerRadius = dp(28).toFloat() }
-            setPadding(dp(20), dp(16), dp(20), dp(16))
+            background = GradientDrawable().apply { setColor(surfaceContainerHigh); cornerRadius = dp(24).toFloat() }
+            setPadding(dp(12), dp(12), dp(12), dp(12))
         }
         val head = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         head.addView(

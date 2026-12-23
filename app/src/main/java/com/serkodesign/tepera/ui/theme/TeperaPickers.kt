@@ -132,7 +132,7 @@ fun TeperaDatePickerDialog(
     )
     DatePickerDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(TeperaRadius.panel),
         colors = pickerColors,
         confirmButton = {
             com.serkodesign.tepera.util.ProvideAppLocale {

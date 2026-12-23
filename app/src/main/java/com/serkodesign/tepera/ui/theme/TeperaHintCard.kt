@@ -34,14 +34,14 @@ fun TeperaHintCard(
     actions: (@Composable RowScope.() -> Unit)? = null
 ) {
     val accent = MaterialTheme.colorScheme.primary
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(TeperaRadius.panel)
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(accent.copy(alpha = 0.18f))
             .border(1.dp, accent.copy(alpha = 0.65f), shape)
-            .padding(16.dp),
+            .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(

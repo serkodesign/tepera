@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
+import com.serkodesign.tepera.ui.theme.TeperaRadius
 import kotlinx.coroutines.delay
 
 /**
@@ -105,13 +106,13 @@ fun BerserkBlockScreen(
                             letterSpacing = (-0.12).sp, textAlign = TextAlign.Center
                         )
                     }
-                    val cardShape = RoundedCornerShape(26.dp)
+                    val cardShape = RoundedCornerShape(TeperaRadius.panel)
                     Column(
                         Modifier.padding(top = 24.dp).fillMaxWidth()
                             .shadow(20.dp, cardShape, ambientColor = Color(0x80000000), spotColor = Color(0x80000000))
                             .background(Brush.verticalGradient(listOf(Color(0xFF1F2723), Color(0xFF121714))), cardShape)
                             .border(1.dp, Color(0x17FFFFFF), cardShape)
-                            .padding(if (compact) 16.dp else 24.dp),
+                            .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {

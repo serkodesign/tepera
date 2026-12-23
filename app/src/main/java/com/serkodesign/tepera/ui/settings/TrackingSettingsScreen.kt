@@ -275,7 +275,7 @@ private fun SettingCard(
             .clip(RoundedCornerShape(16.dp))
             .background(TeperaPalette.cardTranslucent)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(16.dp),
+            .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(

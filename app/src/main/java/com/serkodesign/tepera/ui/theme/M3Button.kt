@@ -59,7 +59,7 @@ fun M3Button(
     val isDark = LocalTeperaColors.current.isDark
     // Макет «Нове в 1.3.0» (Figma 1233:143): основна дія — зелений градієнт (однаковий в обох темах), білий текст.
     val gradientFill = type == M3ButtonType.Filled && enabled
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(if (size == M3ButtonSize.M) 18.dp else 14.dp)
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(TeperaRadius.control)
     val container: Color = when (type) {
         M3ButtonType.Filled -> if (gradientFill) Color.Transparent else scheme.primary
         M3ButtonType.Tonal -> scheme.surfaceContainerHighest

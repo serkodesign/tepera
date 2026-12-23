@@ -54,6 +54,7 @@ import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.M3Extra
 import com.serkodesign.tepera.ui.theme.TeperaExtraShapes
+import com.serkodesign.tepera.ui.theme.TeperaRadius
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
 import com.serkodesign.tepera.ui.theme.TeperaPalette
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
@@ -96,7 +97,7 @@ private class HeatWeekColors(
     }
 }
 
-private val HeatCardShape = RoundedCornerShape(18.dp)
+private val HeatCardShape = RoundedCornerShape(TeperaRadius.card)
 private val HeatLabelWidth = 22.dp
 
 /**
@@ -125,7 +126,7 @@ fun HeatWeek(
             .background(Brush.verticalGradient(listOf(colors.cardTop, colors.cardBottom)))
             .border(1.dp, colors.line, HeatCardShape)
             .semantics(mergeDescendants = true) { contentDescription = description }
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 13.dp)
+            .padding(12.dp)
     ) {
         Row {
             Column(Modifier.width(HeatLabelWidth)) {

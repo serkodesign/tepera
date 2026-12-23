@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.ui.pattern.PatternUiState
+import com.serkodesign.tepera.ui.theme.TeperaCardVariant
 import com.serkodesign.tepera.ui.theme.TeperaStatsBar
 import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.TeperaChip
@@ -86,7 +87,7 @@ fun DayDetailsSection(
 
     // Без доступу до статистики використання немає ні Online, ні пауз — чесний заклик, як в інших картках.
     if (!hasUsageAccess) {
-        TeperaCard {
+        TeperaCard(variant = TeperaCardVariant.Action) {
             Text(stringResource(R.string.usage_access_prompt_title), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.usage_access_prompt_body), style = MaterialTheme.typography.bodyMedium)
             TeperaButton(

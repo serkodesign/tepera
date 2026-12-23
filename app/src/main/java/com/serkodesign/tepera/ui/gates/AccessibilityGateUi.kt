@@ -17,6 +17,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.serkodesign.tepera.analytics.A11yDisclosureOutcome
 import com.serkodesign.tepera.analytics.AnalyticsEvent
 import com.serkodesign.tepera.analytics.track
+import com.serkodesign.tepera.ui.theme.TeperaCardVariant
 import com.serkodesign.tepera.util.A11yConsentStore
 import com.serkodesign.tepera.util.A11yFeatureState
 import com.serkodesign.tepera.util.GateAccessibility
@@ -69,7 +70,7 @@ fun rememberAccessibilityRequest(onActive: () -> Unit = {}, onAgreed: () -> Unit
 /** Картка на екрані «Застосунки з затримкою»: стан доступу й кнопка. */
 @Composable
 fun AccessibilityGateCard(enabled: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    TeperaCard(modifier = modifier, title = stringResource(R.string.a11y_gate_card_title)) {
+    TeperaCard(modifier = modifier, title = stringResource(R.string.a11y_gate_card_title), variant = TeperaCardVariant.Action) {
         Text(
             text = stringResource(if (enabled) R.string.a11y_gate_card_on else R.string.a11y_gate_card_off),
             style = MaterialTheme.typography.bodyMedium

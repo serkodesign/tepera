@@ -34,13 +34,26 @@ object TeperaExtraShapes {
  * Значення поза шкалою заборонені. Розміри іконок і висоти компонентів сюди не входять.
  */
 /**
- * Варіанти єдиної картки [TeperaCard]: Standard — Статистика/Налаштування/екрани v3; Context — контекстні картки Home;
- * Hero — головні картки Головної v2. Відступ — однаковий з усіх боків.
+ * Радіуси застосунку (рішення власника 23.12.2026, Figma «DS · 1.6.8»). Правило концентричності: вкладений радіус =
+ * зовнішній − відступ. Інших значень для кнопок, полів і карток не вживати.
  */
+object TeperaRadius {
+    /** Кнопки, текстові поля, вкладені панелі, сегмент перемикача (16 − 4). */
+    val control = 12.dp
+    /** Картка без кнопок, група списку, перемикач зовні. */
+    val card = 16.dp
+    /** Діалог і картка з кнопкою: 12 + відступ 12. */
+    val panel = 24.dp
+    /** Шторка знизу, поле пошуку. */
+    val sheet = 28.dp
+    /** Навбар. */
+    val nav = 32.dp
+}
+
+/** Варіанти [TeperaCard]: Standard — картка без кнопок; Action — картка з кнопкою (24 − 12 = 12, радіус кнопки). */
 enum class TeperaCardVariant(val radius: androidx.compose.ui.unit.Dp, val padding: androidx.compose.ui.unit.Dp) {
-    Standard(16.dp, 16.dp),
-    Context(24.dp, 16.dp),
-    Hero(28.dp, 16.dp)
+    Standard(TeperaRadius.card, 12.dp),
+    Action(TeperaRadius.panel, 12.dp)
 }
 
 object TeperaSpacing {
@@ -58,7 +71,7 @@ object TeperaSpacing {
     val screenHorizontal = l
     val betweenCards = m
     val introToContent = l
-    val cardPadding = l
+    val cardPadding = m
     val cardGroups = m
     val blockRows = xs
     val betweenButtons = s

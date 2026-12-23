@@ -1,6 +1,7 @@
 package com.serkodesign.tepera.ui.stats
 
 import android.content.Intent
+import com.serkodesign.tepera.ui.theme.TeperaCardVariant
 import com.serkodesign.tepera.ui.theme.bottomNavClearance
 import android.provider.Settings
 import androidx.compose.ui.unit.sp
@@ -304,7 +305,11 @@ private fun WeeklyTrendCard(
     val hoursFormat = stringResource(R.string.hours_short_format)
     // Figma "App concept" node 210:1880: білий 80%, радіус 16, padding 12, gap 8; заголовок —
     // Golos Text Regular 16sp, line-height 1.3, letter-spacing 0.016, #003926.
-    TeperaCard(title = stringResource(R.string.stats_weekly_trend_title)) {
+    TeperaCard(
+        title = stringResource(R.string.stats_weekly_trend_title),
+        // Без доступу в картці є кнопка, тож радіус картки з дією.
+        variant = if (hasUsageAccess) TeperaCardVariant.Standard else TeperaCardVariant.Action
+    ) {
         if (!hasUsageAccess) {
             Text(stringResource(R.string.usage_access_prompt_title), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.usage_access_prompt_body), style = MaterialTheme.typography.bodyMedium)

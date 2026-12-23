@@ -241,9 +241,9 @@ fun FeedOpeningSettings() {
 private fun DimSetting() {
     val context = LocalContext.current
     var strong by remember { mutableStateOf(PlanOverlayStore.isDimStrong(context)) }
-    // Ті самі поля, проміжок і висота рядка, що в M3ListItem (16×8dp, 12dp між іконкою й текстом, 56dp мінімум), без
+    // Ті самі поля, проміжок і висота рядка, що в M3ListItem (12×8dp, 12dp між іконкою й текстом, 56dp мінімум), без
     // додаткового проміжку між назвою й підписом; ⓘ — праворуч окремим слотом (як шеврон), тож не збільшує висоту тексту.
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             M3ListIcon(TeperaSymbols.PauseCircle)
             Column(Modifier.weight(1f)) {

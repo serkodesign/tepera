@@ -32,6 +32,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.width
+import com.serkodesign.tepera.ui.theme.TeperaCardVariant
+import com.serkodesign.tepera.ui.theme.TeperaRadius
 import com.serkodesign.tepera.ui.tutorial.TutorialOverlay
 import com.serkodesign.tepera.ui.tutorial.TutorialStep
 import com.serkodesign.tepera.ui.tutorial.TutorialTargets
@@ -380,7 +382,7 @@ private val HOME_TUTORIAL = listOf(
 private fun WindowsHeader(onAddWindow: () -> Unit, addModifier: Modifier = Modifier) {
     // Новий стиль (Головна v2): підпис групи — Title Small кольору primary, «+» на склі, як кнопка налаштувань у шапці.
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp),
+        Modifier.fillMaxWidth().padding(start = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -449,7 +451,7 @@ private fun ObservingContent(
     }
     // Цінність одразу: що вже відомо з системної історії, не чекаючи кінця спостереження. Лише власні дані, без оцінок.
     state.historySummary?.let { h ->
-        TeperaCard {
+        TeperaCard(variant = TeperaCardVariant.Action) {
             Text(stringResource(R.string.v3_history_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             Text(
                 stringResource(R.string.v3_history_body, feedDuration(h.avgMinutesPerDay)),
@@ -479,7 +481,7 @@ private fun ObservingContent(
     // Дія без жодних даних: ідея «що зробити замість стрічки» за порою доби (без листа поверх стрічки й нагадувань).
     ObservingIdeaCard()
     // Щойно людина сама створила першу годину (навіть вимкнену), «Не хочеш чекати» більше не потрібна.
-    if ((state.windows + state.disabledWindows).none { it.isManual }) TeperaCard {
+    if ((state.windows + state.disabledWindows).none { it.isManual }) TeperaCard(variant = TeperaCardVariant.Action) {
         // Поки збираються дані, годину можна обрати самому — стрічки працюватимуть у неї вже зараз.
         Text(stringResource(R.string.v3_observing_manual_hint), color = TeperaPalette.textSecondary, fontSize = 14.sp, lineHeight = 20.sp)
         TeperaButton(
@@ -510,7 +512,7 @@ private fun ObservingIdeaCard() {
         shown = setOfNotNull(suggestion?.id)
     }
     val picked = suggestion ?: return
-    TeperaCard {
+    TeperaCard(variant = TeperaCardVariant.Action) {
         Text(stringResource(R.string.v3_observing_idea_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         Text(stringResource(suggestionTextRes(picked.id)), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, lineHeight = 22.sp)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -541,7 +543,7 @@ private fun ObservingHeat(
     HeatWeek(state.dates, state.grid, emptyList(), stringResource(R.string.v3_heat_description))
     state.teaser?.let { t ->
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(TeperaPalette.guessFill).padding(16.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(TeperaRadius.panel)).background(TeperaPalette.guessFill).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
