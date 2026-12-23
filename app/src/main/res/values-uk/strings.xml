@@ -381,7 +381,7 @@
     <string name="a11y_disclosure_sees_label">Що Tepera бачить</string>
     <string name="a11y_disclosure_sees">Лише назву застосунку, який зараз відкритий.</string>
     <string name="a11y_disclosure_not_label">Чого Tepera не бачить і не робить</string>
-    <string name="a11y_disclosure_not">Не читає повідомлення, текст і паролі, нічого не натискає за тебе. Лише повертає на робочий стіл: за кнопкою «Вийти» або в �режимі заземлення.</string>
+    <string name="a11y_disclosure_not">Не читає повідомлення, текст і паролі, нічого не натискає за тебе. Лише повертає на робочий стіл: за кнопкою «Вийти» або в режимі заземлення.</string>
     <string name="a11y_disclosure_data_label">Куди йдуть дані</string>
     <string name="a11y_disclosure_data">Нікуди. Усе лишається на телефоні.</string>
     <string name="a11y_disclosure_footer">Вимкнути можна будь-коли в налаштуваннях Android. Без неї решта Tepera працює.</string>

@@ -264,7 +264,7 @@ UA: Чого Tepera не бачить і не робить
 EN: What Tepera doesn't see or do
 
 ### a11y_disclosure_not
-UA: Не читає повідомлення, текст і паролі, нічого не натискає за тебе. Лише повертає на робочий стіл: за кнопкою «Вийти» або в �режимі заземлення.
+UA: Не читає повідомлення, текст і паролі, нічого не натискає за тебе. Лише повертає на робочий стіл: за кнопкою «Вийти» або в режимі заземлення.
 EN: It does not read messages, text or passwords and taps nothing for you. It only takes you to the home screen: when you tap “Leave”, or in Grounding mode.
 
 ### a11y_disclosure_data_label
