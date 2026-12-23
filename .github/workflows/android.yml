@@ -1,0 +1,85 @@
+# Автозбірка: тести, компіляція production і тестовий APK після кожного push робочої гілки.
+# Релізний ключ сюди не потрапляє: AAB для Play збирається лише на комп'ютері власника.
+name: Збірка
+on:
+  push:
+    branches-ignore: [main]
+    paths-ignore: ['docs/**', 'notes/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  texts:
+    name: Тексти й запобіжник
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash scripts/guard-release-files.test.sh
+      - if: always()
+        run: python3 scripts/check-texts.py
+
+  build:
+    name: Збірка й тести
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # Справжній google-services.json у git не лежить. Для перевірки досить заглушки: звіти про збої з цього APK нікуди не йдуть.
+      - name: Заглушка Firebase
+        run: |
+          key="AIza$(printf '0%.0s' $(seq 35))"
+          cat > app/google-services.json <<JSON
+          {"project_info":{"project_number":"1","project_id":"tepera-ci","storage_bucket":"tepera-ci.appspot.com"},
+           "client":[{"client_info":{"mobilesdk_app_id":"1:1:android:0000000000000000","android_client_info":{"package_name":"com.serkodesign.tepera"}},
+           "oauth_client":[],"api_key":[{"current_key":"$key"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],
+           "configuration_version":"1"}
+          JSON
+
+      # Необов'язково: debug-ключ власника, щоб APK ставився поверх його тестової збірки. Без секрету крок пропускається.
+      - name: Debug-ключ
+        id: key
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p ~/.android && printf '%s' "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Тести й збірка
+        run: |
+          set -o pipefail
+          sh gradlew testBetaDebugUnitTest compileProductionDebugKotlin assembleBetaDebug --stacktrace --continue 2>&1 | tee build.log
+
+      # Помилки компіляції й тестів видно просто на сторінці збірки, без читання журналу.
+      - name: Показати помилки
+        if: failure()
+        run: |
+          grep -E '^e: |^\* What went wrong|^> |FAILED$|error:' build.log | awk '!s[$0]++' | head -9 | sed 's/%/%25/g; s/^/::error::/' || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-reports
+          path: app/build/reports/tests
+          retention-days: 3
+          if-no-files-found: ignore
+
+      # APK викладаємо лише в приватному репо і лише зі своїм ключем: інакше він не стане поверх встановленого.
+      - uses: actions/upload-artifact@v4
+        if: github.event.repository.private && steps.key.outputs.present == 'true'
+        with:
+          name: tepera-beta-debug
+          path: app/build/outputs/apk/beta/debug/*.apk
+          retention-days: 5
