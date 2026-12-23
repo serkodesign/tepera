@@ -66,10 +66,42 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
-      # APK викладаємо лише в приватному репо і лише зі своїм ключем: інакше він не стане поверх встановленого.
-      - uses: actions/upload-artifact@v4
-        if: github.event.repository.private && steps.key.outputs.present == 'true'
+      # Тестовий APK на телефон власника: лише коли в повідомленні останнього коміту є [apk].
+      # APK бачать тільки запрошені у Firebase; у відкритому репо він не викладається.
+      - name: Перевірка секретів
+        if: contains(github.event.head_commit.message, '[apk]')
+        env:
+          APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          HAS_KEY: ${{ steps.key.outputs.present }}
+        run: |
+          bad() { echo "::error::$1"; exit 1; }
+          [ "$HAS_KEY" = true ] || bad "Нема секрету DEBUG_KEYSTORE_B64"
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey >/dev/null 2>&1 || bad "DEBUG_KEYSTORE_B64 не є debug-ключем Android"
+          printf '%s' "$APP_ID" | grep -qE '^1:[0-9]+:android:[0-9a-f]+$' || bad "FIREBASE_APP_ID має вигляд 1:123:android:abc, без пробілів"
+          printf '%s' "$SA" | jq -e '.type == "service_account" and (.private_key | length > 0)' >/dev/null 2>&1 || bad "FIREBASE_SERVICE_ACCOUNT не є повним JSON-ключем сервісного акаунта"
+
+      - uses: actions/setup-node@v4
+        if: contains(github.event.head_commit.message, '[apk]')
         with:
-          name: tepera-beta-debug
-          path: app/build/outputs/apk/beta/debug/*.apk
-          retention-days: 5
+          node-version: 24
+
+      - name: APK у Firebase App Distribution
+        if: contains(github.event.head_commit.message, '[apk]')
+        env:
+          APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077; printf '%s' "$SA" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          { printf '%s\n' "$MESSAGE" | sed 's/ *\[apk\]//' | grep -v '^Co-Authored-By:'; echo "${GITHUB_REF_NAME} · ${GITHUB_SHA::7}"; } > "$RUNNER_TEMP/notes.txt"
+          # Вивід містить тимчасове пряме посилання на APK, а журнал відкритого репо бачать усі: показуємо лише помилки без посилань.
+          if npx --yes firebase-tools@16.0.1 appdistribution:distribute app/build/outputs/apk/beta/debug/*.apk \
+               --app "$APP_ID" --groups owner --release-notes-file "$RUNNER_TEMP/notes.txt" --non-interactive > "$RUNNER_TEMP/fb.log" 2>&1; then
+            echo "::notice::APK надіслано групі owner"
+          else
+            sed -E 's#https?://[^ ]+#[посилання]#g' "$RUNNER_TEMP/fb.log" | grep -iE 'error|fail|denied|not found|invalid' | head -5 | sed 's/^/::error::/'
+            exit 1
+          fi
