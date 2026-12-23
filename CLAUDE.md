@@ -33,18 +33,21 @@ Android-застосунок (Kotlin, Compose), опублікований у Go
   У `main` і з `--force` — лише за згодою.
 - На старті hook друкує `GIT-SYNC`. Якщо гілка позаду origin, запропонуй `git pull` і дочекайся згоди.
 - Чинна гілка — `tepera-1.x-restructured`. Перед роботою прочитай `docs/RESTRUCTURE.md`, після кроку онови його.
+- Після push дивись автозбірку GitHub (`.github/workflows/android.yml`): червона — виправ до наступного кроку.
+  У хмарі Android не збирається, тож там це єдина перевірка компіляції.
 - У кінці скажи окремо, що перевірено на пристрої (яка тема, яка мова), а що лише компіляцією.
-- Нові рішення сюди не дописуй: деталі — у `docs/RESTRUCTURE.md` або коміт. Цей файл міняй, лише коли змінилось правило,
+- Нові рішення сюди не дописуй: рішення, питання й черга — у `notes/BACKLOG.md`, деталі — у `docs/RESTRUCTURE.md` або коміт. Цей файл міняй, лише коли змінилось правило,
   і заміни старе, а не додавай «СКАСОВУЄ». Межа — 150 рядків.
 
 ## Ролі
 Власник — продакт-оунер і дизайн-лід. Рівні рішень: **A** (однозначне за правилами) виправляй сам; **B** (смак, без ризику)
 вирішуй сам і назви у звіті; **C** (список вище, новий токен чи компонент, стратегія) — лише власник.
-Нова функція — `/feature`. Після кожного кроку агент `reviewer`, перед показом результату — `doublecheck`.
+Нова функція — `/feature`, версія для Play — `/release`. Після кожного кроку агент `reviewer`, перед показом результату — `doublecheck`.
 
 ## Збірка
 ```
 sh gradlew testBetaDebugUnitTest compileProductionDebugKotlin assembleBetaDebug   # перевірка після кроку
+python3 scripts/check-texts.py                                                    # символи, en/uk, підстановки
 sh gradlew installBetaDebug                                                       # на телефон
 sh gradlew bundleProductionRelease                                                # AAB для Play
 ```
@@ -107,6 +110,7 @@ sh gradlew bundleProductionRelease                                              
 ## Де що лежить
 | Потрібно | Файл |
 |---|---|
+| Черга, питання до власника, ухвалене | `notes/BACKLOG.md` |
 | Що зроблено в перебудові й що далі | `docs/RESTRUCTURE.md` |
 | Чому так вирішили | `docs/DECISIONS-Tepera.md`, далі `notes/CLAUDE-history.md` |
 | Вимоги (відстають від коду) | `docs/SRS-Tepera-v4.2.md`, чернетка `docs/SRS-Tepera-v5.0-DRAFT.md` |
