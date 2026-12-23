@@ -457,11 +457,8 @@ enum class TeperaButtonType { Primary, Secondary, Tertiary, Filled }
  * 3 типи x enabled/disabled). Використовувати ЗАМІСТЬ ручного стилювання Material3
  * `Button`/`OutlinedButton`/`TextButton` (сталий запит користувача).
  *
- * - [TeperaButtonSize.Big] (108dp): Primary — суцільний #006944, білий текст, радіус 54dp
- *   (disabled — фон #003926); Secondary — рамка 1dp #003926, радіус 24dp. Tertiary у Big макет не
- *   містить — рендериться як Medium-стиль на висоті Big.
- * - [TeperaButtonSize.Medium] (48dp) / [TeperaButtonSize.Small] (32dp): Primary — білий фон, текст
- *   #006944; Secondary — рамка #003926; Tertiary — лише текст #003926, без фону й рамки. Радіус 24dp.
+ * - Primary — зелений градієнт і білий текст; Secondary — контур; Tertiary — лише текст; Filled — тональна.
+ * - Висоти: Big 108dp (лише екран паузи), Medium 48dp (головна дія), Compact 40dp, Small 32dp. Радіус один — 12dp.
  * - Disabled — непрозорість 0.5 на всю кнопку (фон, рамку й текст разом, як у макеті), без кліків.
  * - Ширину задає виклик через [modifier] (макет: 163dp за замовчуванням, у рядках — weight(1f)).
  */
@@ -642,7 +639,7 @@ fun TeperaTimeField(
 ) {
     var showPicker by remember { mutableStateOf(false) }
     val text = "%02d:%02d".format(minute / 60, minute % 60)
-    // Стиль поля "Назва" (TeperaTextField): блок 56dp, радіус 8, заливка inputSurface, підпис 11sp і значення 16sp.
+    // Стиль поля "Назва" (TeperaTextField): блок 56dp, радіус 12, заливка inputSurface, підпис 11sp і значення 16sp.
     val fieldShape = RoundedCornerShape(TeperaRadius.control)
     Box(
         modifier = modifier
@@ -949,7 +946,7 @@ fun TeperaOnboardingTitle(text: String, modifier: Modifier = Modifier) {
 
 /**
  * Єдина картка застосунку (M3 "Filled" без тіні у фірмовому "скляному" виконанні): білий 80%,
- * радіус 16 (M3 large), внутрішній відступ 16 і проміжок 12 між блоками — крок 4/8dp за M3.
+ * радіус 16 (з кнопкою — 24), внутрішній відступ 12 і проміжок 12 між блоками — крок 4/8dp за M3.
  * Заголовок — M3 titleMedium (16sp/24sp Medium, tracking 0.15) шрифтом застосунку, необов'язковий
  * підзаголовок — bodySmall приглушеним кольором. Вміст — колонка, тож блоки самі отримують проміжок.
  *
@@ -1232,7 +1229,7 @@ private fun StatsBarColumn(label: String, value: String) {
 /**
  * Єдиний діалог застосунку (M3 basic dialog у фірмовому виконанні) — ЗАМІСТЬ `AlertDialog` з дефолтною
  * лілово-сірою поверхнею. Контейнер: тональний [TeperaPalette.surfaceBrandLight] (#DCF6ED, на ньому біла
- * Primary-кнопка дизайн-системи читається), радіус 28 (M3 extraLarge), відступ 24, проміжок 16.
+ * Primary-кнопка дизайн-системи читається), радіус 24, відступ 12, проміжок 16.
  * Заголовок — Golos Medium 22/28 #003926, текст — M3 bodyMedium #003926 @85%. Дії — в один рядок на всю
  * ширину: [dismissText] — Secondary (рамка), [confirmText] — Primary; без [dismissText] (інформаційний
  * діалог) — одна широка Primary-кнопка. Кнопки — лише [TeperaButton], без ручного стилювання.

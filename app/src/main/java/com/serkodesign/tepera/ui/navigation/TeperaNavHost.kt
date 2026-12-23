@@ -1,6 +1,7 @@
 package com.serkodesign.tepera.ui.navigation
 
 import androidx.compose.foundation.layout.size
+import com.serkodesign.tepera.ui.theme.TeperaRadius
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -739,7 +740,7 @@ private fun TeperaNavRail(
     onReselected: (String) -> Unit
 ) {
     val isDark = com.serkodesign.tepera.ui.theme.LocalTeperaColors.current.isDark
-    val shape = RoundedCornerShape(32.dp)
+    val shape = RoundedCornerShape(TeperaRadius.nav)
     androidx.compose.foundation.layout.Column(
         modifier = modifier
             .padding(start = 12.dp)
@@ -863,7 +864,7 @@ private fun TeperaBottomNavBar(
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + navigationBarInset)
             .height(66.dp)
-            .clip(RoundedCornerShape(32.dp))
+            .clip(RoundedCornerShape(TeperaRadius.nav))
             // Матове скло: розмите тло + ледь помітне зерно — лише там, де Haze розмиває сам (Android 12L+). На старіших
             // примусовий RenderScript-режим малює суцільну темну пластину, що не оновлюється при прокрутці (Huawei P9,
             // Android 8), тож там — напівпрозоре тло без розмиття: контент ледь просвічує.
@@ -895,7 +896,7 @@ private fun TeperaBottomNavBar(
                         Color.White.copy(alpha = if (isDark) 0.10f else 0.70f)
                     )
                 ),
-                RoundedCornerShape(32.dp)
+                RoundedCornerShape(TeperaRadius.nav)
             )
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically

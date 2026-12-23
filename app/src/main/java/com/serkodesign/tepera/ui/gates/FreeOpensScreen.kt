@@ -21,6 +21,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import com.serkodesign.tepera.ui.theme.TeperaActionAccent
+import com.serkodesign.tepera.ui.theme.TeperaCard
+import com.serkodesign.tepera.ui.theme.TeperaCardVariant
 import com.serkodesign.tepera.ui.theme.TeperaGreenGradient
 import com.serkodesign.tepera.ui.theme.TeperaSelectedGreen
 import androidx.compose.material3.FilterChip
@@ -138,9 +140,9 @@ private fun MainSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
 @Composable
 private fun CountCard(perDay: Int, onSet: (Int) -> Unit, onInput: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    M3ListGroup {
+    TeperaCard(variant = TeperaCardVariant.Action) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

@@ -142,7 +142,7 @@ private fun SchulteBody(puzzle: QuickPuzzles.Schulte, onSolved: () -> Unit) {
                         Box(
                             modifier = Modifier
                                 .size(72.dp)
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(RoundedCornerShape(TeperaRadius.control))
                                 .background(if (done) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f))
                                 .clickable(role = Role.Button) {
                                     // Хибний дотик мовчки ігнорується: штрафу й червоного немає.

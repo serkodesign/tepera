@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 
 private val GroupShape = RoundedCornerShape(TeperaRadius.card)
 
-/** `group label`: Title Medium (16sp, макет 1.3.0) кольору primary, відступ зліва 16dp, зверху 12dp, знизу 4dp. */
+/** `group label`: Title Medium (16sp, макет 1.3.0) кольору primary, відступ зліва 12dp, зверху 12dp, знизу 4dp. */
 @Composable
 fun M3GroupLabel(text: String, modifier: Modifier = Modifier, top: Dp = 12.dp, bottom: Dp = 8.dp) {
     Text(

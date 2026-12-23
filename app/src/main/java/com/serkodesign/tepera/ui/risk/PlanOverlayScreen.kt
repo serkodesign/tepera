@@ -306,7 +306,7 @@ private fun WatchingStep(
             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium
         )
     }
-    // Як у 3.5: Filled M «Вийти» на всю ширину, під нею Text S на всю ширину.
+    // «Вийти» (Primary) на всю ширину, під нею текстова (Tertiary) на всю ширину.
     Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.s), modifier = Modifier.fillMaxWidth()) {
         TeperaButton(stringResource(R.string.v3_watch_leave), onLeave, Modifier.fillMaxWidth())
         TeperaButton(stringResource(R.string.v3_overlay_open_five), onOpenFive, Modifier.fillMaxWidth(), type = TeperaButtonType.Tertiary)

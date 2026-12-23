@@ -303,7 +303,7 @@ private fun WeeklyTrendCard(
     onOpenUsageAccessSettings: () -> Unit
 ) {
     val hoursFormat = stringResource(R.string.hours_short_format)
-    // Figma "App concept" node 210:1880: білий 80%, радіус 16, padding 12, gap 8; заголовок —
+    // Figma "App concept" node 210:1880: білий 80%, gap 8 (радіус і відступ — TeperaCardVariant); заголовок —
     // Golos Text Regular 16sp, line-height 1.3, letter-spacing 0.016, #003926.
     TeperaCard(
         title = stringResource(R.string.stats_weekly_trend_title),

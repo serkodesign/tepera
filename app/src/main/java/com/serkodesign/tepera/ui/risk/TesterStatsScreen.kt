@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.serkodesign.tepera.BuildConfig
+import com.serkodesign.tepera.ui.theme.TeperaCardVariant
 import com.serkodesign.tepera.util.PlanOverlayStore
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
@@ -135,7 +136,7 @@ fun TesterStatsScreen(onBack: () -> Unit, onOpenTools: () -> Unit, onRestartOnbo
 @Composable
 private fun PreviewWindowsCard() {
     val context = LocalContext.current
-    TeperaCard(title = stringResource(R.string.preview_title)) {
+    TeperaCard(title = stringResource(R.string.preview_title), variant = TeperaCardVariant.Action) {
         Text(stringResource(R.string.preview_hint), style = MaterialTheme.typography.bodyMedium)
         fun sheet(kind: String) {
             runCatching {
@@ -173,7 +174,7 @@ private fun PreviewWindowsCard() {
 private fun BerserkTestCard() {
     val context = LocalContext.current
     var summary by remember { mutableStateOf(berserkSummary(context)) }
-    TeperaCard(title = stringResource(R.string.berserk_test_title)) {
+    TeperaCard(title = stringResource(R.string.berserk_test_title), variant = TeperaCardVariant.Action) {
         Text(summary, style = MaterialTheme.typography.bodyMedium)
         TeperaButton(
             text = stringResource(R.string.berserk_test_fast),

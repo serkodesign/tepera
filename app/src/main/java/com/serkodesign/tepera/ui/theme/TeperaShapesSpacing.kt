@@ -18,8 +18,8 @@ val TeperaShapesM3 = Shapes(
 )
 
 /**
- * Форми поза шкалою M3. Правило: картки 16dp (`large`); шторки 28dp лише зверху ([sheetTop]); плашка виходу
- * 28dp (`extraLarge`); кнопки, чипи, бейджі — [full]; snackbar 4dp (`extraSmall`); клітинки хітмапи 2dp ([heatCell]).
+ * Форми поза шкалою M3. Радіуси кнопок, полів і карток — [TeperaRadius]. Шторки 28dp лише зверху
+ * ([sheetTop]); бейджі — [full]; snackbar 4dp (`extraSmall`); клітинки хітмапи 2dp ([heatCell]).
  */
 object TeperaExtraShapes {
     val largeIncreased = RoundedCornerShape(20.dp)
@@ -29,10 +29,6 @@ object TeperaExtraShapes {
     val heatCell = RoundedCornerShape(2.dp)
 }
 
-/**
- * Дизайн-система v3.1: шкала відступів (розділ 2.5 плану) — 2, 4, 8, 12, 16, 20, 24, 32, 40 dp.
- * Значення поза шкалою заборонені. Розміри іконок і висоти компонентів сюди не входять.
- */
 /**
  * Радіуси застосунку (рішення власника 23.12.2026, Figma «DS · 1.6.8»). Правило концентричності: вкладений радіус =
  * зовнішній − відступ. Інших значень для кнопок, полів і карток не вживати.
@@ -56,6 +52,10 @@ enum class TeperaCardVariant(val radius: androidx.compose.ui.unit.Dp, val paddin
     Action(TeperaRadius.panel, 12.dp)
 }
 
+/**
+ * Дизайн-система v3.1: шкала відступів (розділ 2.5 плану) — 2, 4, 8, 12, 16, 20, 24, 32, 40 dp.
+ * Значення поза шкалою заборонені. Розміри іконок і висоти компонентів сюди не входять.
+ */
 object TeperaSpacing {
     val xxs = 2.dp
     val xs = 4.dp

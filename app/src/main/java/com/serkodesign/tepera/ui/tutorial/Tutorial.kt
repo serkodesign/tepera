@@ -52,6 +52,7 @@ import com.serkodesign.tepera.R
 import com.serkodesign.tepera.ui.theme.M3Extra
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
+import com.serkodesign.tepera.ui.theme.TeperaRadius
 import com.serkodesign.tepera.ui.theme.bottomNavClearance
 import kotlin.math.roundToInt
 
@@ -155,7 +156,7 @@ fun TutorialOverlay(
 private fun StepCard(
     step: TutorialStep, index: Int, total: Int, modifier: Modifier, onNext: () -> Unit, onSkip: () -> Unit
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(TeperaRadius.panel)
     Column(
         modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(1.dp, M3Extra.colors.cardStroke, shape).padding(12.dp),

@@ -84,21 +84,21 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
 
     /**
      * Кнопка в стилі «1.3.0» (Figma 1233:143), той самий вигляд, що `TeperaButton` у Compose: основна — зелений градієнт
-     * і білий текст, вторинна/текстова — м'ятна на темному й темно-зелена на світлому. S — 40dp і радіус 14,
-     * M — 48dp, радіус 12 в обох; текст S — 14/20, M — 16/24.
+     * і білий текст, вторинна/текстова — м'ятна на темному й темно-зелена на світлому. S — 40dp,
+     * M — 48dp; радіус 12 і текст 14/20 в обох.
      */
     fun button(type: ButtonType, size: ButtonSize, label: String, onClick: () -> Unit, heightDp: Int? = null): TextView {
         val isM = size == ButtonSize.M
         // Text-кнопка без фону: висота 48dp (мінімальна ціль дотику M3) невидима, але дає зручне натискання.
         val height = dp(heightDp ?: if (isM) 48 else if (type == ButtonType.TEXT) 48 else 40)
-        val horizontal = dp(if (isM) 24 else if (type == ButtonType.TEXT) 12 else 16)
+        val horizontal = dp(if (!isM && type == ButtonType.TEXT) 12 else 16)
         val content = when (type) {
             ButtonType.FILLED -> Color.WHITE
             ButtonType.TONAL -> onSurface
             ButtonType.OUTLINED, ButtonType.TEXT -> actionAccent
         }
         val weight = if (type == ButtonType.FILLED) 600 else 500
-        return text(label, if (isM) 16f else 14f, if (isM) 24f else 20f, weight, 0f, content).apply {
+        return text(label, 14f, 20f, weight, 0f, content).apply {
             gravity = Gravity.CENTER
             minHeight = height
             setPadding(horizontal, 0, horizontal, 0)
