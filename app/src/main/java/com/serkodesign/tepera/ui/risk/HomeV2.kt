@@ -118,7 +118,9 @@ internal fun NextHourCard(
     val dark = LocalTeperaColors.current.isDark
     val labelColor = if (dark) Color(0xFFA3AAA5) else MaterialTheme.colorScheme.onSurfaceVariant
     val textColor = if (dark) Color.White else MaterialTheme.colorScheme.onSurface
-    val accent = if (dark) Color(0xFFF2C744) else M3Extra.colors.signalVivid
+    // «Година скролінгу»: графіка — signalVivid, текст — signal (контраст 6,5 на білому).
+    val accent = M3Extra.colors.signalVivid
+    val accentText = M3Extra.colors.signal
     val dividerColor = if (dark) Color(0xFF1F4A2E) else MaterialTheme.colorScheme.outlineVariant
     val panelColor = textColor.copy(alpha = 0.04f)
     val borderColor = when {
@@ -181,7 +183,7 @@ internal fun NextHourCard(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(Modifier.size(7.dp).clip(CircleShape).background(accent))
-                                Text(stringResource(R.string.v2_when_now), style = hourTextStyle(13, 16, FontWeight.Medium), color = accent)
+                                Text(stringResource(R.string.v2_when_now), style = hourTextStyle(13, 16, FontWeight.Medium), color = accentText)
                             }
                         } else {
                             Text(

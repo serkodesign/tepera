@@ -234,7 +234,7 @@ fun NavChevron(modifier: Modifier = Modifier) {
 fun teperaSwitchColors() = SwitchDefaults.colors(
     // «Світанок»: світлий персиковий трек (акцент) і темний движок для чіткого контрасту; решта — як було.
     // Макет «Нове в 1.3.0»: зелений трек (середина градієнта #27CC74→#14A657; M3-трек не вміє градієнт) і білий кружок.
-    checkedTrackColor = Color(0xFF1FB866),
+    checkedTrackColor = M3Palette.feedGreen,
     checkedThumbColor = Color.White,
     checkedBorderColor = Color.Transparent,
     // Темна тема: без сірої заливки вимкненого треку — лише контур і кружок.

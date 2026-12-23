@@ -125,30 +125,14 @@ object TeperaPalette {
     // САМЕ для значень часу, за дизайном фрейму.
     val timeChipText: Color @Composable @ReadOnlyComposable get() = themed(Color(0xFF006944)) { brand }
 
-    // Тепловий патерн доби, редизайн за Figma "App concept" (k6s4prQ9oK9x2uUvzHRghR, node
-    // 154:287, "Day usage") — дискретні кошики хвилин/годину замість неперервної альфа-шкали
-    // попередньої версії (яка перевикористовувала onlineCard, інший відтінок). Точний бурштиновий
-    // з фрейму, НЕ той самий колір, що onlineCard (#FF9162) — свідомо інший, за дизайном.
-    val heatmapAmber = Color(0xFFE69D00)
-    // За прямим запитом користувача кошик "0-15" — окремий колір (не найсвітліша альфа amber
-    // з макета), непрозорість 100%.
-    val heatmapLowBucket = Color(0xFFC3C3C3)
-    /** Кошик "0-1 хв": у темній темі #FFFFFF @8%, інакше @see heatmapLowBucket. */
+    /** Кошик "0-1 хв" — той самий порожній тон, що в тепловій карті тижня (`HeatWeek`). */
     val heatmapEmptyBucket: Color @Composable @ReadOnlyComposable get() =
-        LocalTeperaColors.current.let { if (it.isDark) Color(0x14FFFFFF) else heatmapLowBucket }
+        if (LocalTeperaColors.current.isDark) Color(0x0DFFFFFF) else Color(0x0F003926)
     /**
-     * Кошики 1-15 / 15-30 / 30-45 / 45-60 хв. Світла тема — бурштин з альфою (як у макеті). Темна — суцільні кольори:
-     * напівпрозорий бурштин на сірій картці давав брудно-оливкові відтінки; тепер шкала — один жовтий відтінок (тон Online)
-     * від темного бурштину до яскравого #FFD21F, на тлі порожнього кошика #FFFFFF @8%.
+     * Кошики 1-15 / 15-30 / 30-45 / 45-60 хв. Усі теплові карти зелені (рішення власника 23.12.2026): один колір із різною
+     * прозорістю, ті самі рівні 1, 3, 4, 5, що в `HeatWeek`. Раніше — бурштин у світлій темі й кремовий у темній.
      */
-    val heatmapRamp: List<Color> @Composable @ReadOnlyComposable get() =
-        if (LocalTeperaColors.current.isDark) {
-            // За запитом власника: один колір із різною прозорістю (щільність часу за годину). Кремовий акцент
-            // темної теми, а не жовтий: жовтий із низькою альфою на фіолетовій картці давав брудний коричнево-оливковий.
-            listOf(0.3f, 0.5f, 0.75f, 1f).map { Color(0xFFFEFFEF).copy(alpha = it) }
-        } else {
-            listOf(0.15f, 0.45f, 0.7f, 1f).map { heatmapAmber.copy(alpha = it) }
-        }
+    val heatmapRamp: List<Color> = listOf(0.34f, 0.66f, 0.83f, 0.96f).map { M3Palette.feedGreen.copy(alpha = it) }
     val heatmapNoDataFill: Color @Composable @ReadOnlyComposable get() = themed(Color(0xFFF0F3F4)) { if (isDark) chipFill else Color(0xFFF0F3F4) }
     val heatmapNoDataBorder: Color @Composable @ReadOnlyComposable get() = themed(Color(0xFFD4DADD)) { if (isDark) textSecondary.copy(alpha = 0.3f) else Color(0xFFD4DADD) }
 

@@ -50,6 +50,7 @@ import com.serkodesign.tepera.domain.risk.DayType
 import com.serkodesign.tepera.domain.risk.HeatGrid
 import com.serkodesign.tepera.domain.risk.PartOfDay
 import com.serkodesign.tepera.ui.theme.LocalTeperaColors
+import com.serkodesign.tepera.ui.theme.M3Palette
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.M3Extra
@@ -84,15 +85,15 @@ private class HeatWeekColors(
     fun feed(level: Int): Color = if (level <= 0) empty else FEED.copy(alpha = FEED_ALPHAS[(level - 1).coerceAtMost(4)])
 
     companion object {
-        private val FEED = Color(0xFF1FB866)
+        private val FEED = M3Palette.feedGreen
         private val FEED_ALPHAS = floatArrayOf(0.34f, 0.50f, 0.66f, 0.83f, 0.96f)
         val DARK = HeatWeekColors(
             cardTop = Color(0xFF171D19), cardBottom = Color(0xFF0F1311), line = Color.White.copy(alpha = 0.10f),
-            text = Color(0xFFC3C7C8), empty = Color.White.copy(alpha = 0.05f), hour = Color(0xFFF2C744)
+            text = Color(0xFFC3C7C8), empty = Color.White.copy(alpha = 0.05f), hour = M3Palette.ExtraDark.signalVivid
         )
         val LIGHT = HeatWeekColors(
             cardTop = Color.White, cardBottom = Color(0xFFF7F6F4), line = Color(0xFF1A1C1C).copy(alpha = 0.08f),
-            text = Color(0xFF434749), empty = Color(0xFF003926).copy(alpha = 0.06f), hour = Color(0xFFE69D00)
+            text = Color(0xFF434749), empty = Color(0xFF003926).copy(alpha = 0.06f), hour = M3Palette.ExtraLight.signalVivid
         )
     }
 }

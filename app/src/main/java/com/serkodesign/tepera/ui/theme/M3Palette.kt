@@ -69,13 +69,16 @@ object M3Palette {
         val scrim = Color(0xFF000000)
     }
 
+    /** Зелень теплових карт і увімкненого перемикача; рівні карт — через прозорість. */
+    val feedGreen = Color(0xFF1FB866)
+
     /** Ролі Tepera поза M3 → [TeperaExtraColors] (розділ 2.2 плану). */
     object ExtraLight {
         val signal = Color(0xFF805600)
         val onSignal = Color(0xFFFFFFFF)
         val signalContainer = Color(0xFFFFDDB0)
         val onSignalContainer = Color(0xFF614000)
-        val signalVivid = Color(0xFFE69D00)
+        val signalVivid = Color(0xFFB87500) // «година скролінгу», графіка: контраст 3,8 на білому (було #E69D00, 2,3)
         val inverseSignal = Color(0xFFFFBA47)
         val card = Color(0xFFFFFFFF)
         val cardStroke = Color(0xFFFFFFFF)
@@ -103,11 +106,11 @@ object M3Palette {
     }
 
     object ExtraDark {
-        val signal = Color(0xFFFFBA47)
+        val signal = Color(0xFFF2C744)
         val onSignal = Color(0xFF442B00)
         val signalContainer = Color(0xFF614000)
         val onSignalContainer = Color(0xFFFFDDB0)
-        val signalVivid = Color(0xFFFFBA47)
+        val signalVivid = Color(0xFFF2C744)
         val inverseSignal = Color(0xFF805600)
         val card = Color(0xFF292A2B)
         val cardStroke = Color(0x14FFFFFF) // 8%

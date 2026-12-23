@@ -197,7 +197,7 @@ private fun HeatGridRows(hourlyMinutes: List<Int>?) {
 
 /**
  * Абсолютні кошики хвилин/годину — 0-1/1-15/15-30/30-45/45-60. Колишній кошик "0-15" за
- * запитом користувача розділено: рівно 0 хв — нейтральний сірий, 1-14 хв — амбер 15%.
+ * запитом користувача розділено: рівно 0 хв — порожній тон, 1-14 хв — найсвітліша зелень.
  */
 private fun heatBucketColor(minutes: Int, empty: Color, ramp: List<Color>): Color = when {
     minutes < 1 -> empty
