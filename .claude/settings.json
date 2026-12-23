@@ -1,9 +1,29 @@
 {
+  "permissions": {
+    "ask": [
+      "Edit(AndroidManifest.xml)",
+      "Edit(gate_accessibility_service.xml)",
+      "Edit(key.properties)",
+      "Edit(*.jks)",
+      "Edit(*.keystore)",
+      "Edit(google-services.json)",
+      "Read(key.properties)",
+      "Read(/keystore/**)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
           { "type": "command", "command": "bash scripts/session-sync.sh" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/guard-release-files.sh\"", "timeout": 10 }
         ]
       }
     ]
