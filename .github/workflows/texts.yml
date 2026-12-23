@@ -1,0 +1,19 @@
+# Швидка перевірка після кожного push, зокрема змін лише в документах.
+name: Тексти
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  texts:
+    name: Тексти й запобіжник
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash scripts/guard-release-files.test.sh
+      - if: always()
+        run: python3 scripts/check-texts.py

@@ -84,6 +84,64 @@ b ask  'sed по міграціях'         "sed -i 's/a/b/' app/src/main/java/
 b pass 'пошук у політиці'         'grep -n x docs/privacy-policy.md 2>/dev/null'
 b pass 'git log'                  'git log --oneline -5 && git branch -a && git branch --show-current'
 b pass 'новий тег'                'git tag v1.6.9 && git push origin v1.6.9'
+# Обходи, знайдені незалежною перевіркою 23.12.2026.
+b ask  'другий push у рядку'      'git push origin feature && git push origin main'
+b ask  'reset з другого рядка'    'git status\ngit reset --hard HEAD~1'
+b ask  'branch -D, другий рядок'  'git fetch\ngit branch -D old'
+b ask  'clean, другий рядок'      'git status\ngit clean -fd'
+b ask  'злиття у два рядки'       'git checkout main\ngit merge feature'
+b ask  'main не в кінці'          'git push origin main\ngit status'
+b ask  'лапки одинарні'           "git push origin 'main'"
+b ask  'лапки подвійні'           'git push origin \"HEAD:main\"'
+b ask  'плюс у лапках'            'git push origin \"+feature\"'
+b ask  'main у лапках'            'git checkout \"main\" && git merge feature'
+b ask  'refs/heads/main'          'git push origin HEAD:refs/heads/main'
+b ask  'git -C'                   'git -C /x/tepera push origin main'
+b ask  'adb shell у лапках'       'adb shell \"pm clear com.serkodesign.tepera\"'
+b ask  'gh -R'                    'gh -R serkodesign/tepera pr merge 5'
+b ask  'cd і sed'                 'cd docs && sed -i s/a/b/ privacy-policy.md'
+b ask  'cd у data/local'          'cd app/src/main/java/com/serkodesign/tepera/data/local && sed -i s/a/b/ Migrations.kt'
+b ask  'rm -rf docs'              'rm -rf docs'
+b ask  'git rm -r docs'           'git rm -r docs'
+b ask  'mv docs'                  'mv docs site'
+b ask  'sed по масці'             'sed -i s/a/b/ docs/*.md'
+b ask  'sed --in-place'           'sed --in-place s/a/b/ docs/privacy-policy.md'
+b ask  'curl -o'                  'curl -o docs/index.html https://x'
+b ask  'git apply'                'git apply /tmp/x.patch'
+b ask  'checkout -f'              'git checkout -f'
+b ask  'restore :/'               'git restore :/'
+b ask  'checkout HEAD -- .'       'git checkout HEAD -- .'
+b ask  'branch -f main'           'git branch -f main HEAD'
+b ask  'fetch у main'             'git fetch . feature:main'
+b ask  'python heredoc'           "python3 - <<'X'\nopen('docs/CNAME','w')\nX"
+e ask  'правила CLAUDE.md'        '/x/CLAUDE.md' a b
+e ask  'служба'                   '/x/app/src/full/java/com/serkodesign/tepera/gates/GateAccessibilityService.kt' a b
+e ask  'пошкоджений символ'       '/x/app/src/main/res/values-uk/strings.xml' "в "$'\357\277\275'"режимі" 'в режимі'
+T=$(mktemp -d); mkdir -p "$T/values-uk"
+printf '<string name="a11y_disclosure_data">Nowhere at all</string>\n<string name="home">Home</string>\n' > "$T/values-uk/strings.xml"
+printf 'targetSdk = 36\nversionCode = 73\nimplementation("a:b:1.0")\n' > "$T/build.gradle.kts"
+e ask  'розкриття без ключа'      "$T/values-uk/strings.xml" 'Nowhere at' 'Somewhere'
+e pass 'інший рядок без ключа'    "$T/values-uk/strings.xml" 'Home' 'Start'
+e ask  'SDK коротко'              "$T/build.gradle.kts" '= 36' '= 37'
+e ask  'залежність коротко'       "$T/build.gradle.kts" 'a:b:1.0' 'a:b:1.1'
+e pass 'versionCode коротко'      "$T/build.gradle.kts" '= 73' '= 74'
+rm -rf "$T"
+# Звичайна робота не має зупинятись.
+b pass 'коміт про reset'          'git commit -m \"Прибрано git reset --hard з інструкцій\"'
+b pass 'коміт про push main'      "git add -u && git commit -m 'не робити git push origin main'"
+b pass 'коміт через heredoc'      "git commit -F - <<'EOF'\nПравки strings.xml і AndroidManifest.xml\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF"
+b pass 'коміт через cat heredoc'  "git add -u && git commit -m \\\"\$(cat <<'EOF'\nstrings.xml > git push origin main\nEOF\n)\\\" && git push"
+b ask  'push main після heredoc'  "git commit -F - <<'EOF'\nтекст\nEOF\ngit push origin main"
+b pass 'restore --staged'         'git restore --staged .'
+b pass 'branch -d'                'git branch -d merged'
+b pass 'копія політики назовні'   'cp docs/privacy-policy.md /tmp/p.md'
+b pass 'git show у файл'          'git show HEAD:docs/privacy-policy.md > /tmp/p.md'
+b pass 'grep маніфесту у файл'    'grep x app/src/main/AndroidManifest.xml > /tmp/o'
+b pass 'перевірка текстів'        'python3 scripts/check-texts.py && bash scripts/ds-audit.sh | head -40'
+b pass 'rm чернетки'              'rm -f /tmp/x.md app/build/tmp.txt'
+b pass 'sed по Kotlin'            "sed -i '' 's/a/b/' app/src/main/java/com/serkodesign/tepera/ui/home/HomeV2.kt"
+b pass 'нова гілка від main'      'git fetch origin main && git switch -c ds/x origin/main'
+b pass 'гілка зі словом main'     'git push -u origin fix/main-screen'
 if [ "$(git branch --show-current 2>/dev/null)" != main ]; then
   b pass 'push робочої гілки'     'git commit -m \"main fix\" && git push -u origin tepera-1.x-restructured'
   b pass 'звичайний push'         'git push 2>&1 | tail -2'

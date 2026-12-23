@@ -13,16 +13,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  texts:
-    name: Тексти й запобіжник
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-      - run: bash scripts/guard-release-files.test.sh
-      - if: always()
-        run: python3 scripts/check-texts.py
-
   build:
     name: Збірка й тести
     runs-on: ubuntu-latest
