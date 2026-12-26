@@ -21,7 +21,7 @@ class SoftExitSession(
     // Коротке відкриття; після розв'язаної задачки стає звичайною сесією.
     var reply: Boolean = false,
     var refunded: Boolean = false,
-    /** Скільки з [startedAt] людина була поза стрічкою (виходила й повернулась у ту саму сесію). */
+    /** Скільки з [startedAt] людина була поза стрічкою (виходила й повернулась у ту саму сесію або блокувала екран). */
     var awayMillis: Long = 0L
 ) {
     /** Перша плашка короткого відкриття без затемнення; остання — із затемненням і дорогою до задачки. */
@@ -48,7 +48,8 @@ class SoftExitSession(
 
     fun isOnTime(nowMillis: Long) = SoftExitTiming.isOnTime(deadline, nowMillis)
 
-    fun minutesSinceStart(nowMillis: Long) = (inFeedMillis(nowMillis) / 60_000.0).roundToInt().coerceAtLeast(1)
+    /** Для плашки «N хв минуло»: разом із перервами, бо строк сесії вони не зсувають. */
+    fun minutesSinceStart(nowMillis: Long) = ((nowMillis - startedAt) / 60_000.0).roundToInt().coerceAtLeast(1)
 
     /** Перші секунди після старту йде перехід листа плану → стрічка: проміжні вікна виходом не вважаємо. */
     fun justStarted(nowMillis: Long) = nowMillis - startedAt < START_GRACE_MILLIS

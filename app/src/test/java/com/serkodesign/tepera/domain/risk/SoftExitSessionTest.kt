@@ -166,7 +166,8 @@ class SoftExitSessionTest {
         val back = left + 9 * min
         s.awayMillis = SoftExitSession.awayAfterReturn(0L, left, back)
         assertEquals(3 * min + 5 * sec, s.inFeedMillis(back + 5 * sec))
-        assertEquals(3, s.minutesSinceStart(back + 5 * sec))
+        // Плашка каже, скільки минуло від старту: інакше незрозуміло, чому «5 хв» уже скінчились.
+        assertEquals(12, s.minutesSinceStart(back + 5 * sec))
         assertEquals(9 * min, SoftExitSession.awayAfterReturn(9 * min, 0L, back))
         s.becomeRegular(back)
         assertEquals(min, s.inFeedMillis(back + min))

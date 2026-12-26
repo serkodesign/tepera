@@ -45,6 +45,11 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
         }
     }
 
+    init {
+        // Розширена темна тема Android 10+ могла б висвітлити чорне: кольори тут уже остаточні.
+        if (android.os.Build.VERSION.SDK_INT >= 29) isForceDarkAllowed = false
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         post(tick)

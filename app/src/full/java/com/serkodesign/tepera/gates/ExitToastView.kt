@@ -36,6 +36,8 @@ internal class ExitToastView(
     private val textWidth: Float
 
     init {
+        // Розширена темна тема Android 10+ могла б висвітлити чорне: кольори тут уже остаточні.
+        if (android.os.Build.VERSION.SDK_INT >= 29) isForceDarkAllowed = false
         contentDescription = "$title. $time. $subtitle"
         val fixed = INSET + capsuleWidth + GAP + END + 2 * SCREEN_MARGIN
         val room = (resources.displayMetrics.widthPixels / density - fixed).coerceAtLeast(MIN_TEXT)

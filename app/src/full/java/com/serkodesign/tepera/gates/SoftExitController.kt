@@ -74,6 +74,9 @@ class SoftExitController(private val service: AccessibilityService) {
     private val powerManager = service.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
     private val keyguardManager = service.getSystemService(android.content.Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
     private var hiddenWhileLocked = false
+
+    /** Коли екран заблокували під час сесії; 0 — не заблоковано. Час під блокуванням не є часом у стрічці. */
+    private var lockedAtMillis = 0L
     private var reminderWaitsForUnlock = false
 
     /** Строк короткого відкриття настав під відкритою шторкою: нагадування чекає, поки її закриють. */
@@ -126,6 +129,7 @@ class SoftExitController(private val service: AccessibilityService) {
         handler.removeCallbacks(hideToast)
         hideToast.run()
         if (session == null) return
+        if (lockedAtMillis == 0L) lockedAtMillis = System.currentTimeMillis()
         handler.removeCallbacks(restoreAfterSystemSurface)
         if (dimView != null || pillView != null || timerView != null) {
             setOverlayVisible(false)
@@ -135,7 +139,8 @@ class SoftExitController(private val service: AccessibilityService) {
 
     private fun onScreenMaybeUsable() {
         if (!screenUsable()) return
-        val s = session ?: run { hiddenWhileLocked = false; reminderWaitsForUnlock = false; return }
+        val s = session ?: run { hiddenWhileLocked = false; reminderWaitsForUnlock = false; lockedAtMillis = 0L; return }
+        if (addLockBreak(s)) persist(s, suspendedAtMillis = 0L)
         if (!hiddenWhileLocked && !reminderWaitsForUnlock) return
         val fg = foregroundCheck?.invoke()
         // Після розблокування людина вже не в стрічці сесії — сесію завершуємо, оверлей не повертаємо.
@@ -155,6 +160,15 @@ class SoftExitController(private val service: AccessibilityService) {
             setOverlayVisible(true)
         }
     }
+
+    /** Додає до перерв час від блокування екрана. `true` — було що додати. */
+    private fun addLockBreak(s: SoftExitSession): Boolean {
+        if (lockedAtMillis == 0L) return false
+        s.awayMillis = SoftExitSession.awayAfterReturn(s.awayMillis, lockedAtMillis, System.currentTimeMillis())
+        lockedAtMillis = 0L
+        return true
+    }
+
     private val onStrong = Runnable { strengthenDim() }
 
     /** Плашку «2 хв минуло» лишили без відповіді на хвилину: вважаємо, що додаткову хвилину використано. */
@@ -215,6 +229,7 @@ class SoftExitController(private val service: AccessibilityService) {
     private fun suspend() {
         val s = session ?: return
         if (previewActive) return finish(onTime = false)
+        addLockBreak(s)
         if (s.reply) {
             refundIfEarly(s)
         } else if (!s.onTimeCounted && isOnTime(s)) {
@@ -680,6 +695,8 @@ class SoftExitController(private val service: AccessibilityService) {
 
     /** Скільки людина була в стрічці й скільки собі дала; для короткого відкриття — що воно не рахується. */
     private fun showToast(onTime: Boolean, elapsedMillis: Long, subtitle: String) {
+        // Вихід помічаємо із затримкою: екран могли вже заблокувати.
+        if (!screenUsable()) return
         removeView(toastView)
         val view = ExitToastView(
             service, SoftExitStyle(service, dark = true), EdgeTimerRules.elapsed(elapsedMillis),
