@@ -40,7 +40,11 @@ jobs:
             echo "present=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # ANDROID_USER_HOME обов'язковий: на GitHub задано XDG_CONFIG_HOME, і Gradle шукає debug-ключ там, а не в ~/.android. Не знайшовши,
+      # створює новий, і кожен APK виходить з іншим підписом.
       - name: Тести й збірка
+        env:
+          ANDROID_USER_HOME: /home/runner/.android
         run: |
           set -o pipefail
           sh gradlew testBetaDebugUnitTest compileProductionDebugKotlin assembleBetaDebug --stacktrace --continue 2>&1 | tee build.log
@@ -84,7 +88,7 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           got=$("$tools/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
           want=$(keytool -exportcert -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | sha256sum | cut -d' ' -f1)
-          [ -n "$got" ] && [ "$got" = "$want" ] || { echo "::error::APK підписано не тим ключем: він не стане поверх попереднього"; exit 1; }
+          [ -n "$got" ] && [ "$got" = "$want" ] || { echo "::error::APK підписано не тим ключем (${got::16} замість ${want::16}): він не стане поверх попереднього"; exit 1; }
           meta=app/build/outputs/apk/beta/debug/output-metadata.json
           name=$(jq -r '"\(.applicationId)-\(.elements[0].versionName)-\(.elements[0].versionCode)"' "$meta")
           mkdir -p "$RUNNER_TEMP/apk" && cp "$apk" "$RUNNER_TEMP/apk/$name-${GITHUB_SHA::7}.apk"
