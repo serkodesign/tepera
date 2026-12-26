@@ -1,0 +1,136 @@
+package com.serkodesign.tepera.screens
+
+import android.content.Context
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.serkodesign.tepera.R
+import com.serkodesign.tepera.TeperaApp
+import com.serkodesign.tepera.domain.risk.DayType
+import com.serkodesign.tepera.domain.risk.NextWindow
+import com.serkodesign.tepera.domain.risk.PartOfDay
+import com.serkodesign.tepera.gates.EdgeTimerView
+import com.serkodesign.tepera.gates.SoftExitStyle
+import com.serkodesign.tepera.ui.gates.AccessibilityDisclosureScreen
+import com.serkodesign.tepera.ui.gates.GatesScreen
+import com.serkodesign.tepera.ui.risk.BerserkBlockScreen
+import com.serkodesign.tepera.ui.risk.NextHourCard
+import com.serkodesign.tepera.ui.risk.PlanOverlayPreview
+import com.serkodesign.tepera.ui.risk.RiskHomeScreen
+import com.serkodesign.tepera.ui.risk.RiskWindowUi
+import com.serkodesign.tepera.ui.risk.V3WelcomeScreen
+import com.serkodesign.tepera.ui.settings.FeedOpeningScreen
+import com.serkodesign.tepera.ui.settings.SettingsScreen
+import com.serkodesign.tepera.ui.theme.M3Background
+import com.serkodesign.tepera.ui.theme.TeperaTheme
+import java.time.LocalDateTime
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Скриншоти екранів без телефона, у світлій і темній темах. Запускаються лише з `-Pscreens` (автозбірка «Екрани»), файли — у
+ * `app/build/screens`. Показують верстку, а не поведінку: дані тут вигадані або порожні. Новий екран — ще один `@Test`.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35])
+class ScreensTest(private val theme: String) {
+
+    private val app: TeperaApp get() = RuntimeEnvironment.getApplication() as TeperaApp
+
+    private fun shot(name: String, content: @Composable () -> Unit) {
+        RuntimeEnvironment.setQualifiers("uk-w412dp-h892dp-${if (theme == "dark") "night" else "notnight"}-xhdpi")
+        captureRoboImage("build/screens/$name-$theme.png") { TeperaTheme { M3Background { content() } } }
+    }
+
+    private fun window(inside: Boolean) = RiskWindowUi(
+        id = "w", startMinute = 22 * 60, endMinute = 24 * 60, dayType = DayType.ALL, recurrenceDays = 6, observedDays = 7, avgMinutes = 48,
+        partOfDay = PartOfDay.EVENING, appLabels = listOf("Instagram"), dots = emptyList(), todayMinutes = if (inside) 12.0 else null
+    )
+
+    private fun nextHour(inside: Boolean) {
+        val day = LocalDateTime.of(2026, 12, 26, 0, 0)
+        val now = if (inside) day.plusHours(22).plusMinutes(40) else day.plusHours(19)
+        shot(if (inside) "02-hodyna-zaraz" else "01-hodyna-poperedu") {
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 48.dp)) {
+                NextHourCard(window(inside), NextWindow.Occurrence("w", day.plusHours(22), day.plusHours(24)), now, now.toLocalDate())
+            }
+        }
+    }
+
+    @Test fun nextHourUpcoming() = nextHour(false)
+    @Test fun nextHourInside() = nextHour(true)
+    @Test fun home() = shot("03-persha-vkladka") { RiskHomeScreen({}, {}, {}, {}) }
+    @Test fun gates() = shot("04-zatrymky") { GatesScreen(app.gateRepository, app.installedAppsProvider, {}, {}) }
+    @Test fun settings() = shot("05-nalashtuvannia") { SettingsScreen({}, {}, {}, {}, {}, {}, {}, {}) }
+    @Test fun feedOpening() = shot("06-vidkryttia-strichky") { FeedOpeningScreen {} }
+    @Test fun welcome() = shot("07-vitannia") { V3WelcomeScreen {} }
+    @Test fun disclosure() = shot("08-rozkryttia") { AccessibilityDisclosureScreen({}, {}) }
+    @Test fun sheetIdea() = shot("10-lyst-ideia") { PlanOverlayPreview("idea") {} }
+    @Test fun sheetWatching() = shot("11-lyst-znovu-tut") { PlanOverlayPreview("watching") {} }
+    @Test fun sheetQuestion() = shot("12-lyst-ie-sprava") { PlanOverlayPreview("question") {} }
+    @Test fun sheetPuzzle() = shot("13-lyst-zadachka") { PlanOverlayPreview("puzzle") {} }
+    @Test fun grounding() = shot("14-zazemlennia") {
+        BerserkBlockScreen("Стрічка почекає.", "Instagram", System.currentTimeMillis() + 25 * 60_000L, true, {}, {})
+    }
+
+    // --- Вікна служби поверх стрічки: звичайні View ---
+
+    private fun overlay(name: String, gravity: Int, margin: Int, build: (Context, SoftExitStyle) -> View) {
+        RuntimeEnvironment.setQualifiers("uk-w412dp-h892dp-${if (theme == "dark") "night" else "notnight"}-xhdpi")
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val style = SoftExitStyle(activity, dark = true)
+        val root = FrameLayout(activity).apply { setBackgroundColor(if (theme == "dark") 0xFF101010.toInt() else 0xFFF2F2F2.toInt()) }
+        val view = build(activity, style)
+        val side = if (view is EdgeTimerView) 0 else style.dp(16)
+        val params = if (view is EdgeTimerView) {
+            FrameLayout.LayoutParams(style.dp(EdgeTimerView.VIEW_WIDTH_DP), style.dp(EdgeTimerView.VIEW_HEIGHT_DP), gravity)
+        } else FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, gravity)
+        root.addView(view, params.apply { setMargins(side, style.dp(margin), side, style.dp(margin)) })
+        activity.setContentView(root)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        root.captureRoboImage("build/screens/$name-$theme.png")
+    }
+
+    @Test fun timerStart() = overlay("20-taimer-start", Gravity.TOP or Gravity.RIGHT, 160) { c, s ->
+        EdgeTimerView(c, s, System.currentTimeMillis() + 119_500L)
+    }
+
+    @Test fun timerEnding() = overlay("21-taimer-kinets", Gravity.TOP or Gravity.RIGHT, 160) { c, s ->
+        EdgeTimerView(c, s, System.currentTimeMillis() + 19_500L)
+    }
+
+    @Test fun pillReply() = overlay("22-plashka-2-khv", Gravity.BOTTOM, 72) { c, s ->
+        s.exitPill(
+            c.getString(R.string.soft_exit_title, 2), c.getString(R.string.soft_exit_reply_body),
+            c.getString(R.string.soft_exit_reply_more), c.getString(R.string.soft_exit_leave), {}, {}
+        ).root
+    }
+
+    @Test fun pillRegular() = overlay("23-plashka-5-khv", Gravity.BOTTOM, 72) { c, s ->
+        s.exitPill(
+            c.getString(R.string.soft_exit_title, 5),
+            c.getString(R.string.soft_exit_body, "Instagram", c.getString(R.string.v3_sg_book)),
+            c.getString(R.string.soft_exit_more), c.getString(R.string.soft_exit_leave), {}, {}
+        ).root
+    }
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun themes() = listOf(arrayOf<Any>("light"), arrayOf<Any>("dark"))
+    }
+}

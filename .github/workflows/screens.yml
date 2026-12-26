@@ -1,0 +1,41 @@
+# Скриншоти екранів у світлій і темній темах. Запуск: [apk] або [screens] у повідомленні останнього коміту.
+# Результат — гілка screenshots (одна версія, без історії): її видно на GitHub просто з телефона.
+name: Екрани
+on:
+  push:
+    branches-ignore: [main, screenshots]
+permissions:
+  contents: write
+concurrency:
+  group: screens
+  cancel-in-progress: true
+
+jobs:
+  screens:
+    name: Скриншоти
+    if: contains(github.event.head_commit.message, '[apk]') || contains(github.event.head_commit.message, '[screens]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Заглушка Firebase
+        run: bash scripts/ci-google-services.sh
+      - name: Малюю екрани
+        id: draw
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          sh gradlew testBetaDebugUnitTest -Pscreens --continue 2>&1 | tee build.log
+      - name: Публікую в гілку screenshots
+        env:
+          TOKEN: ${{ github.token }}
+        run: python3 scripts/publish-screens.py
+      - if: steps.draw.outcome == 'failure'
+        run: exit 1

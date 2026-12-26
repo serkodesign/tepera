@@ -113,6 +113,9 @@ android {
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
     }
 
+    // Скриншоти екранів (ScreensTest) читають справжні ресурси застосунку.
+    testOptions { unitTests.isIncludeAndroidResources = true }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -197,8 +200,24 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303") // JSON-фікстури алгоритму годин ризику (v3 MVP)
 
+    // Скриншоти екранів без телефона (`-Pscreens`, workflow «Екрани»). Лише для тестів, в APK не потрапляють.
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.82.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
+
     // Міграції Room перевіряє інструментальний тест на пристрої (androidTest), схеми беруться з app/schemas.
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
 }
 
+// Скриншоти запускаються окремо: звичайні тести лишаються швидкими.
+val screensOnly = providers.gradleProperty("screens").isPresent
+tasks.withType<Test>().configureEach {
+    if (screensOnly) {
+        filter { includeTestsMatching("com.serkodesign.tepera.screens.*") }
+        systemProperty("roborazzi.test.record", "true")
+        maxHeapSize = "3g"
+    } else {
+        filter { excludeTestsMatching("com.serkodesign.tepera.screens.*") }
+    }
+}
