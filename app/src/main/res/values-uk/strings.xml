@@ -757,7 +757,7 @@
     <string name="preview_reply">Плашка «2 хв минуло»</string>
     <string name="preview_question">Треба відповісти на повідомлення</string>
     <string name="preview_toast_reply">Тост: це відкриття не рахується</string>
-    <string name="preview_service_state">Служба ввімкнена в системі: %1$s. Підключена до Tepera: %2$s.\nОстання помилка: %3$s</string>
+    <string name="preview_service_state">Збірка: %4$s.\nСлужба ввімкнена в системі: %1$s. Підключена до Tepera: %2$s.\nОстання помилка: %3$s</string>
     <string name="preview_berserk_reopen">Заземлення: повторне відкриття</string>
     <string name="preview_need_a11y">Службу не підключено. У налаштуваннях Спеціальних можливостей вимкни й знову ввімкни Tepera</string>
     <string name="berserk_test_title">Заземлення: тест</string>

@@ -158,7 +158,7 @@ private fun PreviewWindowsCard() {
         Text(
             stringResource(
                 R.string.preview_service_state, if (enabled) yes else no, if (connected) yes else no,
-                lastError ?: no
+                lastError ?: no, BuildConfig.BUILD_COMMIT
             ),
             style = MaterialTheme.typography.bodySmall
         )

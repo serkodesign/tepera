@@ -52,6 +52,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Ключ PostHog вшивається лише в release (див. buildTypes): debug-збірки без ключа, щоб тести не потрапляли в бойові метрики.
         buildConfigField("String", "POSTHOG_KEY", "\"\"")
+        // Коміт тестової збірки для екрана тестувальника: номер версії в них однаковий. На комп'ютері — "local".
+        buildConfigField("String", "BUILD_COMMIT", "\"${(System.getenv("GITHUB_SHA") ?: "local").take(7)}\"")
     }
 
     // `production` — основна версія для Play (`bundleProductionRelease`), `beta` — тестові збірки (`bundleBetaRelease`).

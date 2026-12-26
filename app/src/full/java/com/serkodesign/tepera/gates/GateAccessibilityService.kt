@@ -78,6 +78,10 @@ class GateAccessibilityService : AccessibilityService() {
     /** Згода на розкриття (кеш; оновлюється слухачем). Без неї служба нічого не читає, не показує і не запускає. */
     @Volatile private var consentAccepted = false
 
+    // Містки до застосунку тримаємо полями, щоб в onDestroy зняти лише свої: нова служба могла вже підключити власні.
+    private val endSession: () -> Unit = { if (softExit.endNow()) lastPackage = null }
+    private val showPreview: (String) -> Boolean = { kind -> softExit.showPreview(kind); true }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         consentAccepted = A11yConsentStore.isAccepted(this)
@@ -95,8 +99,8 @@ class GateAccessibilityService : AccessibilityService() {
         }
         gateRepository = (application as TeperaApp).gateRepository
         launcherPackages = resolveLauncherPackages()
-        SoftExitSessionBridge.endSession = { if (softExit.endNow()) lastPackage = null }
-        com.serkodesign.tepera.util.SoftExitPreviewBridge.show = { kind -> softExit.showPreview(kind); true }
+        SoftExitSessionBridge.endSession = endSession
+        com.serkodesign.tepera.util.SoftExitPreviewBridge.show = showPreview
         softExit.foregroundCheck = { realForegroundPackage() }
         // «Усі стрічки разом»: перехід у іншу стрічку під час «5 хв» продовжує ту саму сесію.
         softExit.continuesInto = { pkg ->
@@ -301,8 +305,9 @@ class GateAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         pendingListener?.let { PlanOverlayStore.stopListening(this, it) }
         consentListener?.let { A11yConsentStore.stopListening(this, it) }
-        SoftExitSessionBridge.endSession = null
-        com.serkodesign.tepera.util.SoftExitPreviewBridge.show = null
+        if (SoftExitSessionBridge.endSession === endSession) SoftExitSessionBridge.endSession = null
+        val preview = com.serkodesign.tepera.util.SoftExitPreviewBridge
+        if (preview.show === showPreview) preview.show = null
         if (::softExit.isInitialized) softExit.destroy()
         if (::berserk.isInitialized) berserk.destroy()
         scope.cancel()
