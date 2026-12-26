@@ -89,6 +89,8 @@ jobs:
           got=$("$tools/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
           want=$(keytool -exportcert -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | sha256sum | cut -d' ' -f1)
           [ -n "$got" ] && [ "$got" = "$want" ] || { echo "::error::APK підписано не тим ключем (${got::16} замість ${want::16}): він не стане поверх попереднього"; exit 1; }
+          # Відбиток ключа власника від 26.12.2026. Інший ключ = застосунок доведеться видаляти з телефона, тобто втратити дані.
+          case "$got" in 450fc4ce9e6c3cbb*) ;; *) echo "::error::DEBUG_KEYSTORE_B64 замінено іншим ключем: APK не стане поверх встановленого"; exit 1 ;; esac
           meta=app/build/outputs/apk/beta/debug/output-metadata.json
           name=$(jq -r '"\(.applicationId)-\(.elements[0].versionName)-\(.elements[0].versionCode)"' "$meta")
           mkdir -p "$RUNNER_TEMP/apk" && cp "$apk" "$RUNNER_TEMP/apk/$name-${GITHUB_SHA::7}.apk"

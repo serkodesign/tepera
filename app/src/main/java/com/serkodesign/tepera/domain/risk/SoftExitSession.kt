@@ -20,7 +20,9 @@ class SoftExitSession(
     var onTimeCounted: Boolean = false,
     // Коротке відкриття; після розв'язаної задачки стає звичайною сесією.
     var reply: Boolean = false,
-    var refunded: Boolean = false
+    var refunded: Boolean = false,
+    /** Скільки з [startedAt] людина була поза стрічкою (виходила й повернулась у ту саму сесію). */
+    var awayMillis: Long = 0L
 ) {
     /** Перша плашка короткого відкриття без затемнення; остання — із затемненням і дорогою до задачки. */
     enum class Reminder { REPLY_FIRST, REPLY_LAST, REGULAR }
@@ -39,11 +41,14 @@ class SoftExitSession(
         get() = if (!reply) Reminder.REGULAR else if (extensions == 0) Reminder.REPLY_FIRST else Reminder.REPLY_LAST
 
     /** Скільки хвилин людина собі дала — для тосту після «Вийти». */
-    val plannedMinutes: Int get() = if (reply) ReplyPass.MINUTES + extensions else SESSION_MINUTES
+    val plannedMinutes: Int get() = if (reply) ReplyPass.MINUTES + extensions else SESSION_MINUTES * (extensions + 1)
+
+    /** Час саме в стрічці, без перерв. */
+    fun inFeedMillis(nowMillis: Long) = (nowMillis - startedAt - awayMillis).coerceAtLeast(0L)
 
     fun isOnTime(nowMillis: Long) = SoftExitTiming.isOnTime(deadline, nowMillis)
 
-    fun minutesSinceStart(nowMillis: Long) = ((nowMillis - startedAt) / 60_000.0).roundToInt().coerceAtLeast(1)
+    fun minutesSinceStart(nowMillis: Long) = (inFeedMillis(nowMillis) / 60_000.0).roundToInt().coerceAtLeast(1)
 
     /** Перші секунди після старту йде перехід листа плану → стрічка: проміжні вікна виходом не вважаємо. */
     fun justStarted(nowMillis: Long) = nowMillis - startedAt < START_GRACE_MILLIS
@@ -82,6 +87,7 @@ class SoftExitSession(
         reply = false
         extensions = 0
         startedAt = nowMillis
+        awayMillis = 0L
         deadline = nowMillis + SESSION_MILLIS
     }
 
@@ -124,6 +130,16 @@ class SoftExitSession(
             val idleSince = if (suspendedAt > 0L) suspendedAt else deadline
             return nowMillis - idleSince > if (reply && suspendedAt > 0L) ReplyPass.HELD_MILLIS else HELD_MILLIS
         }
+
+        /** Перерви разом із тією, що закінчується зараз. [suspendedAt] = 0 — людина не виходила. */
+        fun awayAfterReturn(awayMillis: Long, suspendedAt: Long, nowMillis: Long) =
+            if (suspendedAt > 0L) awayMillis + (nowMillis - suspendedAt).coerceAtLeast(0L) else awayMillis
+
+        /**
+         * Чи піднімати збережену сесію, коли задачка дала відповідь, а сесії нема. Лише якщо службу перестворили ([suspendedAt] = 0).
+         * Людина вийшла сама або просто закрила задачку — ні: плашка лягла б поверх іншого застосунку.
+         */
+        fun resumesAfterPuzzle(suspendedAt: Long, closedWithoutAnswer: Boolean) = suspendedAt == 0L && !closedWithoutAnswer
     }
 }
 

@@ -128,6 +128,13 @@ fun TesterStatsScreen(onBack: () -> Unit, onOpenTools: () -> Unit, onRestartOnbo
     }
 }
 
+/** Чи ввімкнена служба в Android, чи підключилась до Tepera, остання помилка. */
+private fun serviceState(context: android.content.Context) = Triple(
+    GateAccessibility.isEnabled(context),
+    com.serkodesign.tepera.util.SoftExitPreviewBridge.show != null,
+    com.serkodesign.tepera.debug.CrashNote.last(context)
+)
+
 /**
  * Тестовий перегляд вікон поверх стрічок: лист плану (його малює окрема activity beta-збірки) і плашка/затемнення
  * м'якого виходу (їх малює служба доступності через [com.serkodesign.tepera.util.SoftExitPreviewBridge]). Без очікування
@@ -140,11 +147,18 @@ private fun PreviewWindowsCard() {
         Text(stringResource(R.string.preview_hint), style = MaterialTheme.typography.bodyMedium)
         val yes = stringResource(R.string.v3_report_yes)
         val no = stringResource(R.string.v3_report_no)
-        val connected = com.serkodesign.tepera.util.SoftExitPreviewBridge.show != null
+        // Ні налаштування Android, ні міст до служби не є станом Compose, тож перечитуємо щосекунди, поки картка на екрані.
+        val state by androidx.compose.runtime.produceState(serviceState(context)) {
+            while (true) {
+                kotlinx.coroutines.delay(1_000L)
+                value = serviceState(context)
+            }
+        }
+        val (enabled, connected, lastError) = state
         Text(
             stringResource(
-                R.string.preview_service_state, if (GateAccessibility.isEnabled(context)) yes else no, if (connected) yes else no,
-                com.serkodesign.tepera.debug.CrashNote.last(context) ?: no
+                R.string.preview_service_state, if (enabled) yes else no, if (connected) yes else no,
+                lastError ?: no
             ),
             style = MaterialTheme.typography.bodySmall
         )

@@ -47,6 +47,7 @@ object PlanOverlayStore {
     private const val KEY_HELD_ON_TIME = "held_on_time"
     private const val KEY_HELD_REPLY = "held_reply"
     private const val KEY_HELD_REFUNDED = "held_refunded"
+    private const val KEY_HELD_AWAY = "held_away"
     private const val KEY_PENDING_REPLY = "pending_reply"
     private const val KEY_REPLY_USED = "reply_used"
     private const val KEY_REPLY_REFUNDS = "reply_refunds"
@@ -116,7 +117,8 @@ object PlanOverlayStore {
         val startedAtMillis: Long, val deadlineMillis: Long, val extensions: Int,
         val suspendedAtMillis: Long, val onTimeCounted: Boolean,
         /** Коротке відкриття «Треба відповісти» ([ReplyPass]) і чи його вже повернуто після раннього виходу. */
-        val reply: Boolean = false, val refunded: Boolean = false
+        val reply: Boolean = false, val refunded: Boolean = false,
+        val awayMillis: Long = 0L
     )
 
     fun saveHeldSoftExit(context: Context, h: HeldSoftExit) {
@@ -125,7 +127,8 @@ object PlanOverlayStore {
             .putLong(KEY_HELD_STARTED, h.startedAtMillis).putLong(KEY_HELD_DEADLINE, h.deadlineMillis)
             .putInt(KEY_HELD_EXTENSIONS, h.extensions).putLong(KEY_HELD_SUSPENDED, h.suspendedAtMillis)
             .putBoolean(KEY_HELD_ON_TIME, h.onTimeCounted)
-            .putBoolean(KEY_HELD_REPLY, h.reply).putBoolean(KEY_HELD_REFUNDED, h.refunded).apply()
+            .putBoolean(KEY_HELD_REPLY, h.reply).putBoolean(KEY_HELD_REFUNDED, h.refunded)
+            .putLong(KEY_HELD_AWAY, h.awayMillis).apply()
     }
 
     /** Збережена сесія, якщо вона ще не застаріла; застарілу прибирає. */
@@ -142,14 +145,15 @@ object PlanOverlayStore {
         return HeldSoftExit(
             pkg, p.getString(KEY_HELD_LABEL, pkg).orEmpty(), p.getString(KEY_HELD_THEN, "").orEmpty(),
             p.getLong(KEY_HELD_STARTED, 0L), deadline, p.getInt(KEY_HELD_EXTENSIONS, 0), suspended,
-            p.getBoolean(KEY_HELD_ON_TIME, false), reply, p.getBoolean(KEY_HELD_REFUNDED, false)
+            p.getBoolean(KEY_HELD_ON_TIME, false), reply, p.getBoolean(KEY_HELD_REFUNDED, false),
+            p.getLong(KEY_HELD_AWAY, 0L)
         )
     }
 
     fun clearHeldSoftExit(context: Context) {
         prefs(context).edit().remove(KEY_HELD_PACKAGE).remove(KEY_HELD_LABEL).remove(KEY_HELD_THEN).remove(KEY_HELD_STARTED)
             .remove(KEY_HELD_DEADLINE).remove(KEY_HELD_EXTENSIONS).remove(KEY_HELD_SUSPENDED).remove(KEY_HELD_ON_TIME)
-            .remove(KEY_HELD_REPLY).remove(KEY_HELD_REFUNDED).apply()
+            .remove(KEY_HELD_REPLY).remove(KEY_HELD_REFUNDED).remove(KEY_HELD_AWAY).apply()
     }
 
     // --- «Треба відповісти на повідомлення»: рахунок на поточну годину скролінгу, правила — [ReplyPass] ---

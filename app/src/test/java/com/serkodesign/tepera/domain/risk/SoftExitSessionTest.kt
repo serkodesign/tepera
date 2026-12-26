@@ -35,6 +35,7 @@ class SoftExitSessionTest {
         assertEquals(More.Extend, s.more(true))
         s.extend(t0 + 5 * min)
         assertEquals(t0 + 10 * min, s.deadline)
+        assertEquals(10, s.plannedMinutes)
         assertEquals(More.Confirm, s.more(true))
         s.extend(t0 + 10 * min)
         assertEquals(More.Puzzles(1), s.more(true))
@@ -155,6 +156,28 @@ class SoftExitSessionTest {
         val deadline = t0 + 2 * min
         assertFalse(SoftExitSession.isHeldExpired(reply = true, suspendedAt = 0L, deadline = deadline, nowMillis = deadline + 3 * min))
         assertTrue(SoftExitSession.isHeldExpired(reply = true, suspendedAt = 0L, deadline = deadline, nowMillis = deadline + 11 * min))
+    }
+
+    /** Знахідка рев'ю 26.12.2026: тост казав «12:05 із 5 хв», хоча в стрічці було 3 хв. */
+    @Test
+    fun breaksAreNotCountedAsTimeInTheFeed() {
+        val s = regular()
+        val left = t0 + 3 * min
+        val back = left + 9 * min
+        s.awayMillis = SoftExitSession.awayAfterReturn(0L, left, back)
+        assertEquals(3 * min + 5 * sec, s.inFeedMillis(back + 5 * sec))
+        assertEquals(3, s.minutesSinceStart(back + 5 * sec))
+        assertEquals(9 * min, SoftExitSession.awayAfterReturn(9 * min, 0L, back))
+        s.becomeRegular(back)
+        assertEquals(min, s.inFeedMillis(back + min))
+    }
+
+    /** Знахідка рев'ю 26.12.2026: вихід із задачки в інший застосунок клав плашку поверх нього. */
+    @Test
+    fun puzzleResultRevivesOnlyASessionLostByTheService() {
+        assertTrue(SoftExitSession.resumesAfterPuzzle(suspendedAt = 0L, closedWithoutAnswer = false))
+        assertFalse(SoftExitSession.resumesAfterPuzzle(suspendedAt = 0L, closedWithoutAnswer = true))
+        assertFalse(SoftExitSession.resumesAfterPuzzle(suspendedAt = t0, closedWithoutAnswer = false))
     }
 
     // --- Таймер на краю ---

@@ -86,7 +86,11 @@ class SoftExitController(private val service: AccessibilityService) {
      * спершу піднімаємо зі збереженої. Оголошено до `init`, бо там його й підключаємо.
      */
     private val puzzleListener: (SoftExitPuzzleBridge.Result) -> Unit = { result ->
-        if (session == null) PlanOverlayStore.heldSoftExit(service)?.let { resumeHeld(it.packageName) }
+        if (session == null) {
+            PlanOverlayStore.heldSoftExit(service)
+                ?.takeIf { SoftExitSession.resumesAfterPuzzle(it.suspendedAtMillis, result == SoftExitPuzzleBridge.Result.BACK) }
+                ?.let { resumeHeld(it.packageName) }
+        }
         when (result) {
             SoftExitPuzzleBridge.Result.SOLVED -> session?.let { if (it.reply) continueAsSession(it) else extend() }
             SoftExitPuzzleBridge.Result.LEAVE ->
@@ -118,6 +122,9 @@ class SoftExitController(private val service: AccessibilityService) {
     }
 
     private fun onScreenLocked() {
+        // Тост показують уже після кінця сесії, тож знімаємо його до перевірки: на екрані блокування йому не місце.
+        handler.removeCallbacks(hideToast)
+        hideToast.run()
         if (session == null) return
         handler.removeCallbacks(restoreAfterSystemSurface)
         if (dimView != null || pillView != null || timerView != null) {
@@ -193,6 +200,7 @@ class SoftExitController(private val service: AccessibilityService) {
         val h = PlanOverlayStore.heldSoftExit(service) ?: return
         if (h.packageName != packageName && !continuesIntoFeed(packageName)) return
         session = SoftExitSession(packageName, h.appLabel, h.thenText, h.startedAtMillis, h.deadlineMillis, h.extensions, h.onTimeCounted, h.reply)
+        session!!.awayMillis = SoftExitSession.awayAfterReturn(h.awayMillis, h.suspendedAtMillis, System.currentTimeMillis())
         if (h.reply && h.refunded) PlanOverlayStore.undoReplyRefund(service)
         persist(session!!, suspendedAtMillis = 0L)
         schedule()
@@ -226,7 +234,7 @@ class SoftExitController(private val service: AccessibilityService) {
             service,
             PlanOverlayStore.HeldSoftExit(
                 s.packageName, s.appLabel, s.thenText, s.startedAt, s.deadline, s.extensions, suspendedAtMillis, s.onTimeCounted,
-                s.reply, s.refunded
+                s.reply, s.refunded, s.awayMillis
             )
         )
     }
@@ -263,7 +271,7 @@ class SoftExitController(private val service: AccessibilityService) {
         if (justStarted(s)) return
         suspend()
         if (s.refunded) {
-            showToast(onTime = true, System.currentTimeMillis() - s.startedAt, localized().getString(R.string.soft_exit_reply_toast))
+            showToast(onTime = true, s.inFeedMillis(System.currentTimeMillis()), localized().getString(R.string.soft_exit_reply_toast))
         }
     }
 
@@ -616,7 +624,7 @@ class SoftExitController(private val service: AccessibilityService) {
     private fun leave() {
         val s = session ?: return
         val onTime = isOnTime(s)
-        val elapsed = System.currentTimeMillis() - s.startedAt
+        val elapsed = s.inFeedMillis(System.currentTimeMillis())
         val planned = s.plannedMinutes
         finish(onTime = onTime)
         service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
