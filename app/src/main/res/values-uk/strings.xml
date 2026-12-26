@@ -661,8 +661,8 @@
     <string name="settings_overlay_title">Показувати ідею при відкритті стрічки</string>
     <string name="settings_overlay_supporting">Лише в години детоксу</string>
     <string name="settings_a11y_title">Спеціальні можливості</string>
-    <string name="settings_a11y_on">On</string>
-    <string name="settings_a11y_off">Off</string>
+    <string name="settings_a11y_on">Увімк.</string>
+    <string name="settings_a11y_off">Вимк.</string>
     <string name="settings_a11y_shortcut_hint">Для ідей при відкритті стрічки</string>
     <string name="settings_dim_title">Приглушення</string>
     <string name="settings_dim_hint">Як сильно темніє екран, коли 5 хв минуло.</string>

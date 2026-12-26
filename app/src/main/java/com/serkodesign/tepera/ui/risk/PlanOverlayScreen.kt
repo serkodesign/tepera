@@ -328,7 +328,8 @@ private fun WatchingStep(
         )
         Text(
             stringResource(variant.body, stringResource(suggestionTextRes(suggestion.id))),
-            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium
+            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
     // «Вийти» (Primary) на всю ширину, під нею текстова (Tertiary) на всю ширину.
