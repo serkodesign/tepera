@@ -747,7 +747,6 @@
     <string name="preview_title">Перегляд вікон (тест)</string>
     <string name="preview_hint">Показує вікна поверх стрічок одразу. Статистику не змінює.</string>
     <string name="preview_idea">Ідея на цей час</string>
-    <string name="preview_duration">Скільки часу?</string>
     <string name="preview_watching">«Я за тобою слідкую»</string>
     <string name="preview_puzzle">Задачка (випадкова)</string>
     <string name="preview_pill">Плашка «5 хв минуло»</string>
@@ -756,7 +755,8 @@
     <string name="preview_toast">Тост після виходу</string>
     <string name="preview_timer">Таймер короткого відкриття</string>
     <string name="preview_reply">Плашка «2 хв минуло»</string>
-    <string name="preview_question">Лист «Є справа в…?»</string>
+    <string name="preview_question">Треба відповісти на повідомлення</string>
+    <string name="preview_toast_reply">Тост: це відкриття не рахується</string>
     <string name="preview_service_state">Служба ввімкнена в системі: %1$s. Підключена до Tepera: %2$s.\nОстання помилка: %3$s</string>
     <string name="preview_berserk_reopen">Заземлення: повторне відкриття</string>
     <string name="preview_need_a11y">Службу не підключено. У налаштуваннях Спеціальних можливостей вимкни й знову ввімкни Tepera</string>

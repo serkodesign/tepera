@@ -103,32 +103,24 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
         }
 
         val alpha = ((e - .6f) / .4f).coerceIn(0f, 1f)
-        if (alpha > 0f) drawTime(canvas, cx, bottom - shoulder - inner - PIXEL_RADIUS, leftMillis, alpha)
+        if (alpha > 0f) drawTime(canvas, cx, bottom - shoulder - inner - DotDigits.RADIUS, leftMillis, alpha)
         canvas.restore()
     }
 
     /** Точкові цифри, повернені знизу вгору: колонка символу йде вгору, рядок — до краю екрана. */
     private fun drawTime(canvas: Canvas, cx: Float, baseY: Float, leftMillis: Long, alpha: Float) {
         val text = EdgeTimerRules.label(leftMillis)
-        val columns = text.sumOf { glyph(it)[0].length + 1 } - 1
-        val length = (columns - 1) * PIXEL_PITCH + 2 * PIXEL_RADIUS
+        val length = DotDigits.length(text)
         val ending = EdgeTimerRules.isEnding(leftMillis)
         val a = (alpha * 255).toInt()
         if (ending) {
             accent.alpha = a
-            canvas.drawRoundRect(cx - 12f, baseY + PIXEL_RADIUS - length - 7f, cx + 12f, baseY + PIXEL_RADIUS + 7f, 12f, 12f, accent)
+            canvas.drawRoundRect(cx - 12f, baseY + DotDigits.RADIUS - length - 7f, cx + 12f, baseY + DotDigits.RADIUS + 7f, 12f, 12f, accent)
             accent.alpha = 255
         }
         digits.color = if (ending) digitOnAccent else digitColor
         digits.alpha = a
-        var column = 0
-        for (ch in text) {
-            val rows = glyph(ch)
-            for (c in rows[0].indices) for (r in rows.indices) if (rows[r][c] == '1') {
-                canvas.drawCircle(cx + (r - 3) * PIXEL_PITCH, baseY - (column + c) * PIXEL_PITCH, PIXEL_RADIUS, digits)
-            }
-            column += rows[0].length + 1
-        }
+        DotDigits.draw(canvas, digits, text, { _, r -> cx + (r - 3) * DotDigits.PITCH }, { c, _ -> baseY - c * DotDigits.PITCH })
     }
 
     private fun lerp(a: Float, b: Float, f: Float) = a + (b - a) * f
@@ -142,27 +134,9 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
         private const val DOTS = EdgeTimerRules.DOTS
         private const val DOT_PITCH = 6f
         private const val DOT_RADIUS = 1.6f
-        private const val PIXEL_PITCH = 2.3f
-        private const val PIXEL_RADIUS = .95f
         private const val FULL_WIDTH = 34f
         private const val QUIET_WIDTH = 13f
         private const val FULL_HEIGHT = 181f
         private const val QUIET_HEIGHT = 89f
-
-        private val GLYPHS = listOf(
-            listOf("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
-            listOf("00100", "01100", "00100", "00100", "00100", "00100", "01110"),
-            listOf("01110", "10001", "00001", "00110", "01000", "10000", "11111"),
-            listOf("01110", "10001", "00001", "00110", "00001", "10001", "01110"),
-            listOf("00010", "00110", "01010", "10010", "11111", "00010", "00010"),
-            listOf("11111", "10000", "11110", "00001", "00001", "10001", "01110"),
-            listOf("00110", "01000", "10000", "11110", "10001", "10001", "01110"),
-            listOf("11111", "00001", "00010", "00100", "01000", "01000", "01000"),
-            listOf("01110", "10001", "10001", "01110", "10001", "10001", "01110"),
-            listOf("01110", "10001", "10001", "01111", "00001", "00010", "01100")
-        )
-        private val COLON = listOf("0", "0", "1", "0", "1", "0", "0")
-
-        private fun glyph(ch: Char) = if (ch == ':') COLON else GLYPHS[ch - '0']
     }
 }

@@ -9,10 +9,11 @@
     <string name="soft_exit_confirm_title">5 more minutes?</string>
     <string name="soft_exit_confirm_body">The session has lasted %1$d min instead of 5. That is fine — you are just deciding on purpose.</string>
     <string name="soft_exit_confirm_more">Yes, 5 more min</string>
-    <string name="soft_exit_toast_on_time">On time · %1$d min of %2$d</string>
-    <string name="soft_exit_toast_late">Done · %1$d min of %2$d</string>
+    <string name="soft_exit_toast_on_time">On time</string>
+    <string name="soft_exit_toast_late">Done</string>
+    <string name="soft_exit_toast_of">of %1$d min</string>
     <string name="soft_exit_reply_body">Still typing? You have one more minute.</string>
     <string name="soft_exit_reply_more">1 more min</string>
     <string name="soft_exit_reply_puzzle">To the puzzle</string>
-    <string name="soft_exit_reply_toast">On time. This one doesn\'t count</string>
+    <string name="soft_exit_reply_toast">This one doesn\'t count</string>
 </resources>

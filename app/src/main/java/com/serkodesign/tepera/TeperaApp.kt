@@ -79,7 +79,8 @@ import kotlinx.coroutines.withContext
  * лениво й живуть на весь час життя процесу; ViewModel-и отримують готові Repository
  * через власні factory, ніколи не торкаючись AppDatabase напряму.
  */
-class TeperaApp : Application() {
+// `open` лише для ScreensTest: там WorkManager треба підняти до `onCreate`.
+open class TeperaApp : Application() {
 
     val database: AppDatabase by lazy {
         Room.databaseBuilder(this, AppDatabase::class.java, "tepera.db")

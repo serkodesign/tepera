@@ -10,7 +10,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import com.serkodesign.tepera.R
-import com.serkodesign.tepera.domain.risk.QuickPuzzles
+import com.serkodesign.tepera.domain.risk.EdgeTimerRules
 import com.serkodesign.tepera.domain.risk.ReplyPass
 import com.serkodesign.tepera.domain.risk.SoftExitSession
 import com.serkodesign.tepera.domain.risk.SoftExitTiming
@@ -81,6 +81,20 @@ class SoftExitController(private val service: AccessibilityService) {
 
     private fun screenUsable(): Boolean = powerManager.isInteractive && !keyguardManager.isKeyguardLocked
 
+    /**
+     * Результат задачки слухає завжди чинний контролер: службу могли перестворити, поки людина розв'язувала, — тоді сесію
+     * спершу піднімаємо зі збереженої. Оголошено до `init`, бо там його й підключаємо.
+     */
+    private val puzzleListener: (SoftExitPuzzleBridge.Result) -> Unit = { result ->
+        if (session == null) PlanOverlayStore.heldSoftExit(service)?.let { resumeHeld(it.packageName) }
+        when (result) {
+            SoftExitPuzzleBridge.Result.SOLVED -> session?.let { if (it.reply) continueAsSession(it) else extend() }
+            SoftExitPuzzleBridge.Result.LEAVE ->
+                if (session != null) leave() else service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+            SoftExitPuzzleBridge.Result.BACK -> if (session != null) showReminder()
+        }
+    }
+
     private val screenReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
             when (intent.action) {
@@ -100,6 +114,7 @@ class SoftExitController(private val service: AccessibilityService) {
         androidx.core.content.ContextCompat.registerReceiver(
             service, screenReceiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        SoftExitPuzzleBridge.listener = puzzleListener
     }
 
     private fun onScreenLocked() {
@@ -247,7 +262,9 @@ class SoftExitController(private val service: AccessibilityService) {
         val s = session ?: return
         if (justStarted(s)) return
         suspend()
-        if (s.refunded) showToast(localized().getString(R.string.soft_exit_reply_toast))
+        if (s.refunded) {
+            showToast(onTime = true, System.currentTimeMillis() - s.startedAt, localized().getString(R.string.soft_exit_reply_toast))
+        }
     }
 
     private fun justStarted(s: SoftExitSession) = s.justStarted(System.currentTimeMillis())
@@ -349,6 +366,8 @@ class SoftExitController(private val service: AccessibilityService) {
     }
 
     fun destroy() {
+        // Новий контролер міг уже підключитись: чужого слухача не знімаємо.
+        if (SoftExitPuzzleBridge.listener === puzzleListener) SoftExitPuzzleBridge.listener = null
         session = null
         handler.removeCallbacksAndMessages(null)
         removeAll()
@@ -367,14 +386,29 @@ class SoftExitController(private val service: AccessibilityService) {
         persist(session!!, suspendedAtMillis = 0L)
         schedule()
         showTimer()
-        if (pending.reply) handler.postDelayed(verifyReplyStart, SoftExitSession.START_GRACE_MILLIS + 500L)
+        verifyStartLater()
     }
 
     /** Вихід у перші секунди подією не вважається (йде закриття листа), тож один раз звіряємо, чи людина справді в стрічці. */
-    private val verifyReplyStart = Runnable {
+    private val verifyStart = Runnable {
         val s = session
         val fg = foregroundCheck?.invoke()
-        if (s != null && !previewActive && s.leftDuringStart(fg, service.packageName, fg != null && continuesIntoFeed(fg))) suspend()
+        if (s != null && !previewActive &&
+            s.leftDuringStart(fg, service.packageName, fg != null && continuesIntoFeed(fg), fg != null && isRealScreen(fg))
+        ) suspend()
+    }
+
+    private fun verifyStartLater() {
+        handler.removeCallbacks(verifyStart)
+        handler.postDelayed(verifyStart, SoftExitSession.START_GRACE_MILLIS + 500L)
+    }
+
+    /** Застосунок з іконкою запуску або робочий стіл. Системні вікна (вибір фото, дзвінок) виходом не вважаємо — як і служба. */
+    private fun isRealScreen(packageName: String): Boolean {
+        val pm = service.packageManager
+        if (pm.getLaunchIntentForPackage(packageName) != null) return true
+        val home = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME)
+        return pm.queryIntentActivities(home, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY).any { it.activityInfo.packageName == packageName }
     }
 
     private fun schedule() {
@@ -520,14 +554,6 @@ class SoftExitController(private val service: AccessibilityService) {
 
     /** З 3-го «Ще 5» за сесію: спершу задачка (та сама механіка, що на екрані «я за тобою слідкую»); «Гаразд, іду» вільний. */
     private fun askPuzzles(s: SoftExitSession, puzzles: Int) {
-        SoftExitPuzzleBridge.listener = { result ->
-            SoftExitPuzzleBridge.listener = null
-            when (result) {
-                SoftExitPuzzleBridge.Result.SOLVED -> session?.let { if (it.reply) continueAsSession(it) else extend() }
-                SoftExitPuzzleBridge.Result.LEAVE -> leave()
-                SoftExitPuzzleBridge.Result.BACK -> if (session != null) showReminder()
-            }
-        }
         removeAll()
         cancelStages()
         service.startActivity(
@@ -550,6 +576,7 @@ class SoftExitController(private val service: AccessibilityService) {
         s.becomeRegular(System.currentTimeMillis())
         PlanOverlayStore.recordSoftExitStarted(service)
         restartTimer(s)
+        verifyStartLater()
     }
 
     /** Строк уже новий: зберегти, прибрати вікна й чекати його. */
@@ -589,13 +616,11 @@ class SoftExitController(private val service: AccessibilityService) {
     private fun leave() {
         val s = session ?: return
         val onTime = isOnTime(s)
-        val minutes = minutesSinceStart(s)
+        val elapsed = System.currentTimeMillis() - s.startedAt
         val planned = s.plannedMinutes
         finish(onTime = onTime)
         service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
-        showToast(
-            localized().getString(if (onTime) R.string.soft_exit_toast_on_time else R.string.soft_exit_toast_late, minutes, planned)
-        )
+        showToast(onTime, elapsed, plannedText(planned))
     }
 
     // --- Тестовий перегляд (екран тестувальників) ---
@@ -619,7 +644,7 @@ class SoftExitController(private val service: AccessibilityService) {
         previewActive = true
         session = s
         when (kind) {
-            "toast" -> { session = null; showToast(localized().getString(R.string.soft_exit_toast_on_time, SESSION_MINUTES, SESSION_MINUTES)) }
+            "toast" -> { session = null; showToast(onTime = true, 4 * 60_000L + 12_000L, plannedText(SESSION_MINUTES)) }
             "confirm" -> { showDim(); showConfirm(s) }
             "timer" -> { s.reply = true; s.deadline = now + TIMER_PREVIEW_MILLIS; showTimer() }
             "reply" -> {
@@ -645,20 +670,27 @@ class SoftExitController(private val service: AccessibilityService) {
 
     // --- Вікна ---
 
-    private fun showToast(text: String) {
+    /** Скільки людина була в стрічці й скільки собі дала; для короткого відкриття — що воно не рахується. */
+    private fun showToast(onTime: Boolean, elapsedMillis: Long, subtitle: String) {
         removeView(toastView)
-        // Дизайн-система v3.1 (3.7 плану): тост у стилі M3 snackbar, тема — як у застосунку (див. SoftExitStyle).
-        val row = SoftExitStyle(service).toast(text)
+        val view = EdgeToastView(
+            service, SoftExitStyle(service, dark = true), EdgeTimerRules.elapsed(elapsedMillis),
+            localized().getString(if (onTime) R.string.soft_exit_toast_on_time else R.string.soft_exit_toast_late), subtitle,
+            EdgeToastView.bottomInset(service), TOAST_MILLIS
+        )
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.CENTER_HORIZONTAL or Gravity.TOP; y = dp(470) }
-        if (addView(row, params)) toastView = row
+        ).apply { gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM }
+        toastView = if (addView(view, params)) view else null
         handler.removeCallbacks(hideToast)
         handler.postDelayed(hideToast, TOAST_MILLIS)
     }
+
+    private fun plannedText(minutes: Int) = localized().getString(R.string.soft_exit_toast_of, minutes)
 
     private fun touchable(width: Int) = WindowManager.LayoutParams(
         width, WindowManager.LayoutParams.WRAP_CONTENT,
@@ -703,7 +735,7 @@ class SoftExitController(private val service: AccessibilityService) {
         const val SESSION_MILLIS = SoftExitSession.SESSION_MILLIS
         const val ON_TIME_GRACE_MILLIS = SoftExitTiming.GRACE_MILLIS
         const val FADE_MILLIS = 3_000L
-        const val TOAST_MILLIS = 2_500L
+        const val TOAST_MILLIS = 3_000L
         const val PREVIEW_MILLIS = 30_000L
         const val TIMER_PREVIEW_MILLIS = 26_000L
         const val TIMER_CENTER = 0.28f

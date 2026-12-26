@@ -9,10 +9,11 @@
     <string name="soft_exit_confirm_title">Ще 5 хвилин?</string>
     <string name="soft_exit_confirm_body">Сесія триває вже %1$d хв замість 5. Можна — просто вирішуєш свідомо.</string>
     <string name="soft_exit_confirm_more">Так, ще 5 хв</string>
-    <string name="soft_exit_toast_on_time">Вчасно · %1$d хв із %2$d</string>
-    <string name="soft_exit_toast_late">Готово · %1$d хв із %2$d</string>
+    <string name="soft_exit_toast_on_time">Вчасно</string>
+    <string name="soft_exit_toast_late">Готово</string>
+    <string name="soft_exit_toast_of">із %1$d хв</string>
     <string name="soft_exit_reply_body">Треба дописати? Є ще хвилина.</string>
     <string name="soft_exit_reply_more">Ще 1 хв</string>
     <string name="soft_exit_reply_puzzle">До задачки</string>
-    <string name="soft_exit_reply_toast">Вчасно. Це відкриття не рахується</string>
+    <string name="soft_exit_reply_toast">Це відкриття не рахується</string>
 </resources>

@@ -162,17 +162,17 @@ private fun PreviewWindowsCard() {
             if (!shown) Toast.makeText(context, context.getString(R.string.preview_need_a11y), Toast.LENGTH_LONG).show()
         }
         listOf(
+            R.string.preview_question to { sheet("question") },
+            R.string.preview_timer to { sheet("timer") },
+            R.string.preview_reply to { sheet("reply") },
+            R.string.preview_toast_reply to { sheet("toast_reply") },
+            R.string.preview_toast to { sheet("toast") },
             R.string.preview_idea to { sheet("idea") },
-            R.string.preview_duration to { sheet("duration") },
             R.string.preview_watching to { sheet("watching") },
             R.string.preview_puzzle to { sheet("puzzle") },
             R.string.preview_pill to { overlay("pill") },
             R.string.preview_pill_strong to { overlay("pill_strong") },
-            R.string.preview_confirm to { overlay("confirm") },
-            R.string.preview_toast to { overlay("toast") },
-            R.string.preview_timer to { sheet("timer") },
-            R.string.preview_reply to { sheet("reply") },
-            R.string.preview_question to { sheet("question") }
+            R.string.preview_confirm to { overlay("confirm") }
         ).forEach { (label, action) ->
             TeperaButton(text = stringResource(label), onClick = action, type = TeperaButtonType.Secondary)
         }

@@ -97,9 +97,12 @@ class SoftExitSession(
         else -> Move.SUSPEND
     }
 
-    /** Вихід у перші секунди події не дає, тому коротке відкриття один раз звіряє, чи людина справді в стрічці. */
-    fun leftDuringStart(foreground: String?, ownPackage: String, continuesIntoFeed: Boolean) =
-        reply && foreground != null && foreground != packageName && foreground != ownPackage && !continuesIntoFeed
+    /**
+     * Вихід у перші секунди події не дає, тому сесія один раз звіряє, чи людина справді в стрічці. [realScreen] — застосунок з
+     * іконкою чи робочий стіл: системний вибір фото або вікно дзвінка виходом не є.
+     */
+    fun leftDuringStart(foreground: String?, ownPackage: String, continuesIntoFeed: Boolean, realScreen: Boolean) =
+        foreground != null && realScreen && foreground != packageName && foreground != ownPackage && !continuesIntoFeed
 
     companion object {
         const val SESSION_MINUTES = 5
@@ -137,8 +140,11 @@ object EdgeTimerRules {
 
     fun litDots(remainingMillis: Long) = ceil(remainingMillis / DOT_MILLIS.toDouble()).toInt().coerceIn(0, DOTS)
 
-    fun label(remainingMillis: Long): String {
-        val seconds = ceil(remainingMillis.coerceAtLeast(0L) / 1000.0).toInt()
-        return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
-    }
+    /** Скільки лишилось: неповна секунда ще рахується. */
+    fun label(remainingMillis: Long) = clock(ceil(remainingMillis.coerceAtLeast(0L) / 1000.0).toInt())
+
+    /** Скільки минуло (тост після виходу): лише повні секунди. */
+    fun elapsed(millis: Long) = clock((millis.coerceAtLeast(0L) / 1000L).toInt())
+
+    private fun clock(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 }

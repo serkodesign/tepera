@@ -46,7 +46,7 @@ class PlanOverlayActivity : ComponentActivity() {
         )
         // Тестовий перегляд з екрана тестувальників: статичний вміст листа без вікон, стрічок і запису в статистику.
         intent.getStringExtra(EXTRA_PREVIEW)?.let { kind ->
-            if (kind == "timer" || kind == "reply") return showOverlayPreview(kind)
+            if (kind in SERVICE_PREVIEWS) return showOverlayPreview(kind)
             setContent {
                 ProvideAppLocale {
                     TeperaTheme { com.serkodesign.tepera.ui.risk.PlanOverlayPreview(kind = kind, onClose = { finish() }) }
@@ -108,6 +108,21 @@ class PlanOverlayActivity : ComponentActivity() {
                     .apply { topMargin = (resources.displayMetrics.heightPixels * 0.28f - height / 2f).toInt() }
             )
             root.postDelayed({ finish() }, TIMER_PREVIEW_MILLIS + 2_000L)
+        } else if (kind != "reply") {
+            val reply = kind == "toast_reply"
+            root.addView(
+                EdgeToastView(
+                    this, style, if (reply) "1:08" else "4:12", getString(com.serkodesign.tepera.R.string.soft_exit_toast_on_time),
+                    if (reply) getString(com.serkodesign.tepera.R.string.soft_exit_reply_toast)
+                    else getString(com.serkodesign.tepera.R.string.soft_exit_toast_of, 5),
+                    EdgeToastView.bottomInset(this), TOAST_PREVIEW_MILLIS
+                ),
+                android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
+                )
+            )
+            root.postDelayed({ finish() }, TOAST_PREVIEW_MILLIS)
         } else {
             val pill = style.exitPill(
                 title = getString(com.serkodesign.tepera.R.string.soft_exit_title, 2),
@@ -148,6 +163,8 @@ class PlanOverlayActivity : ComponentActivity() {
         const val EXTRA_SOFT_EXIT_PUZZLES = "soft_exit_puzzles"
         const val EXTRA_PREVIEW = "plan_preview"
         private const val TIMER_PREVIEW_MILLIS = 26_000L
+        private const val TOAST_PREVIEW_MILLIS = 5_000L
+        private val SERVICE_PREVIEWS = setOf("timer", "reply", "toast", "toast_reply")
         const val EXTRA_APP_LABEL = "soft_exit_app_label"
     }
 }

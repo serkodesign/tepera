@@ -56,15 +56,20 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
     private val extra get() = if (dark) DarkTeperaExtraColors else LightTeperaExtraColors
     private val signal get() = extra.signal.toArgb()
     private val signalVivid get() = extra.signalVivid.toArgb()
-    private val inverseSurface get() = scheme.inverseSurface.toArgb()
-    private val inverseOnSurface get() = scheme.inverseOnSurface.toArgb()
-    private val inverseSignal get() = extra.inverseSignal.toArgb()
 
-    // Таймер на краю екрана ([EdgeTimerView]); створюйте стиль з `dark = true`.
+    // Таймер на краю екрана ([EdgeTimerView]) і тост після виходу ([EdgeToastView]); створюйте стиль з `dark = true`.
     val edgeSurface get() = com.serkodesign.tepera.ui.theme.M3Palette.edgeTimer.toArgb()
     val edgeLine get() = 0x24FFFFFF
     val edgeAccent get() = actionAccent
     val edgeText get() = onSurface
+    val edgeTextSecondary get() = onSurfaceVariant
+
+    fun edgeTextPaint(sizeSp: Float, weight: Int, textColor: Int) = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = golos
+        fontVariationSettings = "'wght' $weight"
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, context.resources.displayMetrics)
+        color = textColor
+    }
     val edgeSpent get() = (onSurfaceVariant and 0x00FFFFFF) or (0x59 shl 24)
 
     /** Текст за стилем M3: розмір/інтервал рядка/інтервал літер у sp, вага — Golos Text (variable, вісь `wght`). */
@@ -180,26 +185,6 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
      * (прапорці вікна задає контролер).
      */
     fun dimBackground(strong: Boolean = false): Drawable = ColorDrawable(if (strong) 0xB3000000.toInt() else 0x80000000.toInt())
-
-    /**
-     * `ExitToast` (3.7, стиль M3 snackbar): фон `inverseSurface`, форма 4dp, поля 12×16dp, висота від 48dp, проміжок 12dp;
-     * галочка 20dp кольору `inverseSignal`, текст bodyMedium кольору `inverseOnSurface`.
-     */
-    fun toast(value: String): View = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(48)
-        background = GradientDrawable().apply { setColor(inverseSurface); cornerRadius = dp(4).toFloat() }
-        setPadding(dp(16), dp(12), dp(16), dp(12))
-        addView(
-            ImageView(context).apply {
-                setImageResource(R.drawable.ic_soft_exit_check)
-                setColorFilter(inverseSignal)
-            },
-            LinearLayout.LayoutParams(dp(20), dp(20)).apply { rightMargin = dp(12) }
-        )
-        addView(body(value, color = inverseOnSurface))
-    }
 
     /** Плашка виходу й її кнопки: у стадії «+2 хв» кнопки розтягуються порівну ([expand]). */
     class ExitPillViews(val root: View, private val more: View, private val leave: View) {

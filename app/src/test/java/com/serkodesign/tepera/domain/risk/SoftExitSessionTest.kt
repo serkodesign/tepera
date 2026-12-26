@@ -117,13 +117,26 @@ class SoftExitSessionTest {
 
     @Test
     fun quickExitInTheFirstSecondsIsNoticedLater() {
+        for (s in listOf(reply(), regular())) {
+            assertTrue(s.leftDuringStart("com.launcher", own, false, realScreen = true))
+            assertFalse(s.leftDuringStart(feed, own, false, realScreen = true))
+            assertFalse(s.leftDuringStart(own, own, false, realScreen = true))
+            assertFalse(s.leftDuringStart(null, own, false, realScreen = false))
+            assertFalse(s.leftDuringStart("com.zhiliaoapp.musically", own, true, realScreen = true))
+        }
+    }
+
+    /** Знахідка рев'ю 26.12.2026: вибір фото в перші секунди переривав сесію, і стрічка лишалась без таймера й листа. */
+    @Test
+    fun systemPickerInTheFirstSecondsIsNotAnExit() {
+        assertFalse(reply().leftDuringStart("com.android.providers.media.module", own, false, realScreen = false))
+    }
+
+    @Test
+    fun graceEndsExactlyAtFourSeconds() {
         val s = reply()
-        assertTrue(s.leftDuringStart("com.launcher", own, false))
-        assertFalse(s.leftDuringStart(feed, own, false))
-        assertFalse(s.leftDuringStart(own, own, false))
-        assertFalse(s.leftDuringStart(null, own, false))
-        assertFalse(s.leftDuringStart("com.zhiliaoapp.musically", own, true))
-        assertFalse(regular().leftDuringStart("com.launcher", own, false))
+        assertTrue(s.justStarted(t0 + 4 * sec - 1))
+        assertFalse(s.justStarted(t0 + 4 * sec))
     }
 
     @Test
@@ -163,5 +176,7 @@ class SoftExitSessionTest {
         assertEquals("2:00", EdgeTimerRules.label(120 * sec))
         assertEquals("1:05", EdgeTimerRules.label(64 * sec + 1))
         assertEquals("0:00", EdgeTimerRules.label(-5L))
+        assertEquals("1:04", EdgeTimerRules.elapsed(64 * sec + 999))
+        assertEquals("12:00", EdgeTimerRules.elapsed(12 * min))
     }
 }
