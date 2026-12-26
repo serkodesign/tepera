@@ -7,12 +7,12 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
 import android.view.View
-import kotlin.math.ceil
+import com.serkodesign.tepera.domain.risk.EdgeTimerRules
 import kotlin.math.max
 
 /**
- * Таймер короткого відкриття (Figma «EdgeTimer», 1506:160): чорний виступ на правому краю. Перші [INTRO_MILLIS] і останні
- * [ENDING_MILLIS] розгорнутий, із цифрами знизу вгору; решту часу — вузька смужка з крапками (одна крапка = 15 с).
+ * Таймер короткого відкриття (Figma «EdgeTimer», 1506:160): чорний виступ на правому краю. Перші 4 і останні
+ * 20 секунд розгорнутий, із цифрами знизу вгору; решту часу — вузька смужка з крапками (одна крапка = 15 с).
  * Завжди темний, бо лежить на чужому застосунку. Дотиків не перехоплює (прапорець вікна задає контролер).
  */
 internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val deadlineMillis: Long) : View(context) {
@@ -60,7 +60,7 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
     /** Кроки анімації рахуємо самі: аніматори на вікнах служби після сховування не просувались (див. SoftExitController). */
     private fun step() {
         val now = SystemClock.uptimeMillis()
-        val want = if (now - shownAt < INTRO_MILLIS || remaining() <= ENDING_MILLIS) 1f else 0f
+        val want = if (EdgeTimerRules.isExpanded(now - shownAt, remaining())) 1f else 0f
         if (want != target) {
             target = want
             animFrom = expanded
@@ -96,7 +96,7 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
 
         val cx = left + w / 2 + 1f
         val leftMillis = remaining()
-        val lit = ceil(leftMillis / DOT_MILLIS.toDouble()).toInt().coerceIn(0, DOTS)
+        val lit = EdgeTimerRules.litDots(leftMillis)
         for (i in 0 until DOTS) {
             val y = top + shoulder + inner + DOT_RADIUS + i * DOT_PITCH
             canvas.drawCircle(cx, y, DOT_RADIUS, if (i < DOTS - lit) spent else accent)
@@ -109,11 +109,10 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
 
     /** Точкові цифри, повернені знизу вгору: колонка символу йде вгору, рядок — до краю екрана. */
     private fun drawTime(canvas: Canvas, cx: Float, baseY: Float, leftMillis: Long, alpha: Float) {
-        val seconds = ceil(leftMillis / 1000.0).toInt()
-        val text = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+        val text = EdgeTimerRules.label(leftMillis)
         val columns = text.sumOf { glyph(it)[0].length + 1 } - 1
         val length = (columns - 1) * PIXEL_PITCH + 2 * PIXEL_RADIUS
-        val ending = leftMillis <= ENDING_MILLIS
+        val ending = EdgeTimerRules.isEnding(leftMillis)
         val a = (alpha * 255).toInt()
         if (ending) {
             accent.alpha = a
@@ -137,13 +136,10 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
     companion object {
         const val VIEW_WIDTH_DP = 35
         const val VIEW_HEIGHT_DP = 183
-        const val ENDING_MILLIS = 20_000L
-        private const val INTRO_MILLIS = 4_000L
         private const val MORPH_MILLIS = 300L
         private const val FRAME_MILLIS = 16L
         private const val TICK_MILLIS = 250L
-        private const val DOT_MILLIS = 15_000L
-        private const val DOTS = 8
+        private const val DOTS = EdgeTimerRules.DOTS
         private const val DOT_PITCH = 6f
         private const val DOT_RADIUS = 1.6f
         private const val PIXEL_PITCH = 2.3f

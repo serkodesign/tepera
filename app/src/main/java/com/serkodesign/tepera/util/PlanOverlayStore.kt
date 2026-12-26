@@ -7,6 +7,7 @@ import com.serkodesign.tepera.analytics.track
 import com.serkodesign.tepera.domain.risk.ActivitySuggestions
 import com.serkodesign.tepera.domain.risk.QuickPuzzles
 import com.serkodesign.tepera.domain.risk.ReplyPass
+import com.serkodesign.tepera.domain.risk.SoftExitSession
 
 /**
  * v3.0 MVP, Етап 8 (лише beta): налаштування й лічильники «плану поверх стрічки». SharedPreferences, бо читається з
@@ -52,7 +53,7 @@ object PlanOverlayStore {
     private const val KEY_REPLY_UNTIL = "reply_until"
 
     /** Скільки сесія «Відкрити на 5 хв» чекає на повернення в стрічку після виходу з неї; довша перерва — нова сесія. */
-    const val HELD_SESSION_MILLIS = 10 * 60_000L
+    const val HELD_SESSION_MILLIS = SoftExitSession.HELD_MILLIS
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -133,10 +134,8 @@ object PlanOverlayStore {
         val pkg = p.getString(KEY_HELD_PACKAGE, null) ?: return null
         val suspended = p.getLong(KEY_HELD_SUSPENDED, 0L)
         val deadline = p.getLong(KEY_HELD_DEADLINE, 0L)
-        // Сесія йшла, коли службу перестворили: перерву рахуємо від дедлайну.
-        val idleSince = if (suspended > 0L) suspended else deadline
         val reply = p.getBoolean(KEY_HELD_REPLY, false)
-        if (nowMillis - idleSince > if (reply && suspended > 0L) ReplyPass.HELD_MILLIS else HELD_SESSION_MILLIS) {
+        if (SoftExitSession.isHeldExpired(reply, suspended, deadline, nowMillis)) {
             clearHeldSoftExit(context)
             return null
         }
