@@ -136,7 +136,7 @@ object PlanOverlayStore {
         // Сесія йшла, коли службу перестворили: перерву рахуємо від дедлайну.
         val idleSince = if (suspended > 0L) suspended else deadline
         val reply = p.getBoolean(KEY_HELD_REPLY, false)
-        if (nowMillis - idleSince > if (reply) ReplyPass.HELD_MILLIS else HELD_SESSION_MILLIS) {
+        if (nowMillis - idleSince > if (reply && suspended > 0L) ReplyPass.HELD_MILLIS else HELD_SESSION_MILLIS) {
             clearHeldSoftExit(context)
             return null
         }

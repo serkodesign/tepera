@@ -43,7 +43,8 @@ class SoftExitController(private val service: AccessibilityService) {
         var packageName: String,
         val appLabel: String,
         val thenText: String,
-        val startedAt: Long,
+        // var: після задачки коротке відкриття починає нові 5 хв.
+        var startedAt: Long,
         var deadline: Long,
         var extensions: Int = 0,
         var strong: Boolean = false,
@@ -90,6 +91,9 @@ class SoftExitController(private val service: AccessibilityService) {
     private val keyguardManager = service.getSystemService(android.content.Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
     private var hiddenWhileLocked = false
     private var reminderWaitsForUnlock = false
+
+    /** Строк короткого відкриття настав під відкритою шторкою: нагадування чекає, поки її закриють. */
+    private var reminderWaitsForSurface = false
 
     private fun screenUsable(): Boolean = powerManager.isInteractive && !keyguardManager.isKeyguardLocked
 
@@ -138,6 +142,7 @@ class SoftExitController(private val service: AccessibilityService) {
         if (reminderWaitsForUnlock) {
             reminderWaitsForUnlock = false
             hiddenWhileLocked = false
+            systemSurfaceHidden = false
             showReminder()
         } else {
             hiddenWhileLocked = false
@@ -261,9 +266,12 @@ class SoftExitController(private val service: AccessibilityService) {
     /** Перші секунди після старту йде перехід листа плану → стрічка: проміжні вікна виходом не вважаємо. */
     private fun justStarted(s: Session) = System.currentTimeMillis() - s.startedAt < START_GRACE_MILLIS
 
-    /** Системний екран або головний екран Tepera: сесію завершено, затемнення й плашка прибираються одразу (без стримування «щойно стартувала»). */
-    fun endNow() {
+    /** Системний екран або головний екран Tepera: сесію завершено, затемнення й плашка прибираються одразу (без стримування «щойно стартувала»).
+     *  `true` — закінчилось коротке відкриття: служба має забути останній пакет, інакше повернення обійшло б лист. */
+    fun endNow(): Boolean {
+        val reply = session?.reply == true
         suspend()
+        return reply
     }
 
     /**
@@ -337,6 +345,10 @@ class SoftExitController(private val service: AccessibilityService) {
         // Невидиме вікно лишається в системі й само перехоплює дотики у своїх межах (плашка внизу): поки ховаємо —
         // робимо його непроникним для дотиків, щоб не блокувати застосунок під ним.
         pillView?.let { setNotTouchable(it, !visible) }
+        if (visible && reminderWaitsForSurface) {
+            reminderWaitsForSurface = false
+            handler.post { showReminder() }
+        }
     }
 
     private fun setNotTouchable(view: View, notTouchable: Boolean) {
@@ -371,6 +383,16 @@ class SoftExitController(private val service: AccessibilityService) {
         persist(session!!, suspendedAtMillis = 0L)
         schedule()
         showTimer()
+        if (pending.reply) handler.postDelayed(verifyReplyStart, START_GRACE_MILLIS + 500L)
+    }
+
+    /** Вихід у перші секунди подією не вважається (йде закриття листа), тож один раз звіряємо, чи людина справді в стрічці. */
+    private val verifyReplyStart = Runnable {
+        val s = session
+        val fg = foregroundCheck?.invoke()
+        if (s != null && s.reply && !previewActive && fg != null && fg != s.packageName && fg != service.packageName &&
+            !continuesIntoFeed(fg)
+        ) suspend()
     }
 
     private fun schedule() {
@@ -422,6 +444,10 @@ class SoftExitController(private val service: AccessibilityService) {
         // 5 хв минуло, поки екран заблокований: покажемо після розблокування, якщо людина повернеться в цю стрічку.
         if (!screenUsable()) {
             reminderWaitsForUnlock = true
+            return
+        }
+        if (s.reply && systemSurfaceHidden) {
+            reminderWaitsForSurface = true
             return
         }
         s.strong = false
@@ -550,6 +576,8 @@ class SoftExitController(private val service: AccessibilityService) {
     /** Після задачки коротке відкриття стає звичайною сесією на 5 хв. */
     private fun continueAsSession(s: Session) {
         s.reply = false
+        s.extensions = 0
+        s.startedAt = System.currentTimeMillis()
         PlanOverlayStore.recordSoftExitStarted(service)
         restartTimer(s, SESSION_MILLIS)
     }
@@ -693,6 +721,7 @@ class SoftExitController(private val service: AccessibilityService) {
 
     private fun removeAll() {
         systemSurfaceHidden = false
+        reminderWaitsForSurface = false
         handler.removeCallbacks(restoreAfterSystemSurface)
         fadeRunnable?.let { handler.removeCallbacks(it) }
         fadeRunnable = null

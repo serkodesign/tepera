@@ -95,7 +95,7 @@ class GateAccessibilityService : AccessibilityService() {
         }
         gateRepository = (application as TeperaApp).gateRepository
         launcherPackages = resolveLauncherPackages()
-        SoftExitSessionBridge.endSession = { softExit.endNow() }
+        SoftExitSessionBridge.endSession = { if (softExit.endNow()) lastPackage = null }
         com.serkodesign.tepera.util.SoftExitPreviewBridge.show = { kind -> softExit.showPreview(kind); true }
         softExit.foregroundCheck = { realForegroundPackage() }
         // «Усі стрічки разом»: перехід у іншу стрічку під час «5 хв» продовжує ту саму сесію.
@@ -151,7 +151,7 @@ class GateAccessibilityService : AccessibilityService() {
         when (ScreenPackageRule.classify(pkg, packageName, inputMethodPackages = inputMethodPackages())) {
             PackageAction.END_SESSION -> {
                 // Налаштування, Google Play, інсталятор, діалоги дозволів: затемнення й плашка зникають одразу, нових листів нема.
-                softExit.endNow()
+                if (softExit.endNow()) lastPackage = null
                 berserk.onLeft()
                 return
             }

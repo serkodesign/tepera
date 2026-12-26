@@ -1,5 +1,7 @@
 package com.serkodesign.tepera.ui.risk
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +69,8 @@ fun PlanSheetShell(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    // Малий екран з великим шрифтом: нижні дії мають лишатись досяжними.
+                    .verticalScroll(rememberScrollState())
                     .padding(start = TeperaSpacing.xxl, end = TeperaSpacing.xxl, top = TeperaSpacing.s, bottom = TeperaSpacing.xxl),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(TeperaSpacing.l),

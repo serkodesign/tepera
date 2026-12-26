@@ -63,7 +63,9 @@ private data class OverlayContent(
     val puzzles: Int = 0,
     val puzzleLevel: QuickPuzzles.Level = QuickPuzzles.Level.NORMAL,
     /** Скільки коротких відкриттів «Треба відповісти» лишилось на цю годину скролінгу. */
-    val repliesLeft: Int = 0
+    val repliesLeft: Int = 0,
+    /** Кінець цієї години на момент показу листа: дотик уже після кінця не має перенести рахунок на завтра. */
+    val windowEndMillis: Long = 0L
 )
 
 private val DURATIONS_MINUTES = listOf(15, 30, 60)
@@ -118,7 +120,8 @@ fun PlanOverlayScreen(
                 puzzles = puzzles,
                 // Людина певний час не поверталась до стрічки — задачки легші.
                 puzzleLevel = QuickPuzzles.levelFor(reentry.minutesSincePrevious),
-                repliesLeft = PlanOverlayStore.repliesLeft(context)
+                repliesLeft = PlanOverlayStore.repliesLeft(context),
+                windowEndMillis = ReplyPass.windowEndMillis(System.currentTimeMillis(), window.endMinute, java.time.ZoneId.systemDefault())
             )
         }
         // Вікно зникло між показом сервісу й відкриттям екрана — нічого показувати; пускаємо людину в застосунок.
@@ -175,9 +178,10 @@ fun PlanOverlayScreen(
     // відкрила, зокрема чат зі сповіщення, — досить закрити лист.
     fun openToReply() {
         val c = content ?: return
+        if (finished) return
         onDecided()
         val now = System.currentTimeMillis()
-        PlanOverlayStore.takeReply(context, ReplyPass.windowEndMillis(now, c.endMinute, java.time.ZoneId.systemDefault()), now)
+        PlanOverlayStore.takeReply(context, c.windowEndMillis, now)
         PlanOverlayStore.setPendingSoftExit(context, PlanOverlayStore.PendingSoftExit(packageName, c.appLabel, "", now, reply = true))
         finished = true
     }
