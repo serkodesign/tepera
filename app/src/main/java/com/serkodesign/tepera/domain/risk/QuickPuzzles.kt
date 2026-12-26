@@ -38,12 +38,18 @@ object QuickPuzzles {
     /** Судоку 4×4: [cells] — 16 клітинок, 0 = порожньо; [solution] — єдиний розв'язок. */
     data class Sudoku(val cells: List<Int>, val solution: List<Int>) : Puzzle
 
-    /** Не задача, а питання «для чого відкриваєш?» — теж розриває автопілот, але без відчуття іспиту. Відповідь ніде не зберігається. */
+    /**
+     * Не задача, а питання «є справа?» з однією відповіддю — «Треба відповісти на повідомлення» ([ReplyPass]). До «5 хв» не
+     * веде, тому стоїть лише сама ([pickKinds]).
+     */
     data object Intention : Puzzle
 
-    /** [count] різних типів; перший не збігається з [last] (тим, що був минулого разу). */
-    fun pickKinds(count: Int, last: Kind?, random: Random = Random): List<Kind> =
-        Kind.entries.filter { it != last }.shuffled(random).take(count)
+    /**
+     * [count] різних типів; перший не збігається з [last] (тим, що був минулого разу). [Kind.INTENTION] — лише коли задачка
+     * одна й коротке відкриття ще доступне ([replyAvailable]), інакше з листа не було б куди йти, крім виходу.
+     */
+    fun pickKinds(count: Int, last: Kind?, random: Random = Random, replyAvailable: Boolean = false): List<Kind> =
+        Kind.entries.filter { it != last && (it != Kind.INTENTION || (replyAvailable && count == 1)) }.shuffled(random).take(count)
 
     /** Скільки хвилин без повторного входу в ті самі ворота, щоб задачки стали легшими («тримається осторонь»). */
     const val EASY_AFTER_AWAY_MINUTES = 10

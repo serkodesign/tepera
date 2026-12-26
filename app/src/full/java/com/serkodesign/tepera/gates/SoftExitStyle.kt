@@ -60,6 +60,13 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
     private val inverseOnSurface get() = scheme.inverseOnSurface.toArgb()
     private val inverseSignal get() = extra.inverseSignal.toArgb()
 
+    // Таймер на краю екрана ([EdgeTimerView]); створюйте стиль з `dark = true`.
+    val edgeSurface get() = com.serkodesign.tepera.ui.theme.M3Palette.edgeTimer.toArgb()
+    val edgeLine get() = 0x24FFFFFF
+    val edgeAccent get() = actionAccent
+    val edgeText get() = onSurface
+    val edgeSpent get() = (onSurfaceVariant and 0x00FFFFFF) or (0x59 shl 24)
+
     /** Текст за стилем M3: розмір/інтервал рядка/інтервал літер у sp, вага — Golos Text (variable, вісь `wght`). */
     fun text(value: String, sizeSp: Float, lineSp: Float, weight: Int, spacingSp: Float, color: Int) = TextView(context).apply {
         text = value

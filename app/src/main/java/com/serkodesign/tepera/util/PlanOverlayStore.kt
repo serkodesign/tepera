@@ -6,6 +6,7 @@ import com.serkodesign.tepera.analytics.SoftExitOutcome
 import com.serkodesign.tepera.analytics.track
 import com.serkodesign.tepera.domain.risk.ActivitySuggestions
 import com.serkodesign.tepera.domain.risk.QuickPuzzles
+import com.serkodesign.tepera.domain.risk.ReplyPass
 
 /**
  * v3.0 MVP, Етап 8 (лише beta): налаштування й лічильники «плану поверх стрічки». SharedPreferences, бо читається з
@@ -43,6 +44,12 @@ object PlanOverlayStore {
     private const val KEY_HELD_EXTENSIONS = "held_extensions"
     private const val KEY_HELD_SUSPENDED = "held_suspended"
     private const val KEY_HELD_ON_TIME = "held_on_time"
+    private const val KEY_HELD_REPLY = "held_reply"
+    private const val KEY_HELD_REFUNDED = "held_refunded"
+    private const val KEY_PENDING_REPLY = "pending_reply"
+    private const val KEY_REPLY_USED = "reply_used"
+    private const val KEY_REPLY_REFUNDS = "reply_refunds"
+    private const val KEY_REPLY_UNTIL = "reply_until"
 
     /** Скільки сесія «Відкрити на 5 хв» чекає на повернення в стрічку після виходу з неї; довша перерва — нова сесія. */
     const val HELD_SESSION_MILLIS = 10 * 60_000L
@@ -106,7 +113,9 @@ object PlanOverlayStore {
     data class HeldSoftExit(
         val packageName: String, val appLabel: String, val thenText: String,
         val startedAtMillis: Long, val deadlineMillis: Long, val extensions: Int,
-        val suspendedAtMillis: Long, val onTimeCounted: Boolean
+        val suspendedAtMillis: Long, val onTimeCounted: Boolean,
+        /** Коротке відкриття «Треба відповісти» ([ReplyPass]) і чи його вже повернуто після раннього виходу. */
+        val reply: Boolean = false, val refunded: Boolean = false
     )
 
     fun saveHeldSoftExit(context: Context, h: HeldSoftExit) {
@@ -114,7 +123,8 @@ object PlanOverlayStore {
             .putString(KEY_HELD_PACKAGE, h.packageName).putString(KEY_HELD_LABEL, h.appLabel).putString(KEY_HELD_THEN, h.thenText)
             .putLong(KEY_HELD_STARTED, h.startedAtMillis).putLong(KEY_HELD_DEADLINE, h.deadlineMillis)
             .putInt(KEY_HELD_EXTENSIONS, h.extensions).putLong(KEY_HELD_SUSPENDED, h.suspendedAtMillis)
-            .putBoolean(KEY_HELD_ON_TIME, h.onTimeCounted).apply()
+            .putBoolean(KEY_HELD_ON_TIME, h.onTimeCounted)
+            .putBoolean(KEY_HELD_REPLY, h.reply).putBoolean(KEY_HELD_REFUNDED, h.refunded).apply()
     }
 
     /** Збережена сесія, якщо вона ще не застаріла; застарілу прибирає. */
@@ -125,21 +135,47 @@ object PlanOverlayStore {
         val deadline = p.getLong(KEY_HELD_DEADLINE, 0L)
         // Сесія йшла, коли службу перестворили: перерву рахуємо від дедлайну.
         val idleSince = if (suspended > 0L) suspended else deadline
-        if (nowMillis - idleSince > HELD_SESSION_MILLIS) {
+        val reply = p.getBoolean(KEY_HELD_REPLY, false)
+        if (nowMillis - idleSince > if (reply) ReplyPass.HELD_MILLIS else HELD_SESSION_MILLIS) {
             clearHeldSoftExit(context)
             return null
         }
         return HeldSoftExit(
             pkg, p.getString(KEY_HELD_LABEL, pkg).orEmpty(), p.getString(KEY_HELD_THEN, "").orEmpty(),
             p.getLong(KEY_HELD_STARTED, 0L), deadline, p.getInt(KEY_HELD_EXTENSIONS, 0), suspended,
-            p.getBoolean(KEY_HELD_ON_TIME, false)
+            p.getBoolean(KEY_HELD_ON_TIME, false), reply, p.getBoolean(KEY_HELD_REFUNDED, false)
         )
     }
 
     fun clearHeldSoftExit(context: Context) {
         prefs(context).edit().remove(KEY_HELD_PACKAGE).remove(KEY_HELD_LABEL).remove(KEY_HELD_THEN).remove(KEY_HELD_STARTED)
-            .remove(KEY_HELD_DEADLINE).remove(KEY_HELD_EXTENSIONS).remove(KEY_HELD_SUSPENDED).remove(KEY_HELD_ON_TIME).apply()
+            .remove(KEY_HELD_DEADLINE).remove(KEY_HELD_EXTENSIONS).remove(KEY_HELD_SUSPENDED).remove(KEY_HELD_ON_TIME)
+            .remove(KEY_HELD_REPLY).remove(KEY_HELD_REFUNDED).apply()
     }
+
+    // --- «Треба відповісти на повідомлення»: рахунок на поточну годину скролінгу, правила — [ReplyPass] ---
+
+    private fun replyUsage(context: Context) = prefs(context).let {
+        ReplyPass.Usage(it.getInt(KEY_REPLY_USED, 0), it.getInt(KEY_REPLY_REFUNDS, 0), it.getLong(KEY_REPLY_UNTIL, 0L))
+    }
+
+    private fun saveReplyUsage(context: Context, u: ReplyPass.Usage) = prefs(context).edit()
+        .putInt(KEY_REPLY_USED, u.used).putInt(KEY_REPLY_REFUNDS, u.refunds).putLong(KEY_REPLY_UNTIL, u.untilMillis).apply()
+
+    fun repliesLeft(context: Context, nowMillis: Long = System.currentTimeMillis()): Int = ReplyPass.left(replyUsage(context), nowMillis)
+
+    fun takeReply(context: Context, windowEndMillis: Long, nowMillis: Long = System.currentTimeMillis()) =
+        saveReplyUsage(context, ReplyPass.take(replyUsage(context), nowMillis, windowEndMillis))
+
+    /** Вийшов раніше строку: відкриття повертається. `false` — ліміт повернень на цю годину вичерпано. */
+    fun refundReply(context: Context, nowMillis: Long = System.currentTimeMillis()): Boolean {
+        val refunded = ReplyPass.refund(replyUsage(context), nowMillis) ?: return false
+        saveReplyUsage(context, refunded)
+        return true
+    }
+
+    fun undoReplyRefund(context: Context, nowMillis: Long = System.currentTimeMillis()) =
+        saveReplyUsage(context, ReplyPass.undoRefund(replyUsage(context), nowMillis))
 
     fun lastPuzzleKind(context: Context): QuickPuzzles.Kind? =
         prefs(context).getString(KEY_LAST_PUZZLE, null)?.let { name -> QuickPuzzles.Kind.entries.firstOrNull { it.name == name } }
@@ -177,12 +213,13 @@ object PlanOverlayStore {
     fun recordAccepted(context: Context) = bump(context, KEY_ACCEPTED)
 
     /** Сесія «Відкрити на 5 хв», яку тільки-но започаткував лист плану; сервіс забирає її одразу, як лише вона записана. */
-    data class PendingSoftExit(val packageName: String, val appLabel: String, val thenText: String, val startedAtMillis: Long)
+    data class PendingSoftExit(val packageName: String, val appLabel: String, val thenText: String, val startedAtMillis: Long, val reply: Boolean = false)
 
     fun setPendingSoftExit(context: Context, session: PendingSoftExit) {
         prefs(context).edit()
             .putString(KEY_PENDING_PACKAGE, session.packageName).putString(KEY_PENDING_LABEL, session.appLabel)
-            .putString(KEY_PENDING_THEN, session.thenText).putLong(KEY_PENDING_AT, session.startedAtMillis).apply()
+            .putString(KEY_PENDING_THEN, session.thenText).putLong(KEY_PENDING_AT, session.startedAtMillis)
+            .putBoolean(KEY_PENDING_REPLY, session.reply).apply()
     }
 
     /** Слухач запису сесії «Відкрити на 5 хв»: сервіс не мусить чекати на подію застосунку, яка не завжди приходить. Тримати посилання, поки слухач потрібен. */
@@ -210,7 +247,7 @@ object PlanOverlayStore {
         val pkg = p.getString(KEY_PENDING_PACKAGE, null) ?: return null
         if (pkg != forPackage) return null
         val at = p.getLong(KEY_PENDING_AT, 0L)
-        val session = PendingSoftExit(pkg, p.getString(KEY_PENDING_LABEL, pkg).orEmpty(), p.getString(KEY_PENDING_THEN, "").orEmpty(), at)
+        val session = PendingSoftExit(pkg, p.getString(KEY_PENDING_LABEL, pkg).orEmpty(), p.getString(KEY_PENDING_THEN, "").orEmpty(), at, p.getBoolean(KEY_PENDING_REPLY, false))
         p.edit().remove(KEY_PENDING_PACKAGE).apply()
         return if (nowMillis - at <= 60_000L) session else null
     }

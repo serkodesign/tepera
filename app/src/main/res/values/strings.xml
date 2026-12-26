@@ -592,10 +592,14 @@
     <string name="v3_puzzle_memory_enter">Enter them</string>
     <string name="v3_puzzle_memory_ready">Got it — next</string>
     <string name="v3_puzzle_sudoku">Fill the empty cells: digits 1 to 4 without repeats in every row, column and 2×2 square</string>
-    <string name="v3_puzzle_intent_title">Why are you opening it?</string>
-    <string name="v3_puzzle_intent_1">To message or reply to someone</string>
-    <string name="v3_puzzle_intent_2">To find something specific</string>
-    <string name="v3_puzzle_intent_3">Just because, on autopilot</string>
+    <string name="v3_reply_question">Need something in %1$s?</string>
+    <string name="v3_reply_no">No, I\'m going</string>
+    <string name="v3_reply_action">I need to reply to a message</string>
+    <plurals name="v3_reply_left">
+        <item quantity="one">Opens for 2 min · %1$d more time until %2$s</item>
+        <item quantity="other">Opens for 2 min · %1$d more times until %2$s</item>
+    </plurals>
+    <string name="v3_reply_used_up">Short opens for this hour are used up</string>
     <string name="v3_report_soft_exit">Soft exit, 7 days: sessions %1$d, on time %2$d, \"5 more\" %3$d</string>
     <string name="v3_found_title">I found your hour</string>
     <string name="v3_found_body">See when feeds repeat and make a plan — it takes a minute.</string>
@@ -729,6 +733,8 @@
     <string name="preview_pill_strong">Pill after +2 min</string>
     <string name="preview_confirm">“5 more minutes?”</string>
     <string name="preview_toast">Toast after leaving</string>
+    <string name="preview_timer">Short open timer</string>
+    <string name="preview_reply">“2 min passed” pill</string>
     <string name="preview_berserk_reopen">Grounding: reopened block</string>
     <string name="preview_need_a11y">The service is not connected. In Accessibility settings, turn Tepera off and on again</string>
     <string name="berserk_test_title">Grounding: test</string>

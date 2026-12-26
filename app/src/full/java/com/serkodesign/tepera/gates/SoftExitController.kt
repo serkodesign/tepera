@@ -11,6 +11,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import com.serkodesign.tepera.R
 import com.serkodesign.tepera.domain.risk.QuickPuzzles
+import com.serkodesign.tepera.domain.risk.ReplyPass
 import com.serkodesign.tepera.domain.risk.SoftExitTiming
 import com.serkodesign.tepera.util.PlanOverlayStore
 import kotlin.math.roundToInt
@@ -24,6 +25,9 @@ import kotlin.math.roundToInt
  *
  * Вийшов сам раніше (на робочий стіл чи в інший застосунок) — таймер скасовується й сесія рахується вчасною. «Вчасно» =
  * вихід не пізніше ніж за [ON_TIME_GRACE_MILLIS] після поточного строку (він зсувається на 5 хв після кожного «Ще 5»).
+ *
+ * Коротке відкриття «Треба відповісти на повідомлення» ([ReplyPass]): 2 хв із таймером на краю ([EdgeTimerView]), плашка без
+ * затемнення з «Ще 1 хв», далі — «До задачки». У лічильники вчасних виходів не входить.
  */
 /** Зв'язок між [PlanOverlayActivity] (задачки перед «Ще 5») і [SoftExitController]: обидва в одному процесі. */
 object SoftExitPuzzleBridge {
@@ -44,7 +48,10 @@ class SoftExitController(private val service: AccessibilityService) {
         var extensions: Int = 0,
         var strong: Boolean = false,
         // Вчасний вихід уже пораховано (сесія могла перериватись і відновлюватись): щоб не рахувати двічі.
-        var onTimeCounted: Boolean = false
+        var onTimeCounted: Boolean = false,
+        // Коротке відкриття; після розв'язаної задачки стає звичайною сесією.
+        var reply: Boolean = false,
+        var refunded: Boolean = false
     )
 
     private val handler = Handler(Looper.getMainLooper())
@@ -57,6 +64,7 @@ class SoftExitController(private val service: AccessibilityService) {
     private var pillView: View? = null
     private var exitPill: SoftExitStyle.ExitPillViews? = null
     private var toastView: View? = null
+    private var timerView: View? = null
 
     /** Контекст служби з мовою, обраною в застосунку (сама служба її не знає): інакше затемнення лишалось англійським. */
     private fun localized() = com.serkodesign.tepera.util.LocaleStore.wrap(service)
@@ -109,7 +117,7 @@ class SoftExitController(private val service: AccessibilityService) {
     private fun onScreenLocked() {
         if (session == null) return
         handler.removeCallbacks(restoreAfterSystemSurface)
-        if (dimView != null || pillView != null) {
+        if (dimView != null || pillView != null || timerView != null) {
             setOverlayVisible(false)
             hiddenWhileLocked = true
         }
@@ -137,6 +145,20 @@ class SoftExitController(private val service: AccessibilityService) {
         }
     }
     private val onStrong = Runnable { strengthenDim() }
+
+    /** Плашку «2 хв минуло» лишили без відповіді на хвилину: вважаємо, що додаткову хвилину використано. */
+    private val onReplyIgnored = Runnable {
+        session?.takeIf { it.reply }?.let {
+            it.extensions = 1
+            persist(it, suspendedAtMillis = 0L)
+            showReminder()
+        }
+    }
+
+    private fun cancelStages() {
+        handler.removeCallbacks(onStrong)
+        handler.removeCallbacks(onReplyIgnored)
+    }
     private val hideToast = Runnable { removeView(toastView).also { toastView = null } }
 
     /** Застосунок [packageName] вийшов на передній план: починає сесію, якщо її щойно замовив лист плану, інакше — перевіряє вихід. */
@@ -163,9 +185,11 @@ class SoftExitController(private val service: AccessibilityService) {
     private fun resumeHeld(packageName: String) {
         val h = PlanOverlayStore.heldSoftExit(service) ?: return
         if (h.packageName != packageName && !continuesIntoFeed(packageName)) return
-        session = Session(packageName, h.appLabel, h.thenText, h.startedAtMillis, h.deadlineMillis, h.extensions, false, h.onTimeCounted)
+        session = Session(packageName, h.appLabel, h.thenText, h.startedAtMillis, h.deadlineMillis, h.extensions, false, h.onTimeCounted, h.reply)
+        if (h.reply && h.refunded) PlanOverlayStore.undoReplyRefund(service)
         persist(session!!, suspendedAtMillis = 0L)
         schedule()
+        showTimer()
     }
 
     /**
@@ -176,14 +200,16 @@ class SoftExitController(private val service: AccessibilityService) {
     private fun suspend() {
         val s = session ?: return
         if (previewActive) return finish(onTime = false)
-        if (!s.onTimeCounted && isOnTime(s)) {
+        if (s.reply) {
+            refundIfEarly(s)
+        } else if (!s.onTimeCounted && isOnTime(s)) {
             PlanOverlayStore.recordSoftExitOnTime(service)
             s.onTimeCounted = true
         }
         persist(s, suspendedAtMillis = System.currentTimeMillis())
         session = null
         handler.removeCallbacks(onDeadline)
-        handler.removeCallbacks(onStrong)
+        cancelStages()
         removeAll()
     }
 
@@ -192,7 +218,8 @@ class SoftExitController(private val service: AccessibilityService) {
         PlanOverlayStore.saveHeldSoftExit(
             service,
             PlanOverlayStore.HeldSoftExit(
-                s.packageName, s.appLabel, s.thenText, s.startedAt, s.deadline, s.extensions, suspendedAtMillis, s.onTimeCounted
+                s.packageName, s.appLabel, s.thenText, s.startedAt, s.deadline, s.extensions, suspendedAtMillis, s.onTimeCounted,
+                s.reply, s.refunded
             )
         )
     }
@@ -214,7 +241,7 @@ class SoftExitController(private val service: AccessibilityService) {
         if (session != null) {
             session = null
             handler.removeCallbacks(onDeadline)
-            handler.removeCallbacks(onStrong)
+            cancelStages()
             removeAll()
         }
         start(pending)
@@ -225,7 +252,10 @@ class SoftExitController(private val service: AccessibilityService) {
     fun startingPackage(): String? = session?.takeIf { justStarted(it) }?.packageName
 
     fun onLeftToLauncher() {
-        session?.let { if (!justStarted(it)) suspend() }
+        val s = session ?: return
+        if (justStarted(s)) return
+        suspend()
+        if (s.refunded) showToast(localized().getString(R.string.soft_exit_reply_toast))
     }
 
     /** Перші секунди після старту йде перехід листа плану → стрічка: проміжні вікна виходом не вважаємо. */
@@ -242,7 +272,7 @@ class SoftExitController(private val service: AccessibilityService) {
      * ([restoreFromSystemSurface]) або через [SYSTEM_SURFACE_MAX_HIDE_MILLIS] — запобіжник, щоб затемнення не зникло назавжди.
      */
     fun hideForSystemSurface(shadeLike: Boolean = true) {
-        if (session == null || (dimView == null && pillView == null)) return
+        if (session == null || (dimView == null && pillView == null && timerView == null)) return
         if (!systemSurfaceHidden) {
             // Шторка — довго (повернемось по закриттю); решта подій systemui (жест «назад» тощо) — лише на мить.
             setOverlayVisible(false)
@@ -284,7 +314,7 @@ class SoftExitController(private val service: AccessibilityService) {
         val v = if (visible) View.VISIBLE else View.INVISIBLE
         fadeRunnable?.let { handler.removeCallbacks(it) }
         fadeRunnable = null
-        val views = listOfNotNull(dimView, pillView)
+        val views = listOfNotNull(dimView, pillView, timerView)
         for (view in views) {
             view.animate().cancel()
             view.visibility = v
@@ -332,10 +362,15 @@ class SoftExitController(private val service: AccessibilityService) {
     }
 
     private fun start(pending: PlanOverlayStore.PendingSoftExit) {
-        PlanOverlayStore.recordSoftExitStarted(service)
-        session = Session(pending.packageName, pending.appLabel, pending.thenText, pending.startedAtMillis, pending.startedAtMillis + SESSION_MILLIS)
+        if (!pending.reply) PlanOverlayStore.recordSoftExitStarted(service)
+        val length = if (pending.reply) ReplyPass.LENGTH_MILLIS else SESSION_MILLIS
+        session = Session(
+            pending.packageName, pending.appLabel, pending.thenText, pending.startedAtMillis, pending.startedAtMillis + length,
+            reply = pending.reply
+        )
         persist(session!!, suspendedAtMillis = 0L)
         schedule()
+        showTimer()
     }
 
     private fun schedule() {
@@ -348,6 +383,38 @@ class SoftExitController(private val service: AccessibilityService) {
 
     private fun minutesSinceStart(s: Session) = ((System.currentTimeMillis() - s.startedAt) / 60_000.0).roundToInt().coerceAtLeast(1)
 
+    /** Вихід до кінця двох хвилин повертає коротке відкриття (не більше [ReplyPass.MAX_REFUNDS] разів на годину скролінгу). */
+    private fun refundIfEarly(s: Session) {
+        if (previewActive || s.refunded || s.extensions > 0 || System.currentTimeMillis() >= s.deadline) return
+        s.refunded = PlanOverlayStore.refundReply(service)
+    }
+
+    /** Таймер на правому краю, у верхній третині: нижче в стрічок свої кнопки. Дотики проходять крізь нього. */
+    private fun showTimer() {
+        val s = session ?: return
+        if (!s.reply || s.deadline <= System.currentTimeMillis()) return
+        removeView(timerView)
+        timerView = null
+        val view = EdgeTimerView(service, SoftExitStyle(service, dark = true), s.deadline)
+        val height = dp(EdgeTimerView.VIEW_HEIGHT_DP)
+        val params = WindowManager.LayoutParams(
+            dp(EdgeTimerView.VIEW_WIDTH_DP), height,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.RIGHT
+            y = (service.resources.displayMetrics.heightPixels * TIMER_CENTER - height / 2f).roundToInt().coerceAtLeast(0)
+        }
+        if (!addView(view, params)) return
+        timerView = view
+        if (!screenUsable()) {
+            setOverlayVisible(false)
+            hiddenWhileLocked = true
+        }
+    }
+
     // --- Нагадування ---
 
     private fun showReminder() {
@@ -359,9 +426,15 @@ class SoftExitController(private val service: AccessibilityService) {
         }
         s.strong = false
         removeAll()
+        cancelStages()
+        if (s.reply && s.extensions == 0) {
+            // Людина, можливо, дописує повідомлення: перша плашка без затемнення.
+            showPill(s)
+            handler.postDelayed(onReplyIgnored, ReplyPass.EXTRA_MILLIS)
+            return
+        }
         showDim()
         showPill(s)
-        handler.removeCallbacks(onStrong)
         handler.postDelayed(onStrong, ON_TIME_GRACE_MILLIS)
     }
 
@@ -401,10 +474,18 @@ class SoftExitController(private val service: AccessibilityService) {
     private fun showPill(s: Session) {
         // Дизайн-система v3.1 (3.6 плану): плашка завжди темна (лежить на затемненні), токени — див. SoftExitStyle.
         val text = localized()
+        val firstReply = s.reply && s.extensions == 0
         val views = SoftExitStyle(service, dark = true).exitPill(
             title = text.getString(R.string.soft_exit_title, minutesSinceStart(s)),
-            body = text.getString(R.string.soft_exit_body, s.appLabel, s.thenText),
-            moreText = text.getString(R.string.soft_exit_more),
+            body = if (firstReply) text.getString(R.string.soft_exit_reply_body)
+            else text.getString(R.string.soft_exit_body, s.appLabel, s.thenText).trim(),
+            moreText = text.getString(
+                when {
+                    firstReply -> R.string.soft_exit_reply_more
+                    s.reply && PlanOverlayStore.arePuzzlesEnabled(service) -> R.string.soft_exit_reply_puzzle
+                    else -> R.string.soft_exit_more
+                }
+            ),
             leaveText = text.getString(R.string.soft_exit_leave),
             onMore = { onMore() },
             onLeave = { leave() }
@@ -421,6 +502,15 @@ class SoftExitController(private val service: AccessibilityService) {
 
     private fun onMore() {
         val s = session ?: return
+        if (s.reply) {
+            when {
+                previewActive -> endPreview.run()
+                s.extensions == 0 -> extendReply(s)
+                PlanOverlayStore.arePuzzlesEnabled(service) -> askPuzzles(s, 1)
+                else -> continueAsSession(s)
+            }
+            return
+        }
         val press = s.extensions + 1
         val puzzles = QuickPuzzles.puzzlesRequired(press, PlanOverlayStore.arePuzzlesEnabled(service))
         when {
@@ -435,19 +525,42 @@ class SoftExitController(private val service: AccessibilityService) {
         SoftExitPuzzleBridge.listener = { result ->
             SoftExitPuzzleBridge.listener = null
             when (result) {
-                SoftExitPuzzleBridge.Result.SOLVED -> extend()
+                SoftExitPuzzleBridge.Result.SOLVED -> session?.let { if (it.reply) continueAsSession(it) else extend() }
                 SoftExitPuzzleBridge.Result.LEAVE -> leave()
                 SoftExitPuzzleBridge.Result.BACK -> if (session != null) showReminder()
             }
         }
         removeAll()
-        handler.removeCallbacks(onStrong)
+        cancelStages()
         service.startActivity(
             android.content.Intent(service, PlanOverlayActivity::class.java)
                 .putExtra(PlanOverlayActivity.EXTRA_SOFT_EXIT_PUZZLES, puzzles)
                 .putExtra(PlanOverlayActivity.EXTRA_APP_LABEL, s.appLabel)
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
         )
+    }
+
+    /** Єдина додаткова хвилина короткого відкриття. */
+    private fun extendReply(s: Session) {
+        s.extensions = 1
+        restartTimer(s, ReplyPass.EXTRA_MILLIS)
+        showTimer()
+    }
+
+    /** Після задачки коротке відкриття стає звичайною сесією на 5 хв. */
+    private fun continueAsSession(s: Session) {
+        s.reply = false
+        PlanOverlayStore.recordSoftExitStarted(service)
+        restartTimer(s, SESSION_MILLIS)
+    }
+
+    private fun restartTimer(s: Session, millis: Long) {
+        s.deadline = System.currentTimeMillis() + millis
+        s.strong = false
+        persist(s, suspendedAtMillis = 0L)
+        cancelStages()
+        removeAll()
+        schedule()
     }
 
     private fun extend() {
@@ -457,7 +570,7 @@ class SoftExitController(private val service: AccessibilityService) {
         s.strong = false
         persist(s, suspendedAtMillis = 0L)
         if (!previewActive) PlanOverlayStore.recordSoftExitExtended(service)
-        handler.removeCallbacks(onStrong)
+        cancelStages()
         removeAll()
         schedule()
     }
@@ -485,10 +598,11 @@ class SoftExitController(private val service: AccessibilityService) {
         val s = session ?: return
         val onTime = isOnTime(s)
         val minutes = minutesSinceStart(s)
+        val planned = if (s.reply) ReplyPass.MINUTES + s.extensions else SESSION_MINUTES
         finish(onTime = onTime)
         service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
         showToast(
-            localized().getString(if (onTime) R.string.soft_exit_toast_on_time else R.string.soft_exit_toast_late, minutes, SESSION_MINUTES)
+            localized().getString(if (onTime) R.string.soft_exit_toast_on_time else R.string.soft_exit_toast_late, minutes, planned)
         )
     }
 
@@ -499,11 +613,12 @@ class SoftExitController(private val service: AccessibilityService) {
         previewActive = false
         session = null
         handler.removeCallbacks(onDeadline)
-        handler.removeCallbacks(onStrong)
+        cancelStages()
         removeAll()
     }
 
-    /** [kind]: "pill" — плашка, "pill_strong" — стадія «+2 хв», "confirm" — «Ще 5 хвилин?», "toast" — тост після виходу. */
+    /** [kind]: "pill" — плашка, "pill_strong" — стадія «+2 хв», "confirm" — «Ще 5 хвилин?», "toast" — тост після виходу,
+     *  "timer" — таймер короткого відкриття (26 с: старт, тихий, кінець), "reply" — плашка «2 хв минуло». */
     fun showPreview(kind: String) {
         handler.removeCallbacks(endPreview)
         endPreview.run()
@@ -514,6 +629,10 @@ class SoftExitController(private val service: AccessibilityService) {
         when (kind) {
             "toast" -> { session = null; showToast(localized().getString(R.string.soft_exit_toast_on_time, SESSION_MINUTES, SESSION_MINUTES)) }
             "confirm" -> { showDim(); showConfirm(s) }
+            "timer" -> { s.reply = true; s.deadline = now + TIMER_PREVIEW_MILLIS; showTimer() }
+            "reply" -> {
+                session = Session(s.packageName, s.appLabel, "", now - ReplyPass.LENGTH_MILLIS, now, reply = true).also { showPill(it) }
+            }
             else -> { showDim(); showPill(s); if (kind == "pill_strong") strengthenDim() }
         }
         handler.postDelayed(endPreview, PREVIEW_MILLIS)
@@ -521,13 +640,14 @@ class SoftExitController(private val service: AccessibilityService) {
 
     private fun finish(onTime: Boolean) {
         val s = session ?: return
-        if (onTime && !previewActive && !s.onTimeCounted) PlanOverlayStore.recordSoftExitOnTime(service)
+        if (s.reply) refundIfEarly(s)
+        else if (onTime && !previewActive && !s.onTimeCounted) PlanOverlayStore.recordSoftExitOnTime(service)
         // «Вийти» (або тестовий перегляд) — справжній кінець сесії: збережену копію прибираємо.
         if (!previewActive) PlanOverlayStore.clearHeldSoftExit(service)
         previewActive = false
         session = null
         handler.removeCallbacks(onDeadline)
-        handler.removeCallbacks(onStrong)
+        cancelStages()
         removeAll()
     }
 
@@ -578,6 +698,7 @@ class SoftExitController(private val service: AccessibilityService) {
         fadeRunnable = null
         removeView(dimView); dimView = null; strongLayer = null
         removeView(pillView); pillView = null; exitPill = null
+        removeView(timerView); timerView = null
     }
 
     // --- Дрібниці вигляду ---
@@ -592,6 +713,8 @@ class SoftExitController(private val service: AccessibilityService) {
         const val FADE_MILLIS = 3_000L
         const val TOAST_MILLIS = 2_500L
         const val PREVIEW_MILLIS = 30_000L
+        const val TIMER_PREVIEW_MILLIS = 26_000L
+        const val TIMER_CENTER = 0.28f
         const val RESTORE_FADE_MILLIS = 700L
         const val RESTORE_IGNORE_MILLIS = 2_000L
         const val SYSTEM_SURFACE_MAX_HIDE_MILLIS = 30_000L

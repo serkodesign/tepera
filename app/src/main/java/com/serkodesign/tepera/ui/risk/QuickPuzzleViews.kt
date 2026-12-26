@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -51,11 +52,20 @@ import com.serkodesign.tepera.util.PlanOverlayStore
 /**
  * Крок «задачка» на темному листі плану: [total] задач підряд (кожна випадкового типу, без повтору типу минулого разу).
  * «Гаразд, іду» завжди видно й воно головна кнопка — вийти простіше, ніж розв'язувати. Помилка тихо дає нову задачу того ж типу.
+ * [reply] — коротке відкриття «Треба відповісти на повідомлення» без задачки; `null` — тут його не пропонуємо (стрічка вже відкрита).
  */
 @Composable
-fun PuzzleStep(total: Int, level: QuickPuzzles.Level, onAllSolved: () -> Unit, onLeave: () -> Unit, trackEvents: Boolean = true) {
+fun PuzzleStep(
+    total: Int,
+    level: QuickPuzzles.Level,
+    onAllSolved: () -> Unit,
+    onLeave: () -> Unit,
+    trackEvents: Boolean = true,
+    appLabel: String = "",
+    reply: ReplyOption? = null
+) {
     val context = LocalContext.current
-    val kinds = remember { QuickPuzzles.pickKinds(total, PlanOverlayStore.lastPuzzleKind(context)) }
+    val kinds = remember { QuickPuzzles.pickKinds(total, PlanOverlayStore.lastPuzzleKind(context), replyAvailable = (reply?.left ?: 0) > 0) }
     LaunchedEffect(Unit) { kinds.lastOrNull()?.let { PlanOverlayStore.setLastPuzzleKind(context, it) } }
     var index by remember { mutableIntStateOf(0) }
     var attempt by remember { mutableIntStateOf(0) }
@@ -76,14 +86,39 @@ fun PuzzleStep(total: Int, level: QuickPuzzles.Level, onAllSolved: () -> Unit, o
             onWrong = { attempt++ }
         )
     }
+    val asking = puzzle == QuickPuzzles.Intention
+    if (asking) {
+        Text(
+            stringResource(R.string.v3_reply_question, appLabel), color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.headlineSmall, modifier = Modifier.fillMaxWidth().semantics { heading() }
+        )
+    }
     TeperaButton(
-        stringResource(R.string.v3_watch_leave),
+        stringResource(if (asking) R.string.v3_reply_no else R.string.v3_watch_leave),
         {
             if (trackEvents && !finished) context.track(AnalyticsEvent.PuzzleAbandoned(puzzleTypeFor(kinds[index])))
             onLeave()
         },
         Modifier.fillMaxWidth()
     )
+    if (reply != null) ReplyAction(reply)
+}
+
+/** Скільки коротких відкриттів лишилось ([left]) і до котрої години діє рахунок ([until], «00:10»). */
+class ReplyOption(val left: Int, val until: String, val onReply: () -> Unit)
+
+@Composable
+private fun ReplyAction(reply: ReplyOption) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        if (reply.left > 0) {
+            TeperaButton(stringResource(R.string.v3_reply_action), reply.onReply, Modifier.fillMaxWidth(), type = TeperaButtonType.Tertiary)
+        }
+        Text(
+            if (reply.left > 0) pluralStringResource(R.plurals.v3_reply_left, reply.left, reply.left, reply.until)
+            else stringResource(R.string.v3_reply_used_up),
+            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center
+        )
+    }
 }
 
 @Composable
@@ -100,7 +135,7 @@ private fun PuzzleBody(puzzle: QuickPuzzles.Puzzle, onSolved: () -> Unit, onWron
         is QuickPuzzles.Schulte -> SchulteBody(puzzle, onSolved)
         is QuickPuzzles.DigitMemory -> MemoryBody(puzzle, onSolved, onWrong)
         is QuickPuzzles.Sudoku -> SudokuBody(puzzle, onSolved, onWrong)
-        QuickPuzzles.Intention -> IntentionBody(onSolved)
+        QuickPuzzles.Intention -> Unit // питання й кнопки малює PuzzleStep
     }
 }
 
@@ -272,24 +307,6 @@ private fun SudokuBody(puzzle: QuickPuzzles.Sudoku, onSolved: () -> Unit, onWron
                     modifier = Modifier.weight(1f)
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun IntentionBody(onSolved: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.v3_puzzle_intent_title), color = MaterialTheme.colorScheme.onSurface, fontSize = 24.sp, lineHeight = 32.sp, textAlign = TextAlign.Center)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        listOf(R.string.v3_puzzle_intent_1, R.string.v3_puzzle_intent_2, R.string.v3_puzzle_intent_3).forEach { res ->
-            TeperaButton(
-                text = stringResource(res),
-                onClick = onSolved,
-                size = TeperaButtonSize.Medium,
-                type = TeperaButtonType.Secondary,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
         }
     }
 }

@@ -72,6 +72,9 @@ object M3Palette {
     /** Зелень теплових карт і увімкненого перемикача; рівні карт — через прозорість. */
     val feedGreen = Color(0xFF1FB866)
 
+    /** Чистий чорний лише для таймера на краю екрана: зливається з рамкою телефона (рішення власника 26.12.2026). */
+    val edgeTimer = Color(0xFF000000)
+
     /** Ролі Tepera поза M3 → [TeperaExtraColors] (розділ 2.2 плану). */
     object ExtraLight {
         val signal = Color(0xFF805600)

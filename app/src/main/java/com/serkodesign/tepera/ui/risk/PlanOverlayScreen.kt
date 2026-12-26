@@ -45,6 +45,7 @@ import com.serkodesign.tepera.data.suggestionTextRes
 import com.serkodesign.tepera.data.repository.GateRepository
 import com.serkodesign.tepera.domain.risk.ActivitySuggestions
 import com.serkodesign.tepera.domain.risk.QuickPuzzles
+import com.serkodesign.tepera.domain.risk.ReplyPass
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
@@ -60,7 +61,9 @@ private data class OverlayContent(
     val watching: Boolean = false,
     /** Скільки задачок треба розв'язати, перш ніж «Відкрити на 5 хв» спрацює (0 — жодної). Лише для екрана «я за тобою слідкую». */
     val puzzles: Int = 0,
-    val puzzleLevel: QuickPuzzles.Level = QuickPuzzles.Level.NORMAL
+    val puzzleLevel: QuickPuzzles.Level = QuickPuzzles.Level.NORMAL,
+    /** Скільки коротких відкриттів «Треба відповісти» лишилось на цю годину скролінгу. */
+    val repliesLeft: Int = 0
 )
 
 private val DURATIONS_MINUTES = listOf(15, 30, 60)
@@ -114,7 +117,8 @@ fun PlanOverlayScreen(
                 watching = committed != null,
                 puzzles = puzzles,
                 // Людина певний час не поверталась до стрічки — задачки легші.
-                puzzleLevel = QuickPuzzles.levelFor(reentry.minutesSincePrevious)
+                puzzleLevel = QuickPuzzles.levelFor(reentry.minutesSincePrevious),
+                repliesLeft = PlanOverlayStore.repliesLeft(context)
             )
         }
         // Вікно зникло між показом сервісу й відкриттям екрана — нічого показувати; пускаємо людину в застосунок.
@@ -167,6 +171,17 @@ fun PlanOverlayScreen(
         finished = true
     }
 
+    // «Треба відповісти на повідомлення»: 2 хв без задачки. Стрічку не перезапускаємо: під листом уже стоїть те, що людина
+    // відкрила, зокрема чат зі сповіщення, — досить закрити лист.
+    fun openToReply() {
+        val c = content ?: return
+        onDecided()
+        val now = System.currentTimeMillis()
+        PlanOverlayStore.takeReply(context, ReplyPass.windowEndMillis(now, c.endMinute, java.time.ZoneId.systemDefault()), now)
+        PlanOverlayStore.setPendingSoftExit(context, PlanOverlayStore.PendingSoftExit(packageName, c.appLabel, "", now, reply = true))
+        finished = true
+    }
+
     LaunchedEffect(finished) {
         if (finished) onDone()
     }
@@ -190,7 +205,9 @@ fun PlanOverlayScreen(
                 total = c.puzzles,
                 level = c.puzzleLevel,
                 onAllSolved = ::openForFiveMinutes,
-                onLeave = { onDecided(); leave() }
+                onLeave = { onDecided(); leave() },
+                appLabel = c.appLabel,
+                reply = ReplyOption(c.repliesLeft, formatClock(c.endMinute), ::openToReply)
             )
         } else if (c.watching) {
             WatchingStep(
@@ -224,7 +241,10 @@ fun PlanOverlayPreview(kind: String, onClose: () -> Unit) {
         )
         when (kind) {
             "watching" -> WatchingStep(suggestion, onLeave = onClose, onOpenFive = onClose)
-            "puzzle" -> PuzzleStep(total = 2, level = QuickPuzzles.Level.NORMAL, onAllSolved = onClose, onLeave = onClose, trackEvents = false)
+            "puzzle" -> PuzzleStep(
+                total = 1, level = QuickPuzzles.Level.NORMAL, onAllSolved = onClose, onLeave = onClose, trackEvents = false,
+                appLabel = "Instagram", reply = ReplyOption(ReplyPass.PER_WINDOW, "00:10", onClose)
+            )
             else -> SuggestionStep(suggestion, onYes = onClose, onAnother = onClose, onOpenFive = onClose)
         }
     }

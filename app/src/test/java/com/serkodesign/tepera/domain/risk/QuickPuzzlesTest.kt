@@ -24,6 +24,16 @@ class QuickPuzzlesTest {
     }
 
     @Test
+    fun intentionOnlyAloneAndWhenReplyIsAvailable() {
+        val intention = QuickPuzzles.Kind.INTENTION
+        fun seen(count: Int, reply: Boolean) =
+            (0 until 300).any { intention in QuickPuzzles.pickKinds(count, null, Random(it), replyAvailable = reply) }
+        assertTrue(seen(1, true))
+        assertEquals(false, seen(1, false))
+        assertEquals(false, seen(2, true))
+    }
+
+    @Test
     fun pickKindsAreDistinctAndSkipLast() {
         repeat(200) { seed ->
             val last = QuickPuzzles.Kind.entries[seed % QuickPuzzles.Kind.entries.size]

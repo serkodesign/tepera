@@ -159,7 +159,9 @@ private fun PreviewWindowsCard() {
             R.string.preview_pill to { overlay("pill") },
             R.string.preview_pill_strong to { overlay("pill_strong") },
             R.string.preview_confirm to { overlay("confirm") },
-            R.string.preview_toast to { overlay("toast") }
+            R.string.preview_toast to { overlay("toast") },
+            R.string.preview_timer to { overlay("timer") },
+            R.string.preview_reply to { overlay("reply") }
         ).forEach { (label, action) ->
             TeperaButton(text = stringResource(label), onClick = action, type = TeperaButtonType.Secondary)
         }
