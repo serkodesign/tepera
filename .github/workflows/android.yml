@@ -74,6 +74,22 @@ jobs:
           printf '%s' "$APP_ID" | grep -qE '^1:[0-9]+:android:[0-9a-f]+$' || bad "FIREBASE_APP_ID має вигляд 1:123:android:abc, без пробілів"
           printf '%s' "$SA" | jq -e '.type == "service_account" and (.private_key | length > 0)' >/dev/null 2>&1 || bad "FIREBASE_SERVICE_ACCOUNT не є повним JSON-ключем сервісного акаунта"
 
+      # Той самий підпис щоразу — тоді новий APK стає поверх старого, а дані лишаються. Відбиток сертифіката не секрет: він є в кожному APK.
+      # Назва файлу: пакет, версія, коміт.
+      - name: Підпис і назва APK
+        if: contains(github.event.head_commit.message, '[apk]')
+        run: |
+          set -euo pipefail
+          apk=$(ls app/build/outputs/apk/beta/debug/*.apk | head -1)
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          got=$("$tools/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          want=$(keytool -exportcert -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | sha256sum | cut -d' ' -f1)
+          [ -n "$got" ] && [ "$got" = "$want" ] || { echo "::error::APK підписано не тим ключем: він не стане поверх попереднього"; exit 1; }
+          meta=app/build/outputs/apk/beta/debug/output-metadata.json
+          name=$(jq -r '"\(.applicationId)-\(.elements[0].versionName)-\(.elements[0].versionCode)"' "$meta")
+          mkdir -p "$RUNNER_TEMP/apk" && cp "$apk" "$RUNNER_TEMP/apk/$name-${GITHUB_SHA::7}.apk"
+          echo "::notice::$name-${GITHUB_SHA::7}.apk, підпис ${got::16}"
+
       - uses: actions/setup-node@v4
         if: contains(github.event.head_commit.message, '[apk]')
         with:
@@ -91,7 +107,7 @@ jobs:
           (umask 077; printf '%s' "$SA" > "$GOOGLE_APPLICATION_CREDENTIALS")
           { printf '%s\n' "$MESSAGE" | sed 's/ *\[apk\]//' | grep -v '^Co-Authored-By:'; echo "${GITHUB_REF_NAME} · ${GITHUB_SHA::7}"; } > "$RUNNER_TEMP/notes.txt"
           # Вивід містить тимчасове пряме посилання на APK, а журнал відкритого репо бачать усі: показуємо лише помилки без посилань.
-          if npx --yes firebase-tools@16.0.1 appdistribution:distribute app/build/outputs/apk/beta/debug/*.apk \
+          if npx --yes firebase-tools@16.0.1 appdistribution:distribute "$RUNNER_TEMP"/apk/*.apk \
                --app "$APP_ID" --groups owner --release-notes-file "$RUNNER_TEMP/notes.txt" --non-interactive > "$RUNNER_TEMP/fb.log" 2>&1; then
             echo "::notice::APK надіслано групі owner"
           else

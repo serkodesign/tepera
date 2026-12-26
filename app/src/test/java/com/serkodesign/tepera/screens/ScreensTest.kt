@@ -44,7 +44,10 @@ import org.robolectric.annotation.GraphicsMode
 /** У тестах WorkManagerInitializer не спрацьовує до `Application.onCreate`, тому піднімаємо WorkManager самі. */
 class ScreensApp : TeperaApp() {
     override fun onCreate() {
-        androidx.work.WorkManager.initialize(this, androidx.work.Configuration.Builder().build())
+        // Один процес на всі тести: вдруге `initialize` кидає помилку.
+        if (!androidx.work.WorkManager.isInitialized()) {
+            androidx.work.WorkManager.initialize(this, androidx.work.Configuration.Builder().build())
+        }
         super.onCreate()
     }
 }
