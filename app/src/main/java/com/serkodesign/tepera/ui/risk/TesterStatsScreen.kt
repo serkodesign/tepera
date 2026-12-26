@@ -138,6 +138,16 @@ private fun PreviewWindowsCard() {
     val context = LocalContext.current
     TeperaCard(title = stringResource(R.string.preview_title), variant = TeperaCardVariant.Action) {
         Text(stringResource(R.string.preview_hint), style = MaterialTheme.typography.bodyMedium)
+        val yes = stringResource(R.string.v3_report_yes)
+        val no = stringResource(R.string.v3_report_no)
+        val connected = com.serkodesign.tepera.util.SoftExitPreviewBridge.show != null
+        Text(
+            stringResource(
+                R.string.preview_service_state, if (GateAccessibility.isEnabled(context)) yes else no, if (connected) yes else no,
+                com.serkodesign.tepera.debug.CrashNote.last(context) ?: no
+            ),
+            style = MaterialTheme.typography.bodySmall
+        )
         fun sheet(kind: String) {
             runCatching {
                 context.startActivity(
@@ -160,8 +170,9 @@ private fun PreviewWindowsCard() {
             R.string.preview_pill_strong to { overlay("pill_strong") },
             R.string.preview_confirm to { overlay("confirm") },
             R.string.preview_toast to { overlay("toast") },
-            R.string.preview_timer to { overlay("timer") },
-            R.string.preview_reply to { overlay("reply") }
+            R.string.preview_timer to { sheet("timer") },
+            R.string.preview_reply to { sheet("reply") },
+            R.string.preview_question to { sheet("question") }
         ).forEach { (label, action) ->
             TeperaButton(text = stringResource(label), onClick = action, type = TeperaButtonType.Secondary)
         }

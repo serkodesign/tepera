@@ -245,9 +245,10 @@ fun PlanOverlayPreview(kind: String, onClose: () -> Unit) {
         )
         when (kind) {
             "watching" -> WatchingStep(suggestion, onLeave = onClose, onOpenFive = onClose)
-            "puzzle" -> PuzzleStep(
+            "puzzle", "question" -> PuzzleStep(
                 total = 1, level = QuickPuzzles.Level.NORMAL, onAllSolved = onClose, onLeave = onClose, trackEvents = false,
-                appLabel = "Instagram", reply = ReplyOption(ReplyPass.PER_WINDOW, "00:10", onClose)
+                appLabel = "Instagram", reply = ReplyOption(ReplyPass.PER_WINDOW, "00:10", onClose),
+                only = if (kind == "question") QuickPuzzles.Kind.INTENTION else null
             )
             else -> SuggestionStep(suggestion, onYes = onClose, onAnother = onClose, onOpenFive = onClose)
         }

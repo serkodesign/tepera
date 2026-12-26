@@ -259,6 +259,7 @@ class TeperaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.serkodesign.tepera.debug.CrashNote.install(this)
         // D-15: звіти про збої — за збереженим вибором користувача (маніфест за замовчуванням вимикає збір).
         CrashReporting.apply(this)
         // 1.2.2: підказки не показуємо тим, хто оновився з 1.1.x/1.2.1 (одноразово, лише першого запуску цієї версії).

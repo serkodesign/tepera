@@ -62,10 +62,12 @@ fun PuzzleStep(
     onLeave: () -> Unit,
     trackEvents: Boolean = true,
     appLabel: String = "",
-    reply: ReplyOption? = null
+    reply: ReplyOption? = null,
+    /** Лише для перегляду: показати саме цей тип. */
+    only: QuickPuzzles.Kind? = null
 ) {
     val context = LocalContext.current
-    val kinds = remember { QuickPuzzles.pickKinds(total, PlanOverlayStore.lastPuzzleKind(context), replyAvailable = (reply?.left ?: 0) > 0) }
+    val kinds = remember { only?.let { listOf(it) } ?: QuickPuzzles.pickKinds(total, PlanOverlayStore.lastPuzzleKind(context), replyAvailable = (reply?.left ?: 0) > 0) }
     LaunchedEffect(Unit) { kinds.lastOrNull()?.let { PlanOverlayStore.setLastPuzzleKind(context, it) } }
     var index by remember { mutableIntStateOf(0) }
     var attempt by remember { mutableIntStateOf(0) }

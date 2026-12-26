@@ -46,6 +46,7 @@ class PlanOverlayActivity : ComponentActivity() {
         )
         // Тестовий перегляд з екрана тестувальників: статичний вміст листа без вікон, стрічок і запису в статистику.
         intent.getStringExtra(EXTRA_PREVIEW)?.let { kind ->
+            if (kind == "timer" || kind == "reply") return showOverlayPreview(kind)
             setContent {
                 ProvideAppLocale {
                     TeperaTheme { com.serkodesign.tepera.ui.risk.PlanOverlayPreview(kind = kind, onClose = { finish() }) }
@@ -95,6 +96,37 @@ class PlanOverlayActivity : ComponentActivity() {
         }
     }
 
+    /** Таймер на краю й плашка «2 хв минуло» без служби доступності: щоб вигляд можна було глянути, навіть коли її не підключено. */
+    private fun showOverlayPreview(kind: String) {
+        val style = SoftExitStyle(this, dark = true)
+        val root = android.widget.FrameLayout(this).apply { setOnClickListener { finish() } }
+        if (kind == "timer") {
+            val height = style.dp(EdgeTimerView.VIEW_HEIGHT_DP)
+            root.addView(
+                EdgeTimerView(this, style, System.currentTimeMillis() + TIMER_PREVIEW_MILLIS),
+                android.widget.FrameLayout.LayoutParams(style.dp(EdgeTimerView.VIEW_WIDTH_DP), height, android.view.Gravity.TOP or android.view.Gravity.RIGHT)
+                    .apply { topMargin = (resources.displayMetrics.heightPixels * 0.28f - height / 2f).toInt() }
+            )
+            root.postDelayed({ finish() }, TIMER_PREVIEW_MILLIS + 2_000L)
+        } else {
+            val pill = style.exitPill(
+                title = getString(com.serkodesign.tepera.R.string.soft_exit_title, 2),
+                body = getString(com.serkodesign.tepera.R.string.soft_exit_reply_body),
+                moreText = getString(com.serkodesign.tepera.R.string.soft_exit_reply_more),
+                leaveText = getString(com.serkodesign.tepera.R.string.soft_exit_leave),
+                onMore = { finish() }, onLeave = { finish() }
+            )
+            root.addView(
+                pill.root,
+                android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.BOTTOM
+                ).apply { setMargins(style.dp(16), 0, style.dp(16), style.dp(72)) }
+            )
+        }
+        setContentView(root)
+    }
+
     private var puzzleReported = false
 
     private fun puzzleResult(result: SoftExitPuzzleBridge.Result) {
@@ -115,6 +147,7 @@ class PlanOverlayActivity : ComponentActivity() {
     companion object {
         const val EXTRA_SOFT_EXIT_PUZZLES = "soft_exit_puzzles"
         const val EXTRA_PREVIEW = "plan_preview"
+        private const val TIMER_PREVIEW_MILLIS = 26_000L
         const val EXTRA_APP_LABEL = "soft_exit_app_label"
     }
 }

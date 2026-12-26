@@ -735,6 +735,8 @@
     <string name="preview_toast">Toast after leaving</string>
     <string name="preview_timer">Short open timer</string>
     <string name="preview_reply">“2 min passed” pill</string>
+    <string name="preview_question">“Need something?” sheet</string>
+    <string name="preview_service_state">Service enabled in the system: %1$s. Connected to Tepera: %2$s.\nLast error: %3$s</string>
     <string name="preview_berserk_reopen">Grounding: reopened block</string>
     <string name="preview_need_a11y">The service is not connected. In Accessibility settings, turn Tepera off and on again</string>
     <string name="berserk_test_title">Grounding: test</string>
