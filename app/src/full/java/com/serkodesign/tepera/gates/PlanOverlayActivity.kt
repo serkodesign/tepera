@@ -111,16 +111,15 @@ class PlanOverlayActivity : ComponentActivity() {
         } else if (kind != "reply") {
             val reply = kind == "toast_reply"
             root.addView(
-                EdgeToastView(
+                ExitToastView(
                     this, style, if (reply) "1:08" else "4:12", getString(com.serkodesign.tepera.R.string.soft_exit_toast_on_time),
                     if (reply) getString(com.serkodesign.tepera.R.string.soft_exit_reply_toast)
-                    else getString(com.serkodesign.tepera.R.string.soft_exit_toast_of, 5),
-                    EdgeToastView.bottomInset(this), TOAST_PREVIEW_MILLIS
+                    else getString(com.serkodesign.tepera.R.string.soft_exit_toast_of, 5)
                 ),
                 android.widget.FrameLayout.LayoutParams(
                     android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
-                    android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
-                )
+                    android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL
+                ).apply { topMargin = (ExitToastView.TOP_DP * resources.displayMetrics.density).toInt() }
             )
             root.postDelayed({ finish() }, TOAST_PREVIEW_MILLIS)
         } else {

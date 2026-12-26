@@ -3,7 +3,7 @@ package com.serkodesign.tepera.gates
 import android.graphics.Canvas
 import android.graphics.Paint
 
-/** Точкові цифри 5×7 для вікон служби: таймер на краю ([EdgeTimerView]) і тост після виходу ([EdgeToastView]). Розміри в dp. */
+/** Точкові цифри 5×7 для вікон служби: таймер на краю ([EdgeTimerView]) і тост після виходу ([ExitToastView]). Розміри в dp. */
 internal object DotDigits {
     const val PITCH = 2.3f
     const val RADIUS = .95f

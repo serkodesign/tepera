@@ -57,7 +57,7 @@ internal class SoftExitStyle(private val context: Context, val dark: Boolean = i
     private val signal get() = extra.signal.toArgb()
     private val signalVivid get() = extra.signalVivid.toArgb()
 
-    // Таймер на краю екрана ([EdgeTimerView]) і тост після виходу ([EdgeToastView]); створюйте стиль з `dark = true`.
+    // Таймер на краю екрана ([EdgeTimerView]) і тост після виходу ([ExitToastView]); створюйте стиль з `dark = true`.
     val edgeSurface get() = com.serkodesign.tepera.ui.theme.M3Palette.edgeTimer.toArgb()
     val edgeLine get() = 0x24FFFFFF
     val edgeAccent get() = actionAccent

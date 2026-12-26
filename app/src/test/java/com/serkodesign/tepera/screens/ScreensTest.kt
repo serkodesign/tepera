@@ -18,7 +18,7 @@ import com.serkodesign.tepera.domain.risk.DayType
 import com.serkodesign.tepera.domain.risk.NextWindow
 import com.serkodesign.tepera.domain.risk.PartOfDay
 import com.serkodesign.tepera.gates.EdgeTimerView
-import com.serkodesign.tepera.gates.EdgeToastView
+import com.serkodesign.tepera.gates.ExitToastView
 import com.serkodesign.tepera.gates.SoftExitStyle
 import com.serkodesign.tepera.ui.gates.AccessibilityDisclosureScreen
 import com.serkodesign.tepera.ui.gates.GatesScreen
@@ -107,10 +107,10 @@ class ScreensTest(private val theme: String) {
         val style = SoftExitStyle(activity, dark = true)
         val root = FrameLayout(activity).apply { setBackgroundColor(if (theme == "dark") 0xFF101010.toInt() else 0xFFF2F2F2.toInt()) }
         val view = build(activity, style)
-        val side = if (view is EdgeTimerView || view is EdgeToastView) 0 else style.dp(16)
+        val side = if (view is EdgeTimerView || view is ExitToastView) 0 else style.dp(16)
         val params = if (view is EdgeTimerView) {
             FrameLayout.LayoutParams(style.dp(EdgeTimerView.VIEW_WIDTH_DP), style.dp(EdgeTimerView.VIEW_HEIGHT_DP), gravity)
-        } else if (view is EdgeToastView) FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, gravity)
+        } else if (view is ExitToastView) FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, gravity)
         else FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, gravity)
         root.addView(view, params.apply { setMargins(side, style.dp(margin), side, style.dp(margin)) })
         activity.setContentView(root)
@@ -141,10 +141,9 @@ class ScreensTest(private val theme: String) {
         ).root
     }
 
-    /** Показаний наполовину часу: анімація появи вже завершилась. */
     private fun toast(name: String, time: String, subtitle: (Context) -> String) =
-        overlay(name, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, 0) { c, s ->
-            EdgeToastView(c, s, time, c.getString(R.string.soft_exit_toast_on_time), subtitle(c), s.dp(24), 60_000L)
+        overlay(name, Gravity.TOP or Gravity.CENTER_HORIZONTAL, ExitToastView.TOP_DP) { c, s ->
+            ExitToastView(c, s, time, c.getString(R.string.soft_exit_toast_on_time), subtitle(c))
         }
 
     @Test fun toastRegular() = toast("24-tost-vchasno", "4:12") { it.getString(R.string.soft_exit_toast_of, 5) }

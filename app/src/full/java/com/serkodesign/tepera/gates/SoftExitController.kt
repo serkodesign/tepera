@@ -673,18 +673,16 @@ class SoftExitController(private val service: AccessibilityService) {
     /** Скільки людина була в стрічці й скільки собі дала; для короткого відкриття — що воно не рахується. */
     private fun showToast(onTime: Boolean, elapsedMillis: Long, subtitle: String) {
         removeView(toastView)
-        val view = EdgeToastView(
+        val view = ExitToastView(
             service, SoftExitStyle(service, dark = true), EdgeTimerRules.elapsed(elapsedMillis),
-            localized().getString(if (onTime) R.string.soft_exit_toast_on_time else R.string.soft_exit_toast_late), subtitle,
-            EdgeToastView.bottomInset(service), TOAST_MILLIS
+            localized().getString(if (onTime) R.string.soft_exit_toast_on_time else R.string.soft_exit_toast_late), subtitle
         )
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM }
+        ).apply { gravity = Gravity.CENTER_HORIZONTAL or Gravity.TOP; y = dp(ExitToastView.TOP_DP) }
         toastView = if (addView(view, params)) view else null
         handler.removeCallbacks(hideToast)
         handler.postDelayed(hideToast, TOAST_MILLIS)
