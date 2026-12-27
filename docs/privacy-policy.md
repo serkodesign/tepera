@@ -4,7 +4,7 @@ title: Privacy Policy — Tepera
 
 # Privacy Policy / Політика конфіденційності — Tepera
 
-*Останнє оновлення / Last updated: 29.11.2026*
+*Останнє оновлення / Last updated: 27.12.2026*
 
 ---
 
@@ -16,58 +16,57 @@ title: Privacy Policy — Tepera
 аналітика» нижче).**
 
 **Які дані обробляються:**
-- Усі записи про активність (категорія, тривалість, нотатки) зберігаються **лише локально на вашому
-  пристрої**, в захищеному сховищі застосунку.
+- Дані застосунку (ваші години скролінгу, обрані стрічки й застосунки з затримкою, підсумки за дні, налаштування,
+  а також записи про активність із попередніх версій) зберігаються **лише локально на вашому пристрої**, в захищеному
+  сховищі застосунку.
 - Резервне копіювання відбувається виключно через стандартний механізм **Android Auto Backup**
   (керується Google Account на вашому пристрої) або через ручний експорт файлу, який ви самі контролюєте.
   Android може зберігати дані застосунку в резервній копії вашого облікового запису Google за
   налаштуваннями вашого телефона; сама Tepera цього не надсилає (окрім необов'язкової аналітики за
   вашою згодою та звітів про збої, які можна вимкнути).
-- **Що входить у файл експорту** (Налаштування → Дані й приватність → «Експортувати статистику»):
-  ваші активності (назва, іконка, колір, порядок, архівація), усі записи часу (початок, тривалість,
-  нотатка), виключені застосунки, орієнтир Online-часу та щоденна історія Online (хвилини Online,
-  розблокування, початок і кінець дня, Online по годинах). **У тестовій (beta) збірці з режимом
-  «Години скролінгу»** до файлу також потрапляють: обрані вами застосунки-стрічки, час у них за
-  15-хвилинними проміжками доби, знайдені години скролінгу, **ваші плани «якщо — то» (текст, який ви
-  пишете самі)**, час нагадувань із вашими відповідями на них і тижні спостереження. Файл створюється
-  на вашому пристрої й зберігається там, куди ви його збережете; **Tepera його нікуди не надсилає**.
-  Файл не зашифрований, тож зберігайте його так, як зберігаєте особисті дані, і не передавайте
-  стороннім. Імпорт файлу повністю замінює відповідні дані на пристрої; налаштування (мова, тема,
-  вікно сну, ворота, віджет) у файл не входять.
-- **Статистика використання (лічильники на пристрої).** Tepera веде прості щоденні лічильники використання функцій (наприклад, скільки разів додано активність чи відкрито вкладку). Вони зберігаються лише на вашому пристрої, не містять назв застосунків, введеного вами тексту, часу доби чи ідентифікаторів, автоматично видаляються через 90 днів і разом з іншими даними при «Видалити всі дані». Вони не надсилаються автоматично: лише якщо ви самі обираєте «Поділитися анонімною статистикою» в Налаштування → Дані й приватність, застосунок показує точний текст (підсумки за 30 днів, версії застосунку й Android), і ви самі надсилаєте його листом зі свого поштового застосунку — ви можете прочитати й змінити текст до надсилання.
-- Щоб показати співвідношення екранного й реального часу, застосунок читає **статистику
-  використання застосунків на вашому пристрої** через системний API `UsageStatsManager` (доступ
-  надається вручну через Налаштування Android). Ці дані обробляються **виключно на пристрої**,
-  ніколи не передаються на сервер і не включаються в crash-звіти. Ви можете виключити окремі
-  застосунки зі списку врахованих (Exclusion List) або взагалі не надавати цей доступ — офлайн-
-  логування активностей залишиться повністю робочим.
-- **Лише у тестовій версії 1.1.x (Open testing) — служба Спеціальних можливостей (Accessibility) для «Застосунків
-  з затримкою».** Якщо ви самі її вмикаєте, служба бачить **тільки назву пакета** застосунку, що
-  вийшов на передній план, і показує коротку паузу перед тими застосунками, які ви обрали в Tepera.
-  Вона **не читає** вміст екрана, текст, паролі, повідомлення чи введення. Рішення на екрані паузи
-  («Продовжити» / «Не зараз») зберігаються **лише локально** на пристрої, нічого не передається на
-  сервер і нікому не надається. **У режимі «Години скролінгу»** та сама служба, коли ви відкриваєте
-  обрану вами стрічку у власну годину скролінгу, показує поверх екрана підказку Tepera (альтернативна
-  дія, таймер або — з третього повторного відкриття, якщо ви не вимкнули цю опцію — коротка головоломка до 30 секунд; вийти можна завжди), а через 5 хвилин — тимчасове затемнення з кнопками «Ще 5» / «Вийти».
-  Служба так само бачить лише назву пакета й малює тільки елементи Tepera; вона не читає вміст чужих
-  застосунків і не керує ними. Службу можна вимкнути будь-коли в Налаштуваннях Android →
-  Спеціальні можливості. Служба вмикається лише після вашої згоди на окремому екрані в застосунку (це другий крок початкового налаштування одразу після вступного екрана; доступний знову в Налаштування → Цифровий детокс); якщо натиснути «Не зараз», нічого не вмикається, а без згоди служба нічого не робить. Без неї застосунок працює повністю; у звичайній (не beta) збірці цієї служби немає.
+- **Що входить у файл експорту** (Налаштування → Дані й приватність → «Експортувати статистику»): виключені
+  застосунки, орієнтир Online-часу, щоденна історія Online (хвилини Online, розблокування, початок і кінець дня, Online
+  по годинах), обрані вами застосунки-стрічки, час у них за 15-хвилинними проміжками доби, знайдені, додані й прибрані вами
+  години скролінгу, тижні спостереження, а також, якщо вони лишились із попередніх версій, активності й записи часу (з
+  нотатками), плани «якщо — то» (ваш текст) і час нагадувань із вашими відповідями. Файл створюється на вашому пристрої
+  й зберігається там, куди ви його збережете; **Tepera його нікуди не надсилає**. Файл не зашифрований, тож зберігайте
+  його так, як зберігаєте особисті дані, і не передавайте стороннім. Імпорт файлу повністю замінює відповідні дані на
+  пристрої; налаштування (мова, тема, вікно сну, застосунки з затримкою, віджети) у файл не входять.
+- **Статистика використання (лічильники на пристрої).** Tepera веде прості щоденні лічильники використання функцій (наприклад, скільки разів відкрито вкладку чи додано годину). Вони зберігаються лише на вашому пристрої, не містять назв застосунків, введеного вами тексту, часу доби чи ідентифікаторів, автоматично видаляються через 90 днів і разом з іншими даними при «Видалити всі дані». Вони не надсилаються автоматично: лише якщо ви самі обираєте «Поділитися анонімною статистикою» в Налаштування → Дані й приватність, застосунок показує точний текст (підсумки за 30 днів, версії застосунку й Android), і ви самі надсилаєте його листом зі свого поштового застосунку — ви можете прочитати й змінити текст до надсилання.
+- Щоб рахувати Online-час, розблокування й паузи та знаходити години скролінгу, застосунок читає **статистику
+  використання застосунків на вашому пристрої** через системний API `UsageStatsManager` (доступ надається вручну через
+  Налаштування Android). Ці дані обробляються **виключно на пристрої**, ніколи не передаються на сервер і не включаються
+  в crash-звіти. Ви можете виключити окремі застосунки з підрахунку або взагалі не надавати цей доступ: тоді Tepera не знає часу в застосунках і не може показувати підказки у ваші години.
+- **Служба Спеціальних можливостей (Accessibility), необов'язкова.** Якщо ви самі її вмикаєте, служба бачить **тільки
+  назву пакета** застосунку, що вийшов на передній план. Вона **не читає** вміст екрана, текст, паролі, повідомлення чи
+  введення, нічого не натискає й не вводить за вас. Вона потрібна, щоб:
+  - показати паузу перед застосунками з затримкою, які ви обрали;
+  - у ваші години скролінгу показати поверх обраної стрічки підказку Tepera (з третього повторного відкриття, якщо ви не
+    вимкнули цю опцію, — з коротким завданням до 30 секунд; вийти можна завжди);
+  - після відкриття стрічки на 5 хвилин м'яко затемнити екран і показати кнопки «Ще 5» / «Вийти»;
+  - після відкриття на 2 хвилини, щоб відповісти на повідомлення, показати таймер на краю екрана й нагадування;
+  - після виходу показати коротке повідомлення про час у стрічці;
+  - якщо ви ввімкнули Режим заземлення, закрити стрічку екраном блоку.
+
+  Єдина дія служби в чужих застосунках — повернення на робочий стіл (за кнопкою «Вийти» або в Режимі заземлення). Ваші
+  вибори на цих екранах зберігаються лише на пристрої й у мережу не надсилаються. Служба вмикається лише після вашої згоди на окремому екрані в
+  застосунку; якщо натиснути «Не зараз», нічого не вмикається. Вимкнути її можна будь-коли в Налаштуваннях Android →
+  Спеціальні можливості. Решта застосунку працює без неї.
 - Ми **не** запитуємо дозвіл на геолокацію (в жодній формі, включно з фоновою).
 - Ми **не** створюємо облікових записів і не вимагаємо реєстрації.
 
-**Аналітика й мережа:** застосунок сам не робить мережевих запитів, окрім (1) анонімних crash-звітів (через Firebase Crashlytics, для чого в застосунку є дозвіл на доступ до мережі) у разі
-збою та (2) необов'язкової анонімної аналітики за вашою згодою (розділ «Продуктова аналітика» нижче). Звіт містить лише модель телефону, версію Android і технічний опис самого збою — без
-записів активностей, категорій чи часу використання застосунків, без ідентифікації користувача
-та без трекінгу поведінки в застосунку (окремо від необов'язкової аналітики нижче). **Це можна вимкнути:** перемикач «Звіти про збої»
-показується на першому екрані онбордингу і завжди доступний у Налаштування → Загальні; на час
-закритого тестування він увімкнений за замовчуванням.
+**Аналітика й мережа:** застосунок сам не робить мережевих запитів, окрім (1) анонімних crash-звітів (через Firebase
+Crashlytics, для чого в застосунку є дозвіл на доступ до мережі) у разі збою, (2) необов'язкової анонімної аналітики за
+вашою згодою (розділ «Продуктова аналітика» нижче) та (3) перевірки оновлень через Google Play. Crash-звіт містить лише
+модель телефону, версію Android і технічний опис самого збою — без ваших даних, без ідентифікації користувача та без
+трекінгу поведінки в застосунку. **Це можна вимкнути:** перемикач «Звіти про збої» є в Налаштування → Дані й
+приватність; за замовчуванням він увімкнений.
 
 **Продуктова аналітика (необов'язково).** Якщо ви вмикаєте «Допомогти покращити Tepera», застосунок
-надсилає анонімні події використання (наприклад, який екран відкрито чи що додано активність)
+надсилає анонімні події використання (наприклад, який екран відкрито чи що додано годину скролінгу)
 сервісу аналітики PostHog із серверами в ЄС (Франкфурт, Німеччина). Події прив'язані до випадкового
 ID аналітики, який генерує застосунок, а не до вашого імені, email чи облікового запису Google. Ми
-не надсилаємо назви інших застосунків, тексти ваших занять, вміст екрана чи будь-які дані, отримані
-через службу спеціальних можливостей (Accessibility). Разом із подією передаються модель і
+не надсилаємо назви інших застосунків, введений вами текст чи вміст екрана. Події про те, що відбувається на екранах поверх стрічок (підказки, завдання, вихід), рахуються лише на пристрої й не надсилаються; з пов'язаного зі службою надсилається тільки ваша відповідь на екрані згоди й факт увімкнення служби. Разом із подією передаються модель і
 виробник пристрою, версія Android, версія застосунку, мова, часовий пояс і розмір екрана.
 IP-адреси не зберігаються. Аналітика вимкнена, доки ви її не ввімкнете; застосунок запитає про це не на самому початку, а після першого досвіду, а якщо натиснути «Не зараз» — спитає ще один раз приблизно через 30 днів і більше не повторюватиме; вимкнути її можна
 будь-коли в Налаштування → Дані й приватність. Там само кнопка «Видалити мої дані аналітики» одним
@@ -93,56 +92,56 @@ data or share it with third parties for advertising. **Without your consent we c
 your consent the app sends anonymous usage analytics (see "Product analytics" below).**
 
 **What data is processed:**
-- All activity entries (category, duration, notes) are stored **locally on your device only**, in the
-  app's protected storage.
+- App data (your scrolling hours, the feed apps and delayed apps you chose, daily summaries, settings, and activity
+  entries from earlier versions) is stored **locally on your device only**, in the app's protected storage.
 - Backups happen only through the standard **Android Auto Backup** mechanism (tied to your Google
   Account on-device) or through a manual file export that you fully control. Android may keep the
   app's data in your Google account backup according to your phone settings; Tepera itself does not
   send it (apart from optional analytics with your consent and crash reports, which you can turn
   off).
-- **What the export file contains** (Settings → Data and privacy → "Export statistics"): your
-  activities (name, icon, colour, order, archived state), all activity entries (start, duration,
-  note), excluded apps, the Online-time reference and the daily Online history (Online minutes,
-  unlocks, day start and end, Online by hour). **In the test (beta) build with the "Scrolling
-  hours" mode** the file also includes: the feed apps you chose, the time spent in them in
-  15-minute slots of the day, the scrolling hours found, **your "if — then" plans (text you write
-  yourself)**, reminder times with your replies to them, and observation weeks. The file is created
-  on your device and stays wherever you save it; **Tepera does not send it anywhere**. The file is
-  not encrypted, so keep it as you would any personal data and do not share it with others.
-  Importing a file fully replaces the corresponding data on the device; settings (language, theme,
-  sleep window, gates, widget) are not part of the file.
-- **Usage statistics (on-device counters).** Tepera keeps simple daily counters of how its features are used (for example, how many times an activity was added or a tab was opened). They are stored only on your device, contain no app names, no text you enter, no times of day and no identifiers, and are deleted automatically after 90 days or when you use "Delete all data". They are not sent automatically: only if you choose "Share anonymous statistics" in Settings → Data and privacy does the app show you the exact text (30-day totals, app and Android versions) and you send it yourself by email from your own mail app — you can read and edit it before sending.
-- To show your screen-time vs. real-life balance, the app reads **app usage statistics on your
-  device** through the system `UsageStatsManager` API (access is granted manually via Android
-  Settings). This data is processed **entirely on-device**, never transmitted to a server, and never
-  included in crash reports. You can exclude specific apps from being counted (Exclusion List), or
-  choose not to grant this access at all — offline activity logging remains fully functional either way.
-- **Test version 1.1.x (Open testing) only — an Accessibility service for "Delayed apps".** If you turn it on
-  yourself, the service sees **only the package name** of the app that came to the foreground and
-  shows a short pause before the apps you picked in Tepera. It does **not** read screen content,
-  text, passwords, messages or anything you type. Your choices on the pause screen ("Continue" /
-  "Not now") are stored **only locally** on the device; nothing is sent to a server or shared with
-  anyone. **With the "Scrolling hours" mode**, the same service, when you open a feed you chose during
-  your own scrolling hour, shows a Tepera suggestion over the screen (an alternative action, a timer or, from the third repeated opening and unless you turn this option off, a short puzzle of up to 30 seconds; you can always leave instead)
-  and, after 5 minutes, a temporary dimming with "5 more" / "Leave" buttons. It still sees only
-  the package name and only draws Tepera's own elements; it does not read the content of other apps or
-  control them. You can turn the service off at any time in Android Settings → Accessibility. The service turns on only after you agree on a separate screen in the app (it is the second step of the initial setup, right after the welcome screen, and can be opened again in Settings → Digital detox); if you tap "Not now", nothing is turned on, and without consent the service does nothing. The app
-  works fully without it; the regular (non-beta) build contains no such service.
+- **What the export file contains** (Settings → Data and privacy → "Export statistics"): excluded apps, the
+  Online-time reference, the daily Online history (Online minutes, unlocks, day start and end, Online by hour), the feed
+  apps you chose, the time spent in them in 15-minute slots of the day, the scrolling hours found, added or removed by you,
+  observation weeks and, if left from earlier versions, activities and time entries (with notes), "if — then" plans (your
+  text) and reminder times with your replies. The file is created on your device and stays wherever you save it;
+  **Tepera does not send it anywhere**. The file is not encrypted, so keep it as you would any personal data and do not
+  share it with others. Importing a file fully replaces the corresponding data on the device; settings (language, theme,
+  sleep window, delayed apps, widgets) are not part of the file.
+- **Usage statistics (on-device counters).** Tepera keeps simple daily counters of how its features are used (for example, how many times a tab was opened or an hour was added). They are stored only on your device, contain no app names, no text you enter, no times of day and no identifiers, and are deleted automatically after 90 days or when you use "Delete all data". They are not sent automatically: only if you choose "Share anonymous statistics" in Settings → Data and privacy does the app show you the exact text (30-day totals, app and Android versions) and you send it yourself by email from your own mail app — you can read and edit it before sending.
+- To count Online time, unlocks and pauses and to find your scrolling hours, the app reads **app usage statistics on your
+  device** through the system `UsageStatsManager` API (access is granted manually via Android Settings). This data is
+  processed **entirely on-device**, never transmitted to a server, and never included in crash reports. You can exclude
+  specific apps from being counted, or not grant this access at all: Tepera then does not know the time spent in apps and cannot show suggestions during your hours.
+- **Accessibility service (optional).** If you turn it on yourself, the service sees **only the package name** of the app
+  that came to the foreground. It does **not** read screen content, text, passwords, messages or anything you type, and
+  it does not tap or type for you. It is used to:
+  - show a pause before the delayed apps you chose;
+  - during your scrolling hours, show a Tepera suggestion over a feed you chose (from the third repeated opening, unless
+    you turn this off, with a short task of up to 30 seconds; you can always leave instead);
+  - after you open a feed for 5 minutes, gently dim the screen and show "5 more" / "Leave";
+  - after you open a feed for 2 minutes to reply to a message, show a timer at the edge of the screen and a reminder;
+  - after you leave, show a short message about the time spent in the feed;
+  - if you turned on Grounding mode, cover the feed with a block screen.
+
+  The only thing the service does in other apps is take you to the home screen (on "Leave" or in Grounding mode). Your
+  choices on these screens are stored on the device only and are not sent over the network. The service turns on only after you agree on a separate screen in the app; if you
+  tap "Not now", nothing is turned on. You can turn it off at any time in Android Settings → Accessibility. The rest of
+  the app works without it.
 - We do **not** request location permissions, in any form, including background location.
 - We do **not** create user accounts or require registration.
 
-**Analytics and network:** the app makes no network requests of its own except (1) anonymous crash reports (via Firebase Crashlytics, which is why the app holds the network permission) when something
-goes wrong and (2) optional anonymous analytics with your consent (see "Product analytics" below). A crash report contains only the phone model, Android version, and a technical
-description of the crash — never your activity entries, categories, or app-usage time, no user
-identification, and no in-app behavior tracking (separate from the optional analytics below). **You can turn this off:** the "Crash reports"
-toggle is shown on the first onboarding screen and always available in Settings → General; it is
-on by default during the closed test.
+**Analytics and network:** the app makes no network requests of its own except (1) anonymous crash reports (via Firebase
+Crashlytics, which is why the app holds the network permission) when something goes wrong, (2) optional anonymous
+analytics with your consent (see "Product analytics" below) and (3) checking for updates through Google Play. A crash
+report contains only the phone model, Android version and a technical description of the crash: none of your data, no
+user identification and no in-app behavior tracking. **You can turn this off:** the "Crash reports" toggle is in
+Settings → Data and privacy; it is on by default.
 
 **Product analytics (optional).** If you turn on "Help improve Tepera", the app sends anonymous usage
-events (for example, which screen was opened or that an activity was added) to PostHog, our analytics
+events (for example, which screen was opened or that a scrolling hour was added) to PostHog, our analytics
 provider, hosted in the EU (Frankfurt, Germany). Events are linked to a random analytics ID generated
-by the app, not to your name, email or Google account. We do not send names of other apps, your
-activity texts, screen content or any data obtained through the Accessibility service. Along with
+by the app, not to your name, email or Google account. We do not send names of other apps, any text you type or screen
+content. Events about what happens on the screens over feeds (suggestions, tasks, exits) are counted on the device only and are not sent; about the service, only your answer on the consent screen and the fact that it was turned on are sent. Along with
 each event the app sends the device model and manufacturer, Android version, app version, language,
 time zone and screen size. IP addresses are not stored. Analytics is off until you turn it on; the app asks not at the very start but after your first use, and if you tap "Not now" it asks once more after about 30 days and never again; you can turn it off at any time in Settings → Data and privacy. The "Delete my analytics data" button there turns analytics off and resets your analytics ID with one tap, after which past events can no longer be linked to you; a ready-made email with your ID opens at the same time — send it to serkodesign@gmail.com if you also want us to erase those events in PostHog (we do so on request). Events are kept for no longer than 12 months and are then deleted automatically. PostHog processes this data on our behalf as a data processor.
 
@@ -157,7 +156,7 @@ disabled in Android system settings).
 
 ## Data deletion / Видалення даних {#data-deletion}
 
-**English.** Tepera has no accounts, so there is no account to delete. Your activity entries and settings
+**English.** Tepera has no accounts, so there is no account to delete. Your app data and settings
 live only on your device: delete them in the app (Settings → Data and privacy → "Delete all data") or by
 uninstalling the app. If you turned on optional analytics, you can delete its data in two ways:
 1. In the app: Settings → Data and privacy → "Delete my analytics data" — turns analytics off, resets
