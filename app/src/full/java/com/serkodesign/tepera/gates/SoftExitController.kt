@@ -467,6 +467,8 @@ class SoftExitController(private val service: AccessibilityService) {
         ).apply {
             gravity = Gravity.TOP or Gravity.RIGHT
             y = (service.resources.displayMetrics.heightPixels * TIMER_CENTER - height / 2f).roundToInt().coerceAtLeast(0)
+            // Запобіжник: деякі оболонки додають вікну власну анімацію зняття; ховаємо самі, вбік (slideTimerAway).
+            windowAnimations = android.R.style.Animation
         }
         if (!addView(view, params)) return
         timerView = view
@@ -474,6 +476,13 @@ class SoftExitController(private val service: AccessibilityService) {
             setOverlayVisible(false)
             hiddenWhileLocked = true
         }
+    }
+
+    /** Кінець часу: вікно таймера виїжджає вбік і прибирається саме; [removeAll] його вже не чіпає. */
+    private fun slideTimerAway() {
+        val view = timerView as? EdgeTimerView ?: return
+        timerView = null
+        view.slideOut { removeView(view) }
     }
 
     // --- Нагадування ---
@@ -489,6 +498,7 @@ class SoftExitController(private val service: AccessibilityService) {
             reminderWaitsForSurface = true
             return
         }
+        slideTimerAway()
         removeAll()
         cancelStages()
         if (s.reminder == SoftExitSession.Reminder.REPLY_FIRST) {
@@ -669,7 +679,7 @@ class SoftExitController(private val service: AccessibilityService) {
         when (kind) {
             "toast" -> { session = null; showToast(onTime = true, 4 * 60_000L + 12_000L, plannedText(SESSION_MINUTES)) }
             "confirm" -> { showDim(); showConfirm(s) }
-            "timer" -> { s.reply = true; s.deadline = now + TIMER_PREVIEW_MILLIS; showTimer() }
+            "timer" -> { s.reply = true; s.deadline = now + TIMER_PREVIEW_MILLIS; showTimer(); schedule() }
             "reply" -> {
                 session = SoftExitSession(s.packageName, s.appLabel, "", now - ReplyPass.LENGTH_MILLIS, now, reply = true).also { showPill(it) }
             }

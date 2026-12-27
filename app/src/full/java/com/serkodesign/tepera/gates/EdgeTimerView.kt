@@ -23,6 +23,8 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
     private var target = 1f
     private var animFrom = 1f
     private var animStart = 0L
+    /** Виїзд за правий край: 0 — на місці, 1 — сховано. */
+    private var slid = 0f
 
     private val shape = Path()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.edgeSurface }
@@ -77,11 +79,28 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
         expanded = if (f >= 1f) target else animFrom + (target - animFrom) * eased
     }
 
+    /** Час минув: таймер ховається вбік, за край екрана, і лише тоді [onDone] прибирає вікно. */
+    fun slideOut(onDone: () -> Unit) {
+        if (!isAttachedToWindow || !ValueAnimator.areAnimatorsEnabled()) return onDone()
+        removeCallbacks(tick)
+        val start = SystemClock.uptimeMillis()
+        val frame = object : Runnable {
+            override fun run() {
+                val f = ((SystemClock.uptimeMillis() - start).toFloat() / SLIDE_MILLIS).coerceIn(0f, 1f)
+                slid = f * f
+                invalidate()
+                if (f < 1f) postDelayed(this, FRAME_MILLIS) else onDone()
+            }
+        }
+        post(frame)
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         canvas.save()
         canvas.scale(density, density)
         val viewW = width / density
+        canvas.translate(viewW * slid, 0f)
         val e = expanded
         val w = lerp(QUIET_WIDTH, FULL_WIDTH, e)
         val shoulder = lerp(20f, 34f, e)
@@ -134,6 +153,7 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
         const val VIEW_WIDTH_DP = 35
         const val VIEW_HEIGHT_DP = 183
         private const val MORPH_MILLIS = 300L
+        private const val SLIDE_MILLIS = 250L
         private const val FRAME_MILLIS = 16L
         private const val TICK_MILLIS = 250L
         private const val DOTS = EdgeTimerRules.DOTS

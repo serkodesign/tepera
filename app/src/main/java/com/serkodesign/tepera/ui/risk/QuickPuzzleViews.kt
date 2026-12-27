@@ -95,32 +95,39 @@ fun PuzzleStep(
             style = MaterialTheme.typography.headlineSmall, modifier = Modifier.fillMaxWidth().semantics { heading() }
         )
     }
-    TeperaButton(
-        stringResource(if (asking) R.string.v3_reply_no else R.string.v3_watch_leave),
-        {
-            if (trackEvents && !finished) context.track(AnalyticsEvent.PuzzleAbandoned(puzzleTypeFor(kinds[index])))
-            onLeave()
-        },
-        Modifier.fillMaxWidth()
-    )
-    if (reply != null) ReplyAction(reply)
+    // Блок дій (Figma 1506:198): 24dp від задачки (16 дає шторка + 8 тут), 12dp між кнопками й підписом;
+    // коли коротких відкриттів не лишилось, підпис стоїть за 8dp від кнопки.
+    Column(
+        verticalArrangement = Arrangement.spacedBy(if (reply != null && reply.left == 0) TeperaSpacing.s else TeperaSpacing.m),
+        modifier = Modifier.fillMaxWidth().padding(top = TeperaSpacing.s)
+    ) {
+        TeperaButton(
+            stringResource(if (asking) R.string.v3_reply_no else R.string.v3_watch_leave),
+            {
+                if (trackEvents && !finished) context.track(AnalyticsEvent.PuzzleAbandoned(puzzleTypeFor(kinds[index])))
+                onLeave()
+            },
+            Modifier.fillMaxWidth()
+        )
+        if (reply != null) ReplyAction(reply)
+    }
 }
 
 /** Скільки коротких відкриттів лишилось ([left]) і до котрої години діє рахунок ([until], «00:10»). */
 class ReplyOption(val left: Int, val until: String, val onReply: () -> Unit)
 
+/** Кнопка короткого відкриття й підпис під нею; відступ між ними задає колонка дій у [PuzzleStep]. */
 @Composable
 private fun ReplyAction(reply: ReplyOption) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        if (reply.left > 0) {
-            TeperaButton(stringResource(R.string.v3_reply_action), reply.onReply, Modifier.fillMaxWidth(), type = TeperaButtonType.Tertiary)
-        }
-        Text(
-            if (reply.left > 0) pluralStringResource(R.plurals.v3_reply_left, reply.left, reply.left, reply.until)
-            else stringResource(R.string.v3_reply_used_up),
-            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center
-        )
+    if (reply.left > 0) {
+        TeperaButton(stringResource(R.string.v3_reply_action), reply.onReply, Modifier.fillMaxWidth(), type = TeperaButtonType.Secondary)
     }
+    Text(
+        if (reply.left > 0) pluralStringResource(R.plurals.v3_reply_left, reply.left, reply.left, reply.until)
+        else stringResource(R.string.v3_reply_used_up),
+        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable
