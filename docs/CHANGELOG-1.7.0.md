@@ -6,7 +6,7 @@
 - Need to reply to a message? Open the feed for 2 minutes without a puzzle, with a quiet timer at the screen edge
 - Instead of "Why are you opening it?" a simple question: "Need something in this app?"
 - New message after you leave the feed: how long you stayed
-- Time with the screen locked no longer counts
+- That message no longer counts time with the screen locked
 - Refreshed look: colors, corners, buttons
 - Small fixes to the reminder over feeds
 
@@ -14,7 +14,7 @@
 - Треба відповісти на повідомлення? Стрічка відкриється на 2 хв без задачки, з тихим таймером на краю екрана
 - Замість «Для чого ти відкриваєш?» просте «Є справа в …?»
 - Нова плашка після виходу зі стрічки: скільки часу в ній минуло
-- Час із заблокованим екраном більше не рахується
+- У цій плашці час із заблокованим екраном не враховується
 - Оновлений вигляд: кольори, заокруглення, кнопки
 - Дрібні виправлення нагадування поверх стрічок
 
@@ -27,4 +27,5 @@
 ## Що не перевірено
 - Release-AAB (R8) на пристрої.
 - Зміни 27.12 (кнопка й відступи шторки, виїзд таймера вбік) на телефоні.
+- Відоме: після блокування екрана таймер може стояти на 0:00, а нагадування — прийти пізніше.
 - Декларація Спеціальних можливостей і лістинг не описують коротке відкриття на 2 хв, таймер на краю й плашку після виходу.
