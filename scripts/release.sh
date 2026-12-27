@@ -69,7 +69,8 @@ python=; for p in python3 python py; do "$p" --version >/dev/null 2>&1 && python
 [ -f key.properties ] || die "нема key.properties: реліз збираємо на комп'ютері власника"
 [ -f app/google-services.json ] || die "нема app/google-services.json"
 grep -q 'tepera-ci' app/google-services.json && die "app/google-services.json — заглушка для GitHub, а не справжній файл"
-grep -qE '^posthog\.apiKey[[:space:]]*=[[:space:]]*[^[:space:]]' local.properties 2>/dev/null || die "у local.properties нема posthog.apiKey: аналітика була б вимкнена"
+# NO_ANALYTICS=1 — разова збірка без ключа, лише коли власник прямо це сказав.
+[ "${NO_ANALYTICS:-}" = 1 ] || grep -qE '^posthog\.apiKey[[:space:]]*=[[:space:]]*[^[:space:]]' local.properties 2>/dev/null || die "у local.properties нема posthog.apiKey: аналітика була б вимкнена"
 
 if [ -z "${JAVA_HOME:-}" ]; then
   for j in "/Applications/Android Studio.app/Contents/jbr/Contents/Home" "/c/Program Files/Android/Android Studio/jbr"; do
