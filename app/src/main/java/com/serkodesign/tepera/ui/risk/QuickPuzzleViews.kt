@@ -121,9 +121,9 @@ fun PuzzleStep(
 /** Скільки коротких відкриттів лишилось ([left]) і до котрої години діє рахунок ([until], «00:10»). */
 class ReplyOption(val left: Int, val until: String, val onReply: () -> Unit)
 
-/** Кнопка короткого відкриття й підпис під нею; відступ між ними задає колонка дій у [PuzzleStep]. */
+/** Кнопка короткого відкриття й підпис під нею; відступ між ними задає колонка дій (12dp). */
 @Composable
-private fun ReplyAction(reply: ReplyOption) {
+internal fun ReplyAction(reply: ReplyOption) {
     if (reply.left > 0) {
         TeperaButton(stringResource(R.string.v3_reply_action), reply.onReply, Modifier.fillMaxWidth(), type = TeperaButtonType.Secondary)
     }

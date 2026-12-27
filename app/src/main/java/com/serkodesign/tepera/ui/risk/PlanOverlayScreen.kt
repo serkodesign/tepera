@@ -198,6 +198,7 @@ fun PlanOverlayScreen(
     }
 
     val c = content ?: return
+    val reply = ReplyOption(c.repliesLeft, formatClock(c.endMinute), ::openToReply)
     // Шторка за дизайн-системою v3.1 (3.4): бере поточну тему системи (вечірнє вікно зазвичай темне, обіднє світле).
     PlanSheetShell {
         PlanSheetAppRow(
@@ -211,20 +212,22 @@ fun PlanOverlayScreen(
                 onAllSolved = ::openForFiveMinutes,
                 onLeave = { onDecided(); leave() },
                 appLabel = c.appLabel,
-                reply = ReplyOption(c.repliesLeft, formatClock(c.endMinute), ::openToReply)
+                reply = reply
             )
         } else if (c.watching) {
             WatchingStep(
                 suggestion = c.suggestion,
                 onLeave = { onDecided(); leave() },
-                onOpenFive = { if (c.puzzles > 0) solving = true else openForFiveMinutes() }
+                onOpenFive = { if (c.puzzles > 0) solving = true else openForFiveMinutes() },
+                reply = reply
             )
         } else {
             SuggestionStep(
                 suggestion = c.suggestion,
                 onYes = ::accept,
                 onAnother = ::anotherIdea,
-                onOpenFive = { if (c.puzzles > 0) solving = true else openForFiveMinutes() }
+                onOpenFive = { if (c.puzzles > 0) solving = true else openForFiveMinutes() },
+                reply = reply
             )
         }
     }
@@ -238,19 +241,20 @@ fun PlanOverlayScreen(
 fun PlanOverlayPreview(kind: String, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     val suggestion = remember { ActivitySuggestions.Suggestion(ActivitySuggestions.Id.WALK, null) }
+    val reply = ReplyOption(ReplyPass.PER_WINDOW, "00:10", onClose)
     PlanSheetShell {
         PlanSheetAppRow(
             appLabel = "Instagram",
             subtitle = "22:40–00:10"
         )
         when (kind) {
-            "watching" -> WatchingStep(suggestion, onLeave = onClose, onOpenFive = onClose)
+            "watching" -> WatchingStep(suggestion, onLeave = onClose, onOpenFive = onClose, reply = reply)
             "puzzle", "question" -> PuzzleStep(
                 total = 1, level = QuickPuzzles.Level.NORMAL, onAllSolved = onClose, onLeave = onClose, trackEvents = false,
-                appLabel = "Instagram", reply = ReplyOption(ReplyPass.PER_WINDOW, "00:10", onClose),
+                appLabel = "Instagram", reply = reply,
                 only = if (kind == "question") QuickPuzzles.Kind.INTENTION else null
             )
-            else -> SuggestionStep(suggestion, onYes = onClose, onAnother = onClose, onOpenFive = onClose)
+            else -> SuggestionStep(suggestion, onYes = onClose, onAnother = onClose, onOpenFive = onClose, reply = reply)
         }
     }
 }
@@ -281,7 +285,8 @@ private fun SuggestionStep(
     suggestion: ActivitySuggestions.Suggestion,
     onYes: () -> Unit,
     onAnother: () -> Unit,
-    onOpenFive: () -> Unit
+    onOpenFive: () -> Unit,
+    reply: ReplyOption
 ) {
     // Спрощено за макетом: лише ідея й дві дії — «Так, роблю це» і тихе «Відкрити на 5 хв». Без підписів і «Іншої ідеї».
     Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.xxl), modifier = Modifier.fillMaxWidth().padding(top = TeperaSpacing.s)) {
@@ -289,8 +294,10 @@ private fun SuggestionStep(
             stringResource(suggestionTextRes(suggestion.id)), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() }
         )
-        Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.s), modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.m), modifier = Modifier.fillMaxWidth()) {
             TeperaButton(stringResource(R.string.v3_sg_yes), onYes, Modifier.fillMaxWidth())
+            // Відповісти треба незалежно від того, котрий це вхід; вичерпані короткі відкриття тут просто не показуємо.
+            if (reply.left > 0) ReplyAction(reply)
             TeperaButton(stringResource(R.string.v3_overlay_open_five), onOpenFive, Modifier.fillMaxWidth(), type = TeperaButtonType.Tertiary)
         }
     }
@@ -312,7 +319,8 @@ private val WATCH_VARIANTS = listOf(
 private fun WatchingStep(
     suggestion: ActivitySuggestions.Suggestion,
     onLeave: () -> Unit,
-    onOpenFive: () -> Unit
+    onOpenFive: () -> Unit,
+    reply: ReplyOption
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(TeperaSpacing.xs),
@@ -333,8 +341,10 @@ private fun WatchingStep(
         )
     }
     // «Вийти» (Primary) на всю ширину, під нею текстова (Tertiary) на всю ширину.
-    Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.s), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(TeperaSpacing.m), modifier = Modifier.fillMaxWidth()) {
         TeperaButton(stringResource(R.string.v3_watch_leave), onLeave, Modifier.fillMaxWidth())
+        // Відповісти треба незалежно від того, котрий це вхід; вичерпані короткі відкриття тут просто не показуємо.
+        if (reply.left > 0) ReplyAction(reply)
         TeperaButton(stringResource(R.string.v3_overlay_open_five), onOpenFive, Modifier.fillMaxWidth(), type = TeperaButtonType.Tertiary)
     }
 }

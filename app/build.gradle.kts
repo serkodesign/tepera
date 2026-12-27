@@ -69,8 +69,8 @@ android {
         }
         create("beta") {
             dimension = "distribution"
-            versionName = "1.6.9-beta"
-            versionCode = 74
+            versionName = "1.7.2-beta"
+            versionCode = 77
             buildConfigField("boolean", "GATE_ACCESSIBILITY", "true")
         }
     }

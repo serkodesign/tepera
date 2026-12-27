@@ -162,6 +162,7 @@ private fun PreviewWindowsCard() {
             ),
             style = MaterialTheme.typography.bodySmall
         )
+        SheetDiagnosisText()
         fun sheet(kind: String) {
             runCatching {
                 context.startActivity(

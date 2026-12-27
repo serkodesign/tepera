@@ -758,6 +758,15 @@
     <string name="preview_question">Треба відповісти на повідомлення</string>
     <string name="preview_toast_reply">Тост: це відкриття не рахується</string>
     <string name="preview_service_state">Збірка: %4$s.\nСлужба ввімкнена в системі: %1$s. Підключена до Tepera: %2$s.\nОстання помилка: %3$s</string>
+    <string name="diag_ready">Лист з\'явиться, якщо відкрити стрічку зараз. Коротких відкриттів лишилось: %1$d.</string>
+    <string name="diag_blocked">Лист зараз не з\'явиться:</string>
+    <string name="diag_no_consent">нема згоди на Спеціальні можливості в самій Tepera: увімкни підказку в налаштуваннях стрічок</string>
+    <string name="diag_not_connected">служба не підключена до Tepera</string>
+    <string name="diag_sheet_off">вимкнено «Показувати ідею при відкритті стрічки»</string>
+    <string name="diag_no_feeds">не обрано жодної стрічки</string>
+    <string name="diag_no_hour">зараз не година скролінгу, або її вимкнено чи пропущено сьогодні</string>
+    <string name="diag_observing">година знайдена, але мовчить до кінця спостереження; додана вручну працює одразу</string>
+    <string name="diag_delayed">Є затримка: %1$s. Замість листа там з\'являється пауза.</string>
     <string name="preview_berserk_reopen">Заземлення: повторне відкриття</string>
     <string name="preview_need_a11y">Службу не підключено. У налаштуваннях Спеціальних можливостей вимкни й знову ввімкни Tepera</string>
     <string name="berserk_test_title">Заземлення: тест</string>
