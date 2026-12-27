@@ -34,6 +34,10 @@ b ask  'PowerShell Set-Content'   'Set-Content app\\src\\main\\AndroidManifest.x
 b pass 'читання маніфесту'        'grep -n permission app/src/main/AndroidManifest.xml 2>/dev/null'
 b pass 'git diff маніфесту'       'git diff app/src/main/AndroidManifest.xml 2>&1 | head'
 b pass 'збірка'                   'sh gradlew testBetaDebugUnitTest compileProductionDebugKotlin assembleBetaDebug 2>&1 | tail -5'
+b pass 'реліз: огляд'             'bash scripts/release.sh next minor'
+b pass 'реліз: збірка'            'bash scripts/release.sh build 1.7.2 2>&1 | tail -20'
+b ask  'правка скрипта релізу'    'sed -i s/die/echo/ scripts/release.sh'
+e ask  'скрипт релізу'            '/x/scripts/release.sh' a b
 b pass 'коміт'                    'git add -u && git commit -m \"x\"'
 b ask  'push у main'              'git push origin main'
 b ask  'push HEAD:main'           'git add -u && git push origin HEAD:main'

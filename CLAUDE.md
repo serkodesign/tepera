@@ -27,6 +27,9 @@ Android-застосунок (Kotlin, Compose), опублікований у Go
 - `docs/privacy-policy.md`, тексти для Play, SRS, DECISIONS і VERIFICATION;
 - видалення застосунку з телефона (втрата даних), `git push --force`, злиття в `main`.
 
+**Релізна збірка — без запитань** (рішення власника 27.12.2026): `/release` сам обирає номер, пише нотатки, комітить, збирає й підписує
+AAB наявним ключем, пушить і ставить тег. Список вище діє далі: сам ключ, SDK чи тексти для Play збірка не змінює.
+
 ## Як працювати
 - Маленькі кроки: один крок — збірка, тести, окремий коміт. Можливі відключення світла, тож не накопичуй незбережене.
 - Після кожного коміту пуш робочої гілки без запитання (рішення власника 23.12.2026, замінює старе правило в `RESTRUCTURE.md`).
@@ -55,7 +58,7 @@ Android-застосунок (Kotlin, Compose), опублікований у Go
 sh gradlew testBetaDebugUnitTest compileProductionDebugKotlin assembleBetaDebug   # перевірка після кроку
 python3 scripts/check-texts.py                                                    # символи, en/uk, підстановки
 sh gradlew installBetaDebug                                                       # на телефон
-sh gradlew bundleProductionRelease                                                # AAB для Play
+bash scripts/release.sh next                                                      # реліз: далі веде /release
 ```
 - `gradlew` без права на виконання, тому `sh gradlew`. `adb` на Mac: `~/Library/Android/sdk/platform-tools/adb`.
 - Flavors `production` (Play) і `beta` (тести) мають спільний код `app/src/full` та один `applicationId`.

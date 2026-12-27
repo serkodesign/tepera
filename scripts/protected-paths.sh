@@ -2,7 +2,7 @@
 # і check-protected.sh (GitHub і хмара). Зміна тут діє в обох місцях.
 MANIFEST='AndroidManifest\.xml|gate_accessibility_service\.xml|GateAccessibilityService\.kt|AccessibilityDisclosureScreen\.kt'
 SECRETS='key\.properties|\.jks|\.keystore|\.p12|keystore/|google-services\.json'
-GUARDS='\.claude/settings(\.local)?\.json|\.claude/agents/|guard-release-files|session-sync\.sh|protected-paths|check-protected|\.github/workflows/|(^|/)CLAUDE\.md'
+GUARDS='\.claude/settings(\.local)?\.json|\.claude/agents/|guard-release-files|session-sync\.sh|protected-paths|check-protected|scripts/release\.sh|\.github/workflows/|(^|/)CLAUDE\.md'
 GRADLE='gradle-wrapper\.(properties|jar)|gradle\.properties|gradle-daemon-jvm\.properties|libs\.versions\.toml|settings\.gradle\.kts'
 DB='data/local/(AppDatabase|Migrations|Converters)\.kt|data/local/entity/|app/schemas/|backup_rules\.xml|data_extraction_rules\.xml'
 DOCS='docs/(CNAME|index\.(html|md)|app\.html|privacy-policy\.md|play-[a-z-]+\.md|play-store/|store-listing-[a-z]+\.md|SRS-[^/]*|DECISIONS-[^/]*|VERIFICATION-[^/]*)'

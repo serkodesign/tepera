@@ -1,5 +1,19 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(bash scripts/release.sh *)",
+      "Bash(python3 scripts/check-texts.py)",
+      "Bash(bash scripts/check-protected.sh *)",
+      "Bash(git fetch *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git status *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git pull)",
+      "Bash(git push)",
+      "Edit(/docs/CHANGELOG-*.md)"
+    ],
     "ask": [
       "Edit(AndroidManifest.xml)",
       "Edit(gate_accessibility_service.xml)",
