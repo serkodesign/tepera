@@ -758,7 +758,7 @@
     <string name="preview_question">Треба відповісти на повідомлення</string>
     <string name="preview_toast_reply">Тост: це відкриття не рахується</string>
     <string name="preview_service_state">Збірка: %4$s.\nСлужба ввімкнена в системі: %1$s. Підключена до Tepera: %2$s.\nОстання помилка: %3$s</string>
-    <string name="diag_ready">Лист з\'явиться, якщо відкрити стрічку зараз. Коротких відкриттів лишилось: %1$d.</string>
+    <string name="diag_ready">Лист з\'явиться, якщо відкрити стрічку зараз. Коротких відкриттів лишилось: %1$d. Триваючу сесію й режим заземлення тут не враховано.</string>
     <string name="diag_blocked">Лист зараз не з\'явиться:</string>
     <string name="diag_no_consent">нема згоди на Спеціальні можливості в самій Tepera: увімкни підказку в налаштуваннях стрічок</string>
     <string name="diag_not_connected">служба не підключена до Tepera</string>

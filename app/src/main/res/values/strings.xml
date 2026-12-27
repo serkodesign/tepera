@@ -737,7 +737,7 @@
     <string name="preview_question">I need to reply to a message</string>
     <string name="preview_toast_reply">Toast: this one doesn\'t count</string>
     <string name="preview_service_state">Build: %4$s.\nService enabled in the system: %1$s. Connected to Tepera: %2$s.\nLast error: %3$s</string>
-    <string name="diag_ready">The sheet will appear if you open a feed now. Short openings left: %1$d.</string>
+    <string name="diag_ready">The sheet will appear if you open a feed now. Short openings left: %1$d. A running session or grounding mode isn\'t checked here.</string>
     <string name="diag_blocked">The sheet won\'t appear now:</string>
     <string name="diag_no_consent">no Accessibility consent inside Tepera: turn the suggestion on in feed settings</string>
     <string name="diag_not_connected">the service isn\'t connected to Tepera</string>
