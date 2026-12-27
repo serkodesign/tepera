@@ -78,22 +78,27 @@ fun PuzzleStep(
         LaunchedEffect(index) { context.track(AnalyticsEvent.PuzzleShown(puzzleTypeFor(kinds[index]))) }
     }
 
-    key(index, attempt) {
-        PuzzleBody(
-            puzzle = puzzle,
-            onSolved = {
-                if (trackEvents) context.track(AnalyticsEvent.PuzzleSolved(puzzleTypeFor(kinds[index])))
-                if (index + 1 < kinds.size) index++ else { finished = true; onAllSolved() }
-            },
-            onWrong = { attempt++ }
-        )
-    }
     val asking = puzzle == QuickPuzzles.Intention
+    // Від назви застосунку до задачки чи питання 24dp (Figma 1506:178, 1506:221): 16 дає шторка, 8 — тут.
     if (asking) {
         Text(
             stringResource(R.string.v3_reply_question, appLabel), color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.headlineSmall, modifier = Modifier.fillMaxWidth().semantics { heading() }
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.fillMaxWidth().padding(top = TeperaSpacing.s).semantics { heading() }
         )
+    } else {
+        Box(Modifier.fillMaxWidth().padding(top = TeperaSpacing.s)) {
+            key(index, attempt) {
+                PuzzleBody(
+                    puzzle = puzzle,
+                    onSolved = {
+                        if (trackEvents) context.track(AnalyticsEvent.PuzzleSolved(puzzleTypeFor(kinds[index])))
+                        if (index + 1 < kinds.size) index++ else { finished = true; onAllSolved() }
+                    },
+                    onWrong = { attempt++ }
+                )
+            }
+        }
     }
     // Блок дій (Figma 1506:198): 24dp від задачки (16 дає шторка + 8 тут), 12dp між кнопками й підписом;
     // коли коротких відкриттів не лишилось, підпис стоїть за 8dp від кнопки.
