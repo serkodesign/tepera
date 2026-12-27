@@ -48,8 +48,19 @@ class SoftExitSession(
 
     fun isOnTime(nowMillis: Long) = SoftExitTiming.isOnTime(deadline, nowMillis)
 
-    /** Для плашки «N хв минуло»: разом із перервами, бо строк сесії вони не зсувають. */
-    fun minutesSinceStart(nowMillis: Long) = ((nowMillis - startedAt) / 60_000.0).roundToInt().coerceAtLeast(1)
+    /**
+     * Короткий відлік стоїть, поки людини нема в стрічці (вийшла чи заблокувала екран з [fromMillis]): строк зсувається на
+     * перерву. Строк, що минув ще до перерви, і звичайні «5 хв» не зсуваються. `true` — строк змінився.
+     */
+    fun pauseCountdown(fromMillis: Long, nowMillis: Long): Boolean {
+        if (!reply || fromMillis <= 0L || deadline <= fromMillis || nowMillis <= fromMillis) return false
+        deadline += nowMillis - fromMillis
+        return true
+    }
+
+    /** Для плашки «N хв минуло»: у «5 хв» разом із перервами (строк вони не зсувають), у короткому відкритті — без них. */
+    fun minutesSinceStart(nowMillis: Long) =
+        ((if (reply) inFeedMillis(nowMillis) else nowMillis - startedAt) / 60_000.0).roundToInt().coerceAtLeast(1)
 
     /** Перші секунди після старту йде перехід листа плану → стрічка: проміжні вікна виходом не вважаємо. */
     fun justStarted(nowMillis: Long) = nowMillis - startedAt < START_GRACE_MILLIS

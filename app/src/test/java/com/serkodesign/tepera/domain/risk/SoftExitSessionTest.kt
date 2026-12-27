@@ -181,6 +181,24 @@ class SoftExitSessionTest {
         assertFalse(SoftExitSession.resumesAfterPuzzle(suspendedAt = t0, closedWithoutAnswer = false))
     }
 
+    @Test
+    fun replyCountdownStandsStillWhileAway() {
+        val s = reply()
+        val left = t0 + min
+        val back = left + 20 * sec
+        s.awayMillis = SoftExitSession.awayAfterReturn(0L, left, back)
+        assertTrue(s.pauseCountdown(left, back))
+        assertEquals(t0 + 2 * min + 20 * sec, s.deadline)
+        assertEquals(1, s.minutesSinceStart(back))
+    }
+
+    @Test
+    fun pauseLeavesExpiredAndRegularDeadlinesAlone() {
+        assertFalse(reply().pauseCountdown(t0 + 3 * min, t0 + 4 * min))
+        assertFalse(reply().pauseCountdown(0L, t0 + min))
+        assertFalse(regular().pauseCountdown(t0 + min, t0 + 2 * min))
+    }
+
     // --- Таймер на краю ---
 
     @Test

@@ -145,9 +145,17 @@ class SoftExitController(private val service: AccessibilityService) {
     private fun onScreenMaybeUsable() {
         if (!screenUsable()) return
         val s = session ?: run { hiddenWhileLocked = false; reminderWaitsForUnlock = false; lockedAtMillis = 0L; return }
+        val deadlineBefore = s.deadline
         if (addLockBreak(s)) persist(s, suspendedAtMillis = 0L)
-        // Handler рахує час без сну телефона: інакше таймер стояв би на 0:00, а нагадування прийшло б пізніше.
-        if (deadlinePending) schedule()
+        if (s.deadline != deadlineBefore) {
+            // Короткий відлік стояв під блокуванням: нагадування чекає нового строку, таймер перемальовуємо з ним.
+            reminderWaitsForUnlock = false
+            schedule()
+            showTimer()
+        } else if (deadlinePending) {
+            // Handler рахує час без сну телефона: інакше таймер стояв би на 0:00, а нагадування прийшло б пізніше.
+            schedule()
+        }
         if (!hiddenWhileLocked && !reminderWaitsForUnlock) return
         val fg = foregroundCheck?.invoke()
         // Після розблокування людина вже не в стрічці сесії — сесію завершуємо, оверлей не повертаємо.
@@ -171,7 +179,10 @@ class SoftExitController(private val service: AccessibilityService) {
     /** Додає до перерв час від блокування екрана. `true` — було що додати. */
     private fun addLockBreak(s: SoftExitSession): Boolean {
         if (lockedAtMillis == 0L) return false
-        s.awayMillis = SoftExitSession.awayAfterReturn(s.awayMillis, lockedAtMillis, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        s.awayMillis = SoftExitSession.awayAfterReturn(s.awayMillis, lockedAtMillis, now)
+        // Як і після виходу, відлік чекає лише коротко: після довгого блокування строк лишається, яким був.
+        if (now - lockedAtMillis <= ReplyPass.HELD_MILLIS) s.pauseCountdown(lockedAtMillis, now)
         lockedAtMillis = 0L
         return true
     }
@@ -221,7 +232,9 @@ class SoftExitController(private val service: AccessibilityService) {
         val h = PlanOverlayStore.heldSoftExit(service) ?: return
         if (h.packageName != packageName && !continuesIntoFeed(packageName)) return
         session = SoftExitSession(packageName, h.appLabel, h.thenText, h.startedAtMillis, h.deadlineMillis, h.extensions, h.onTimeCounted, h.reply)
-        session!!.awayMillis = SoftExitSession.awayAfterReturn(h.awayMillis, h.suspendedAtMillis, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        session!!.awayMillis = SoftExitSession.awayAfterReturn(h.awayMillis, h.suspendedAtMillis, now)
+        session!!.pauseCountdown(h.suspendedAtMillis, now)
         if (h.reply && h.refunded) PlanOverlayStore.undoReplyRefund(service)
         persist(session!!, suspendedAtMillis = 0L)
         schedule()
@@ -311,12 +324,13 @@ class SoftExitController(private val service: AccessibilityService) {
      * Шторка сповіщень, швидкі налаштування чи інша системна панель відкрились поверх застосунку: затемнення й плашка
      * ховаються (сесія триває), щоб не лежати над системним інтерфейсом. Повертаються, коли застосунок знову на екрані
      * ([restoreFromSystemSurface]) або через [SYSTEM_SURFACE_MAX_HIDE_MILLIS] — запобіжник, щоб затемнення не зникло назавжди.
+     * Таймер не ховається: жест «назад» дає таку саму подію, і таймер зникав би посеред стрічки.
      */
     fun hideForSystemSurface(shadeLike: Boolean = true) {
         if (session == null || (dimView == null && pillView == null && timerView == null)) return
         if (!systemSurfaceHidden) {
             // Шторка — довго (повернемось по закриттю); решта подій systemui (жест «назад» тощо) — лише на мить.
-            setOverlayVisible(false)
+            setOverlayVisible(false, includeTimer = false)
             hiddenAsShade = shadeLike
         } else if (shadeLike && !hiddenAsShade) {
             hiddenAsShade = true
@@ -344,7 +358,7 @@ class SoftExitController(private val service: AccessibilityService) {
         setOverlayVisible(true)
     }
 
-    private fun setOverlayVisible(visible: Boolean) {
+    private fun setOverlayVisible(visible: Boolean, includeTimer: Boolean = true) {
         // Повернути на екрані блокування не можна: лишаємо схованим до розблокування (onScreenMaybeUsable).
         if (visible && !screenUsable()) {
             hiddenWhileLocked = true
@@ -355,7 +369,9 @@ class SoftExitController(private val service: AccessibilityService) {
         val v = if (visible) View.VISIBLE else View.INVISIBLE
         fadeRunnable?.let { handler.removeCallbacks(it) }
         fadeRunnable = null
-        val views = listOfNotNull(dimView, pillView, timerView)
+        // Таймер, який лишався видимим, повторно не проявляємо — інакше блимав би.
+        val timer = timerView?.takeIf { includeTimer && !(visible && it.visibility == View.VISIBLE) }
+        val views = listOfNotNull(dimView, pillView, timer)
         for (view in views) {
             view.animate().cancel()
             view.visibility = v
