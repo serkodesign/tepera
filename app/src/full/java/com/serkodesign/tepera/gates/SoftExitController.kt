@@ -65,7 +65,12 @@ class SoftExitController(private val service: AccessibilityService) {
         if (s != null && fg != null && fg != s.packageName && fg != service.packageName) finish(onTime = isOnTime(s))
         else setOverlayVisible(true)
     }
-    private val onDeadline = Runnable { showReminder() }
+    /** Нагадування заплановане й ще не спрацювало: після сну телефона його треба перепланувати. */
+    private var deadlinePending = false
+    private val onDeadline = Runnable {
+        deadlinePending = false
+        showReminder()
+    }
 
     // --- Екран блокування ---
     // Вікна TYPE_ACCESSIBILITY_OVERLAY Android малює й поверх екрана блокування (відтворено на Moto G84: заблокував екран
@@ -141,6 +146,8 @@ class SoftExitController(private val service: AccessibilityService) {
         if (!screenUsable()) return
         val s = session ?: run { hiddenWhileLocked = false; reminderWaitsForUnlock = false; lockedAtMillis = 0L; return }
         if (addLockBreak(s)) persist(s, suspendedAtMillis = 0L)
+        // Handler рахує час без сну телефона: інакше таймер стояв би на 0:00, а нагадування прийшло б пізніше.
+        if (deadlinePending) schedule()
         if (!hiddenWhileLocked && !reminderWaitsForUnlock) return
         val fg = foregroundCheck?.invoke()
         // Після розблокування людина вже не в стрічці сесії — сесію завершуємо, оверлей не повертаємо.
@@ -437,6 +444,7 @@ class SoftExitController(private val service: AccessibilityService) {
     private fun schedule() {
         val s = session ?: return
         handler.removeCallbacks(onDeadline)
+        deadlinePending = true
         handler.postDelayed(onDeadline, (s.deadline - System.currentTimeMillis()).coerceAtLeast(0L))
     }
 
