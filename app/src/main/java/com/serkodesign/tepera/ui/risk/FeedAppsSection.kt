@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,36 +30,34 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.serkodesign.tepera.R
+import com.serkodesign.tepera.ui.theme.M3Chevron
 import com.serkodesign.tepera.ui.theme.M3GroupLabel
 import com.serkodesign.tepera.ui.theme.M3ListGroup
-import com.serkodesign.tepera.ui.theme.TeperaIconButton
-import com.serkodesign.tepera.ui.theme.TeperaIcons
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
 
 private val ICON_SIZE = 32.dp
 /** Іконки перекривають одна одну на 20% ширини, тож проміжок від'ємний. */
 private val ICON_GAP = -(ICON_SIZE * 0.2f)
-private val SETTINGS_SIZE = 44.dp
+private val ROW_HEIGHT = 60.dp
 private const val MAX_BADGE_SCALE = 1.3f
 
 /**
  * Розділ «Застосунки-стрічки»: заголовок над карткою, як у «Годин скролінгу», а в картці самі іконки обраних по 32dp. Скільки
- * влізло в ширину, стільки й показуємо, решта — плашка «+N» (вона сама займає місце однієї іконки). Тап по іконках веде до
- * вибору застосунків ([onClick]), шестерня праворуч — одразу до налаштувань ([onSettings]).
+ * влізло в ширину, стільки й показуємо, решта — плашка «+N» (вона сама займає місце однієї іконки). Праворуч напис
+ * [actionLabel] із шевроном. Уся картка — одна кнопка, що веде до вибору й налаштувань стрічок ([onClick]).
  */
 @Composable
 internal fun FeedAppsSection(
     title: String,
     packages: List<String>,
-    settingsLabel: String,
+    actionLabel: String,
     onClick: () -> Unit,
-    onSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Іконки без підписів: TalkBack каже, скільки застосунків обрано.
@@ -69,22 +66,26 @@ internal fun FeedAppsSection(
         // Дозволяємо перенос після дефіса: з великим шрифтом назва інакше рветься посеред слова.
         M3GroupLabel(title.replace("-", "-\u200B"), top = 0.dp, bottom = 0.dp)
         M3ListGroup {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = ROW_HEIGHT)
+                    .clickable(role = Role.Button, onClick = onClick)
+                    .padding(horizontal = TeperaSpacing.m),
+                horizontalArrangement = Arrangement.spacedBy(TeperaSpacing.s),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(
-                    Modifier
-                        .weight(1f)
-                        .heightIn(min = SETTINGS_SIZE + TeperaSpacing.s * 2)
-                        .clickable(role = Role.Button, onClick = onClick)
-                        .semantics { contentDescription = selectedLabel }
-                        .padding(start = TeperaSpacing.m, end = TeperaSpacing.s),
+                    Modifier.weight(1f).heightIn(min = ICON_SIZE).clearAndSetSemantics { contentDescription = selectedLabel },
                     contentAlignment = Alignment.CenterStart
                 ) { FeedIcons(packages) }
-                TeperaIconButton(
-                    icon = TeperaIcons.Settings,
-                    contentDescription = settingsLabel,
-                    onClick = onSettings,
-                    modifier = Modifier.padding(end = TeperaSpacing.m).width(SETTINGS_SIZE)
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        actionLabel, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
+                    )
+                    M3Chevron()
+                }
             }
         }
     }
@@ -93,6 +94,8 @@ internal fun FeedAppsSection(
 @Composable
 private fun FeedIcons(packages: List<String>) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Вужче за одну іконку (дуже великий шрифт у вузькій колонці) плашка обрізала б число, тож не малюємо нічого.
+        if (maxWidth < ICON_SIZE) return@BoxWithConstraints
         // Скільки 32dp-плиток із проміжками влізає в ширину.
         val capacity = ((maxWidth + ICON_GAP) / (ICON_SIZE + ICON_GAP)).toInt().coerceAtLeast(1)
         val showAll = packages.size <= capacity

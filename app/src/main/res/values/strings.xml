@@ -404,7 +404,6 @@
 
     <!-- v3.0 MVP (docs/CLAUDE-CODE-PLAN-v3-MVP.md): scrolling hours. Beta build only for now. -->
     <string name="v3_home_feeds_row">Feed apps</string>
-    <string name="v3_home_feeds_settings_action">Customize feed apps</string>
     <string name="v3_feed_picker_action">Feed apps</string>
     <string name="v3_feed_title">Feed apps</string>
     <string name="v3_feed_hint">Choose the apps where you get stuck. Only they are counted.</string>

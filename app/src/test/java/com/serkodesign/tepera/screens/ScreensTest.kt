@@ -97,7 +97,7 @@ class ScreensTest(private val theme: String) {
     @Test fun home() = shot("03-persha-vkladka") { RiskHomeScreen({}, {}, {}, {}) }
     @Composable private fun FeedsCard(modifier: Modifier) = Box(modifier) {
         com.serkodesign.tepera.ui.risk.FeedAppsSection(
-            app.getString(R.string.v3_home_feeds_row), List(24) { "app$it" }, app.getString(R.string.v3_home_feeds_settings_action), {}, {}
+            app.getString(R.string.v3_home_feeds_row), List(24) { "app$it" }, app.getString(R.string.settings_feed_opening_menu), {}
         )
     }
     /** Середня картка — вузький екран (360dp), дві нижні — він же й колонка 250dp зі шрифтом 200%. */

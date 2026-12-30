@@ -104,8 +104,7 @@ fun RiskHomeScreen(
     onOpenWhy: (String) -> Unit,
     onAddWindow: () -> Unit,
     onEditWindow: (String) -> Unit = {},
-    onOpenToday: () -> Unit = {},
-    onOpenFeedSettings: () -> Unit = {}
+    onOpenToday: () -> Unit = {}
 ) {
     val app = LocalContext.current.applicationContext as TeperaApp
     val vm: RiskHomeViewModel = viewModel(factory = RiskHomeViewModel.Factory(app))
@@ -252,10 +251,9 @@ fun RiskHomeScreen(
             if (ready) {
                 FeedAppsSection(
                     title = stringResource(R.string.v3_home_feeds_row),
-                    settingsLabel = stringResource(R.string.v3_home_feeds_settings_action),
+                    actionLabel = stringResource(R.string.settings_feed_opening_menu),
                     packages = state.feedPackages,
                     onClick = onOpenFeedPicker,
-                    onSettings = onOpenFeedSettings,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
