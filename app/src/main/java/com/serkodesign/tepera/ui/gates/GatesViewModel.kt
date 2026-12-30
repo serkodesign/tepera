@@ -8,6 +8,7 @@ import com.serkodesign.tepera.util.GateSchedule
 import com.serkodesign.tepera.util.PauseWindow
 import com.serkodesign.tepera.data.local.entity.AppGateEntity
 import com.serkodesign.tepera.data.repository.GateRepository
+import com.serkodesign.tepera.data.repository.GateSuggestionProvider
 import com.serkodesign.tepera.data.repository.InstalledAppInfo
 import com.serkodesign.tepera.data.repository.InstalledAppsProvider
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,8 +44,14 @@ data class GatesUiState(
  */
 class GatesViewModel(
     private val gateRepository: GateRepository,
-    private val installedAppsProvider: InstalledAppsProvider
+    private val installedAppsProvider: InstalledAppsProvider,
+    private val suggestionProvider: GateSuggestionProvider
 ) : ViewModel() {
+
+    /** Рекомендовані для затримки, найчастіші першими. Рахуються довше за список, тож з'являються окремо. */
+    private val _recommended = MutableStateFlow<List<String>>(emptyList())
+    val recommended: StateFlow<List<String>> = _recommended.asStateFlow()
+    private var suggestionJob: kotlinx.coroutines.Job? = null
 
     private val _availableApps = MutableStateFlow<List<InstalledAppInfo>>(emptyList())
     private val _loading = MutableStateFlow(true)
@@ -111,6 +118,10 @@ class GatesViewModel(
             _availableApps.value = installedAppsProvider.listUsedApps()
             _loading.value = false
         }
+        // init і повернення на екран ідуть підряд: другий підрахунок не починаємо; збій не прибирає вже показане.
+        if (suggestionJob?.isActive != true) {
+            suggestionJob = viewModelScope.launch { suggestionProvider.suggest()?.let { _recommended.value = it } }
+        }
     }
 
     suspend fun createGate(app: InstalledAppInfo, delaySeconds: Int = DEFAULT_DELAY_SECONDS, viaAccessibility: Boolean = false): Boolean =
@@ -151,10 +162,11 @@ class GatesViewModel(
 
     class Factory(
         private val gateRepository: GateRepository,
-        private val installedAppsProvider: InstalledAppsProvider
+        private val installedAppsProvider: InstalledAppsProvider,
+        private val suggestionProvider: GateSuggestionProvider
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            GatesViewModel(gateRepository, installedAppsProvider) as T
+            GatesViewModel(gateRepository, installedAppsProvider, suggestionProvider) as T
     }
 }

@@ -65,6 +65,7 @@ import com.serkodesign.tepera.ui.theme.TeperaButtonSize
 import com.serkodesign.tepera.ui.theme.TeperaButtonType
 import com.serkodesign.tepera.ui.theme.TeperaButton
 import com.serkodesign.tepera.data.repository.GateRepository
+import com.serkodesign.tepera.domain.risk.GateSuggestions
 import com.serkodesign.tepera.ui.theme.NavChevron
 import com.serkodesign.tepera.ui.theme.TeperaIcons
 import com.serkodesign.tepera.ui.theme.teperaSwitchColors
@@ -110,9 +111,11 @@ fun GatesScreen(
     // null — екран відкрито як вкладку нижнього навбару.
     onBack: (() -> Unit)? = null
 ) {
+    val app = LocalContext.current.applicationContext as com.serkodesign.tepera.TeperaApp
     val viewModel: GatesViewModel = viewModel(
-        factory = GatesViewModel.Factory(gateRepository, installedAppsProvider)
+        factory = GatesViewModel.Factory(gateRepository, installedAppsProvider, app.gateSuggestionProvider)
     )
+    val recommended by viewModel.recommended.collectAsState()
     val state by viewModel.uiState.collectAsState()
     val growingDelay by viewModel.growingDelay.collectAsState()
     val scope = rememberCoroutineScope()
@@ -284,21 +287,22 @@ fun GatesScreen(
                         }
                     }
 
+                    // Під час пошуку — один спільний список; інакше рекомендовані окремо, без повтору нижче.
+                    val byPackage = visibleApps.associateBy { it.packageName }
+                    val recommendedApps = if (searchActive) emptyList() else recommended.mapNotNull { byPackage[it] }.take(GateSuggestions.LIMIT)
+                    val otherApps = visibleApps - recommendedApps.toSet()
+                    if (recommendedApps.isNotEmpty()) {
+                        item { Box(Modifier.hazeSource(searchHaze)) { GlassSectionHeader(stringResource(R.string.gates_section_recommended)) } }
+                        items(recommendedApps, key = { "r_" + it.packageName }) { app ->
+                            Box(Modifier.hazeSource(searchHaze)) { AddAppRow(app) { pendingApp = app } }
+                        }
+                    }
+
                     if (!searchActive || visibleApps.isNotEmpty()) {
                         item { Box(Modifier.hazeSource(searchHaze)) { GlassSectionHeader(stringResource(R.string.gates_section_add)) } }
                     }
-                    items(visibleApps, key = { it.packageName }) { app ->
-                        Box(Modifier.hazeSource(searchHaze)) {
-                            GlassRow(
-                                label = app.label,
-                                onClick = { pendingApp = app },
-                                leading = { AppIcon(app) },
-                                // "+" справа — підказка, що тап додає застосунок (весь рядок клікабельний, іконка декоративна).
-                                trailing = {
-                                    Icon(TeperaSymbols.Add, contentDescription = null, tint = TeperaPalette.buttonBrand)
-                                }
-                            )
-                        }
+                    items(otherApps, key = { it.packageName }) { app ->
+                        Box(Modifier.hazeSource(searchHaze)) { AddAppRow(app) { pendingApp = app } }
                     }
                 }
             }
@@ -372,6 +376,17 @@ fun GatesScreen(
             onConfirm = { pinFailed = false }
         )
     }
+}
+
+@Composable
+private fun AddAppRow(app: InstalledAppInfo, onAdd: () -> Unit) {
+    GlassRow(
+        label = app.label,
+        onClick = onAdd,
+        leading = { AppIcon(app) },
+        // "+" справа — підказка, що тап додає застосунок (весь рядок клікабельний, іконка декоративна).
+        trailing = { Icon(TeperaSymbols.Add, contentDescription = null, tint = TeperaPalette.buttonBrand) }
+    )
 }
 
 @Composable

@@ -212,6 +212,9 @@ open class TeperaApp : Application() {
         )
     }
     val feedSuggestionProvider: FeedSuggestionProvider by lazy { FeedSuggestionProvider(this) }
+    val gateSuggestionProvider: com.serkodesign.tepera.data.repository.GateSuggestionProvider by lazy {
+        com.serkodesign.tepera.data.repository.GateSuggestionProvider(this, feedAppRepository, database.excludedAppDao())
+    }
     val nudgeEventDao get() = database.nudgeEventDao()
 
     // P-4 (CLAUDE-CODE-PLAN-pro.md): єдина точка доступу до стану Pro — поки без платіжного

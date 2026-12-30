@@ -216,6 +216,7 @@
     <string name="gates_unsupported">Лаунчер не підтримує закріплені ярлики — затримка недоступна.</string>
     <string name="gates_section_active">Застосунки з затримкою</string>
     <string name="gates_section_add">Додати застосунок</string>
+    <string name="gates_section_recommended">Рекомендовані: часто відкриваєш увечері</string>
     <string name="gates_delay_format">%d с</string>
     <string name="gates_icon_not_handled">Оригінальна іконка ще на екрані</string>
     <string name="gates_remove_action">Прибрати затримку</string>
@@ -418,7 +419,7 @@
 
     <!-- v3.0 MVP (docs/CLAUDE-CODE-PLAN-v3-MVP.md): години скролінгу. Поки лише в beta-збірці. -->
     <string name="v3_home_feeds_row">Застосунки-стрічки</string>
-    <string name="v3_home_feeds_row_hint">Вибір і налаштування: ідея, задачки, приглушення</string>
+    <string name="v3_home_feeds_row_hint">Вибір і налаштування</string>
     <string name="v3_feed_picker_action">Застосунки-стрічки</string>
     <string name="v3_feed_title">Застосунки-стрічки</string>
     <string name="v3_feed_hint">Обери застосунки, де «зависаєш». Час рахується лише в них.</string>

@@ -205,6 +205,7 @@
     <string name="gates_unsupported">This launcher does not support pinned shortcuts, so the delay is unavailable.</string>
     <string name="gates_section_active">Apps with a delay</string>
     <string name="gates_section_add">Add an app</string>
+    <string name="gates_section_recommended">Suggested: often opened in the evening</string>
     <string name="gates_delay_format">%ds</string>
     <string name="gates_icon_not_handled">The original icon is still on your screen</string>
     <string name="gates_remove_action">Remove delay</string>
@@ -403,7 +404,7 @@
 
     <!-- v3.0 MVP (docs/CLAUDE-CODE-PLAN-v3-MVP.md): scrolling hours. Beta build only for now. -->
     <string name="v3_home_feeds_row">Feed apps</string>
-    <string name="v3_home_feeds_row_hint">Choice and settings: idea, puzzles, dimming</string>
+    <string name="v3_home_feeds_row_hint">Choose and customize</string>
     <string name="v3_feed_picker_action">Feed apps</string>
     <string name="v3_feed_title">Feed apps</string>
     <string name="v3_feed_hint">Choose the apps where you get stuck. Only they are counted.</string>
