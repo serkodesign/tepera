@@ -715,6 +715,7 @@
         <item>Grounding mode: the scroll is on pause, the phone is not offended.</item>
     </string-array>
     <string name="settings_feed_opening_menu">Set</string>
+    <string name="settings_feed_opening_title">Feed settings</string>
     <string name="settings_feed_opening_menu_hint">Idea, puzzles, dimming</string>
     <string name="berserk_toggle_title">Grounding mode</string>
     <string name="berserk_toggle_supporting">If you stay in a feed for too long, Tepera will close it and take you to the home screen</string>

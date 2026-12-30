@@ -736,6 +736,7 @@
         <item>Режим заземлення: скрол на паузі, телефон не ображається.</item>
     </string-array>
     <string name="settings_feed_opening_menu">Налаштувати</string>
+    <string name="settings_feed_opening_title">Налаштувати</string>
     <string name="settings_feed_opening_menu_hint">Ідея, задачки, приглушення</string>
     <string name="berserk_toggle_title">Режим заземлення</string>
     <string name="berserk_toggle_supporting">Якщо довго сидітимеш у стрічці — Tepera закриє її й поверне тебе на робочий стіл</string>

@@ -16,7 +16,7 @@ import com.serkodesign.tepera.ui.theme.GlassScreenHeader
 
 /** Підменю «Застосунки-стрічки» → що відбувається при відкритті стрічки: ідея, спеціальні можливості, задачки, приглушення. */
 @Composable
-fun FeedOpeningScreen(onBack: () -> Unit) = FeedSubScreen(stringResource(R.string.settings_feed_opening_menu), onBack) {
+fun FeedOpeningScreen(onBack: () -> Unit) = FeedSubScreen(stringResource(R.string.settings_feed_opening_title), onBack) {
     FeedOpeningSettings()
 }
 
