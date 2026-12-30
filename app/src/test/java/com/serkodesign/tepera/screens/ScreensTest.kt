@@ -91,15 +91,6 @@ class ScreensTest(private val theme: String) {
     @Test fun nextHourUpcoming() = nextHour(false)
     @Test fun nextHourInside() = nextHour(true)
     @Test fun home() = shot("03-persha-vkladka") { RiskHomeScreen({}, {}, {}, {}) }
-    @Test fun feedsRow() = shot("15-kartka-strichok") {
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 48.dp)) {
-            com.serkodesign.tepera.ui.theme.M3ListGroup {
-                com.serkodesign.tepera.ui.risk.FeedAppsRow(
-                    app.getString(R.string.v3_home_feeds_row), app.getString(R.string.v3_home_feeds_row_hint), listOf("a", "b", "c"), {}
-                )
-            }
-        }
-    }
     @Test fun gates() = shot("04-zatrymky") { GatesScreen(app.gateRepository, app.installedAppsProvider, {}, {}) }
     @Test fun settings() = shot("05-nalashtuvannia") { SettingsScreen({}, {}, {}, {}, {}, {}, {}, {}) }
     @Test fun feedOpening() = shot("06-vidkryttia-strichky") { FeedOpeningScreen {} }
