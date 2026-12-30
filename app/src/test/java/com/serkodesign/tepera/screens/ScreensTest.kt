@@ -91,6 +91,15 @@ class ScreensTest(private val theme: String) {
     @Test fun nextHourUpcoming() = nextHour(false)
     @Test fun nextHourInside() = nextHour(true)
     @Test fun home() = shot("03-persha-vkladka") { RiskHomeScreen({}, {}, {}, {}) }
+    @Test fun feedsRow() = shot("15-kartka-strichok") {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 48.dp)) {
+            com.serkodesign.tepera.ui.theme.M3ListGroup {
+                com.serkodesign.tepera.ui.risk.FeedAppsRow(
+                    app.getString(R.string.v3_home_feeds_row), app.getString(R.string.v3_home_feeds_row_hint), listOf("a", "b", "c"), {}
+                )
+            }
+        }
+    }
     @Test fun gates() = shot("04-zatrymky") { GatesScreen(app.gateRepository, app.installedAppsProvider, {}, {}) }
     @Test fun settings() = shot("05-nalashtuvannia") { SettingsScreen({}, {}, {}, {}, {}, {}, {}, {}) }
     @Test fun feedOpening() = shot("06-vidkryttia-strichky") { FeedOpeningScreen {} }
@@ -114,6 +123,7 @@ class ScreensTest(private val theme: String) {
         )
     }
     @Test fun sheetIdea() = shot("10-lyst-ideia") { PlanOverlayPreview("idea") {} }
+    @Test fun sheetIdeaReply() = shot("16-lyst-ideia-vidpovisty") { PlanOverlayPreview("idea_reply") {} }
     @Test fun sheetWatching() = shot("11-lyst-znovu-tut") { PlanOverlayPreview("watching") {} }
     @Test fun sheetQuestion() = shot("12-lyst-ie-sprava") { PlanOverlayPreview("question") {} }
     @Test fun sheetPuzzle() = shot("13-lyst-zadachka") { PlanOverlayPreview("puzzle") {} }

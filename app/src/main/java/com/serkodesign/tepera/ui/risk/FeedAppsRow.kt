@@ -32,11 +32,11 @@ private val ICON_SIZE = 32.dp
 private val ICON_GAP = 6.dp
 
 /**
- * Рядок «Застосунки-стрічки: обрано N» з іконками обраних застосунків по 32dp під заголовком. Скільки іконок влізло в
+ * Рядок «Застосунки-стрічки» з підписом, що всередині є й налаштування ([supporting]), та іконками обраних застосунків по 32dp під заголовком. Скільки іконок влізло в
  * ширину картки — стільки й показуємо, решта — плашка «+N» (вона сама займає місце однієї іконки).
  */
 @Composable
-internal fun FeedAppsRow(title: String, packages: List<String>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun FeedAppsRow(title: String, supporting: String, packages: List<String>, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier
             .fillMaxWidth()
@@ -46,10 +46,10 @@ internal fun FeedAppsRow(title: String, packages: List<String>, onClick: () -> U
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(supporting, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             M3Chevron()
         }
         if (packages.isNotEmpty()) {

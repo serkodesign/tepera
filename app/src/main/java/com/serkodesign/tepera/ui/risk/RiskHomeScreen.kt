@@ -252,6 +252,7 @@ fun RiskHomeScreen(
                     M3ListGroup {
                         FeedAppsRow(
                             title = stringResource(R.string.v3_home_feeds_row),
+                            supporting = stringResource(R.string.v3_home_feeds_row_hint),
                             packages = state.feedPackages,
                             onClick = onOpenFeedPicker
                         )
