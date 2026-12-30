@@ -448,7 +448,8 @@ fun TeperaNavHost(
                         onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) },
                         onAddWindow = { navController.navigate(Routes.V3_WINDOW_NEW) },
                         onEditWindow = { id -> navController.navigate(Routes.v3WindowEdit(id)) },
-                        onOpenToday = { navController.navigate(Routes.TODAY) { launchSingleTop = true } }
+                        onOpenToday = { navController.navigate(Routes.TODAY) { launchSingleTop = true } },
+                        onOpenFeedSettings = { navController.navigate(Routes.FEED_OPENING) { launchSingleTop = true } }
                     )
                 } else {
                     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize())

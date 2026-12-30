@@ -95,14 +95,15 @@ class ScreensTest(private val theme: String) {
     @Composable private fun FeedsCard(modifier: Modifier) = Box(modifier) {
         com.serkodesign.tepera.ui.theme.M3ListGroup {
             com.serkodesign.tepera.ui.risk.FeedAppsRow(
-                app.getString(R.string.v3_home_feeds_row), app.getString(R.string.settings_feed_opening_menu), listOf("a", "b", "c"), {}
+                app.getString(R.string.v3_home_feeds_row), listOf("a", "b", "c", "d", "e"), app.getString(R.string.v3_home_feeds_settings_action), {}, {}
             )
         }
     }
-    /** Нижня картка — вузький екран (360dp) зі шрифтом 200%. */
+    /** Середня картка — вузький екран (360dp), нижня — він же зі шрифтом 200%. */
     @Test fun feedsRow() = shot("15-kartka-strichok") {
         androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 16.dp, vertical = 48.dp)) {
             FeedsCard(Modifier)
+            FeedsCard(Modifier.padding(top = 24.dp).width(328.dp))
             val density = androidx.compose.ui.platform.LocalDensity.current
             androidx.compose.runtime.CompositionLocalProvider(
                 androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 2f)
