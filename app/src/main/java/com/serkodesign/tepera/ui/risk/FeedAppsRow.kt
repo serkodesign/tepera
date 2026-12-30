@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.serkodesign.tepera.ui.theme.M3Chevron
+import com.serkodesign.tepera.ui.theme.TeperaSpacing
 
 private val ICON_SIZE = 32.dp
 private val ICON_GAP = 6.dp
@@ -36,7 +38,7 @@ private val ICON_GAP = 6.dp
  * ширину картки — стільки й показуємо, решта — плашка «+N» (вона сама займає місце однієї іконки).
  */
 @Composable
-internal fun FeedAppsRow(title: String, packages: List<String>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun FeedAppsRow(title: String, action: String, packages: List<String>, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier
             .fillMaxWidth()
@@ -46,10 +48,17 @@ internal fun FeedAppsRow(title: String, packages: List<String>, onClick: () -> U
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
+            // Слово перед шевроном: всередині не лише список, а й налаштування. З великим шрифтом воно переходить під назву.
+            FlowRow(
+                Modifier.weight(1f).padding(end = TeperaSpacing.xs),
+                horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(end = TeperaSpacing.s)
+                )
+                Text(action, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             M3Chevron()
         }
         if (packages.isNotEmpty()) {
