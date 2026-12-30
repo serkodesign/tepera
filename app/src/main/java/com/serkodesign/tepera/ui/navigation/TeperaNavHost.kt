@@ -374,7 +374,7 @@ fun TeperaNavHost(
                 startDestination = startDestination,
                 modifier = Modifier.padding(
                     top = scaffoldPadding.calculateTopPadding(),
-                    start = scaffoldPadding.calculateStartPadding(layoutDirection) + if (railMode) 88.dp else 0.dp,
+                    start = scaffoldPadding.calculateStartPadding(layoutDirection) + if (railMode) 80.dp else 0.dp,
                     end = scaffoldPadding.calculateEndPadding(layoutDirection)
                 )
                     // Широке вікно (розкладений складаний, планшет): контент не ширший за 640dp й по центру.
@@ -767,7 +767,8 @@ private fun TeperaNavRail(
                 icon = tab.icon,
                 label = stringResource(tab.label),
                 selected = currentRoute == tab.route,
-                modifier = Modifier.width(56.dp),
+                // Квадрат за висотою вкладки (48): вибрана — рівне коло.
+                modifier = Modifier.width(48.dp),
                 onClick = {
                     if (currentRoute != tab.route) {
                         navController.navigate(tab.route) {
