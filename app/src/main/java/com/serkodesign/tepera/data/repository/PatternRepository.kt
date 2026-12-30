@@ -5,7 +5,9 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import com.serkodesign.tepera.data.local.dao.ExcludedAppDao
+import com.serkodesign.tepera.util.TimeSpan
 import com.serkodesign.tepera.util.foregroundSessions
+import com.serkodesign.tepera.util.mergeTimeSpans
 import com.serkodesign.tepera.util.startOfTodayMillis
 import com.serkodesign.tepera.util.systemExclusionPackages
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +32,7 @@ class PatternRepository(
     suspend fun hourlyOnlineMinutes(from: Long, to: Long): List<Int> = withContext(Dispatchers.IO) {
         val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val excluded = excludedAppDao.getExcludedPackageNames().toSet() + systemExclusionPackages(context)
-        val buckets = IntArray(24)
+        val spans = mutableListOf<TimeSpan>()
         try {
             // Окремий запит на кожну добу: застосунок без завершальної події "у фон" лишається
             // в foregroundSince до кінця вікна, і для тижня/місяця це розтягувало одну загублену
@@ -42,15 +44,14 @@ class PatternRepository(
                 // Ті самі сесії, що й Online (спільна логіка — foregroundSessions), тож тепловий патерн узгоджений з Home.
                 // Збій однієї доби — увесь патерн порожній (як без доступу), а не частково заповнений.
                 val events = usm.queryEventsOrNull(dayStart, dayEnd) ?: return@withContext List(24) { 0 }
-                for (span in foregroundSessions(events, excluded, dayEnd)) {
-                    addToHourBuckets(buckets, span.start, span.end)
-                }
+                spans += mergeTimeSpans(foregroundSessions(events, excluded, dayEnd))
                 dayStart = dayEnd
             }
         } catch (e: SecurityException) {
-            // buckets лишаються нульовими — PatternViewModel трактує це як "нема доступу" вище по стеку.
+            // Доступ забрали посеред читання: частина діб дала б занижене число.
+            return@withContext List(24) { 0 }
         }
-        buckets.toList()
+        minutesByHour(spans)
     }
 
     /**
@@ -85,21 +86,30 @@ class PatternRepository(
             0
         }
     }
+}
 
-    /** Ділить [startMillis, endMillis) по межах годин доби й додає хвилини у відповідні бакети. */
-    private fun addToHourBuckets(buckets: IntArray, startMillis: Long, endMillis: Long) {
-        var cursor = startMillis
-        while (cursor < endMillis) {
-            val cal = Calendar.getInstance().apply { timeInMillis = cursor }
+/**
+ * Хвилини проміжків по годинах доби (0–23). Складаємо мілісекунди й округлюємо раз, уже суму за годину, як в Online: якби
+ * відкидати неповну хвилину в кожному сеансі, багато коротких відкриттів давали б помітно менше число.
+ */
+internal fun minutesByHour(spans: List<TimeSpan>): List<Int> {
+    val millis = LongArray(24)
+    val cal = Calendar.getInstance()
+    for (span in spans) {
+        var cursor = span.start
+        while (cursor < span.end) {
+            cal.timeInMillis = cursor
             val hour = cal.get(Calendar.HOUR_OF_DAY)
             cal.set(Calendar.MINUTE, 0)
             cal.set(Calendar.SECOND, 0)
             cal.set(Calendar.MILLISECOND, 0)
             cal.add(Calendar.HOUR_OF_DAY, 1)
-            val hourBoundary = cal.timeInMillis
-            val segmentEnd = minOf(endMillis, hourBoundary)
-            buckets[hour] += ((segmentEnd - cursor) / 60_000L).toInt()
+            // Де годинник переводять на пів години, межа може опинитись позаду: тоді беремо решту проміжку, а не зациклюємось.
+            val hourEnd = cal.timeInMillis.let { if (it > cursor) it else span.end }
+            val segmentEnd = minOf(span.end, hourEnd)
+            millis[hour] += segmentEnd - cursor
             cursor = segmentEnd
         }
     }
+    return millis.map { (it / 60_000L).toInt() }
 }
