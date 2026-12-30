@@ -20,6 +20,13 @@ class DayStatsTest {
     }
 
     @Test
+    fun slot_fill_is_proportional_to_online_minutes() {
+        assertEquals(0f, onlineFillFraction(0), 0f)
+        assertEquals(0.5f, onlineFillFraction(15), 0f)
+        assertEquals(1f, onlineFillFraction(31), 0f)
+    }
+
+    @Test
     fun pause_only_fills_slots_without_online() {
         val online = IntArray(48).also { it[20] = 10 }
         // Пауза охоплює клітинки 19..22 (09:30-11:30): 20 — Online, решта — пауза.

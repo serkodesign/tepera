@@ -193,6 +193,12 @@ class StatsViewModel(
             dayStartMillis = yesterdayStart,
             timeline = buildDayTimeline(yesterdayStart, firstUse, online, scan.gaps, sleepWindows = sleepWindows),
             pauses = pauses,
+            onlineBySlot = online.toList(),
+            // Пауза може бути склеєна з двох разом із короткою сесією між ними — цей час уже є в Online.
+            pauseMinutes = scan.gaps.sumOf { gap ->
+                val end = gap.startTime + gap.durationMinutes * 60_000L
+                (gap.durationMinutes - balanceRepository.getOnlineMinutes(gap.startTime, end)).coerceAtLeast(0)
+            },
             comparison = comparison,
             onlineMinutes = balanceRepository.getOnlineMinutes(yesterdayStart, todayStart),
             firstUseMillis = firstUse,

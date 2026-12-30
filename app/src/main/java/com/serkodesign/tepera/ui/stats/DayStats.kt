@@ -55,6 +55,9 @@ fun buildDayTimeline(
     }
 }
 
+/** Яку частку висоти клітинки заповнює Online: [minutes] із 30 хв слоту. */
+fun onlineFillFraction(minutes: Int): Float = (minutes / 30f).coerceIn(0f, 1f)
+
 /** Медіана (для парної кількості — середнє двох центральних); `null` для порожнього списку. */
 fun medianOf(values: List<Int>): Int? {
     if (values.isEmpty()) return null
@@ -74,9 +77,13 @@ data class DayDetailsUiState(
     val dayStartMillis: Long = 0L,
     val timeline: List<TimelineSlot> = List(DAILY_GRID_SLOT_COUNT) { TimelineSlot.Blank },
     val pauses: PauseSummary? = null,
+    /** Online-хвилини кожного з 48 слотів: клітинка стрічки заповнюється пропорційно, а не повністю. */
+    val onlineBySlot: List<Int> = emptyList(),
+    /** Сума тривалостей пауз доби (не кількість клітинок × 30 хв). */
+    val pauseMinutes: Int = 0,
     val comparison: OnlineComparison? = null,
     /**
-     * Точні Online-хвилини доби (ті самі, що "Online вчора" й Digital Wellbeing). Клітинки стрічки для цього не годяться:
+     * Точні Online-хвилини доби (ті самі, що "Online вчора" й Digital Wellbeing). Кількість клітинок для цього не годиться:
      * клітинка = "Online", якщо в ній була бодай хвилина, тож клітинки × 30 хв завищували час у рази.
      */
     val onlineMinutes: Int? = null,

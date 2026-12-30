@@ -30,6 +30,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.layout.layout
@@ -59,16 +60,8 @@ private val SlotBeforeStart: Color @Composable @ReadOnlyComposable get() = Teper
 // Пауза без телефону — глибший відтінок зеленого за "Офлайн-життя" (#C5E2CB), бо пауза — його підвид.
 private val SlotPause = Color(0xFF8AC396)
 
-/** Рядок таблиці під стрічкою доби: ключ збігається з [slotKey] слотів, яким він відповідає. */
+/** Рядок таблиці під стрічкою доби: [key] — "online" чи "pause", за ним підсвічується стрічка. */
 private data class LegendEntry(val key: String, val color: Color, val name: String, val minutes: Int)
-
-/** Ключ слота для підсвічування й злиття сусідніх клітинок; порожні/«до початку» — `null` (не підсвічуються). */
-private fun slotKey(slot: TimelineSlot): String? = when (slot) {
-    is TimelineSlot.Online -> "online"
-    is TimelineSlot.Pause -> "pause"
-    // Решта часу — нейтральна й без назви: ні активностей, ні «Решти дня» тут більше нема.
-    is TimelineSlot.Offline, is TimelineSlot.BeforeStart, is TimelineSlot.Blank -> null
-}
 
 /**
  * Статистика → День (вчора): картки меж дня, тепловий патерн, хронологія доби, паузи, тихий
@@ -162,9 +155,9 @@ fun DayDetailsSection(
  * що переносяться рядками, а не рваний рядок тексту; (4) через розділювач — порівняння з власною типовою
  * добою ([OnlineComparisonBar]), якщо є достатньо днів історії.
  */
-/** Online для таблиці/опису: точні хвилини доби; якщо їх нема (старі дані) — запасно клітинки × 30 хв. */
+/** Online для таблиці/опису: точні хвилини доби; якщо їх нема — сума по слотах. */
 private fun onlineMinutesForLegend(details: DayDetailsUiState): Int? =
-    (details.onlineMinutes ?: details.timeline.count { it is TimelineSlot.Online } * 30).takeIf { it > 0 }
+    (details.onlineMinutes ?: details.onlineBySlot.sum()).takeIf { it > 0 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -175,12 +168,12 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
         SimpleDateFormat("EEEE, d MMMM", locale).format(Date(details.dayStartMillis)).replaceFirstChar { it.titlecase(locale) }
     }
 
-    // Текстова альтернатива смузі (WCAG 1.1.1): підсумок за типами клітинок (по 30 хв кожна) — приблизно.
+    // Текстова альтернатива смузі (WCAG 1.1.1): сумарний час Online і пауз.
     val onlineLabel = stringResource(R.string.balance_online_label)
     val pauseLabel = stringResource(R.string.stats_day_legend_pause)
     val parts = buildList {
         onlineMinutesForLegend(details)?.let { add(onlineLabel to it) }
-        timeline.count { it is TimelineSlot.Pause }.takeIf { it > 0 }?.let { add(pauseLabel to it * 30) }
+        details.pauseMinutes.takeIf { it > 0 }?.let { add(pauseLabel to it) }
     }
     val partsText = parts.map { (name, minutes) -> "$name ${durationText(minutes)}" }.joinToString("; ")
     val timelineDescription = stringResource(R.string.timeline_description_prefix, partsText)
@@ -188,6 +181,7 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
     // Обраний рядок таблиці підсвічується на стрічці (решта тьмяніє); повторний тап знімає вибір.
     var selectedKey by remember { mutableStateOf<String?>(null) }
     val slotColors = timeline.map { slotColor(it) }
+    val onlineColor = TeperaPalette.onlineCard
     val axisColor = TeperaPalette.buttonBrandDark.copy(alpha = 0.75f)
 
     // Рядки таблиці: колір, назва, сумарний час за добу — за спаданням часу.
@@ -195,8 +189,8 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
         onlineMinutesForLegend(details)?.let {
             add(LegendEntry("online", TeperaPalette.onlineCard, onlineLabel, it))
         }
-        timeline.count { it is TimelineSlot.Pause }.takeIf { it > 0 }?.let {
-            add(LegendEntry("pause", SlotPause, pauseLabel, it * 30))
+        details.pauseMinutes.takeIf { it > 0 }?.let {
+            add(LegendEntry("pause", SlotPause, pauseLabel, it))
         }
     }.sortedByDescending { it.minutes }
 
@@ -212,15 +206,19 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
                     val slotW = size.width / 24f
                     val gap = 2.dp.toPx()
                     val radius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
+                    // Спершу тло блоками (Online-слоти мають те саме нейтральне тло, що порожні), далі заповнення Online
+                    // знизу пропорційно хвилинам, обрізане по формі блоків.
+                    val blocks = androidx.compose.ui.graphics.Path()
                     var i = 0
                     while (i < half.size) {
-                        val key = slotKey(timeline[half[i]])
                         val color = slotColors[half[i]]
+                        val pause = timeline[half[i]] is TimelineSlot.Pause
                         var j = i
-                        while (j + 1 < half.size && slotKey(timeline[half[j + 1]]) == key && slotColors[half[j + 1]] == color) j++
-                        val dim = selectedKey != null && key != selectedKey
+                        while (j + 1 < half.size && slotColors[half[j + 1]] == color && (timeline[half[j + 1]] is TimelineSlot.Pause) == pause) j++
+                        val dim = selectedKey != null && !(pause && selectedKey == "pause")
                         val x0 = i * slotW + if (i == 0) 0f else gap / 2
                         val x1 = (j + 1) * slotW - if (j == half.size - 1) 0f else gap / 2
+                        blocks.addRoundRect(androidx.compose.ui.geometry.RoundRect(x0, 0f, x1, size.height, radius))
                         drawRoundRect(
                             color = if (dim) color.copy(alpha = color.alpha * 0.25f) else color,
                             topLeft = androidx.compose.ui.geometry.Offset(x0, 0f),
@@ -228,6 +226,22 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
                             cornerRadius = radius
                         )
                         i = j + 1
+                    }
+                    val fill = if (selectedKey != null && selectedKey != "online") onlineColor.copy(alpha = onlineColor.alpha * 0.25f) else onlineColor
+                    clipPath(blocks) {
+                        half.forEachIndexed { index, slot ->
+                            if (timeline[slot] !is TimelineSlot.Online) return@forEachIndexed
+                            // Щонайменше 2dp: навіть хвилина лишається видимою.
+                            val h = (size.height * onlineFillFraction(details.onlineBySlot.getOrElse(slot) { 0 })).coerceAtLeast(2.dp.toPx())
+                            // Межі в цілих пікселях, щоб між сусідніми клітинками не було швів.
+                            val left = (index * slotW).roundToInt().toFloat()
+                            val right = ((index + 1) * slotW).roundToInt().toFloat()
+                            drawRect(
+                                color = fill,
+                                topLeft = androidx.compose.ui.geometry.Offset(left, size.height - h),
+                                size = androidx.compose.ui.geometry.Size(right - left, h)
+                            )
+                        }
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -246,7 +260,12 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
                         .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(if (selected) TeperaPalette.buttonBrandDark.copy(alpha = 0.10f) else Color.Transparent)
-                        .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Button) {
+                        // Коротка пауза може не мати жодної клітинки на стрічці — тоді підсвічувати нічого.
+                        .selectable(
+                            selected = selected,
+                            enabled = r.key != "pause" || timeline.any { it is TimelineSlot.Pause },
+                            role = androidx.compose.ui.semantics.Role.Button
+                        ) {
                             selectedKey = if (selected) null else r.key
                         }
                         .padding(horizontal = 8.dp),
@@ -330,7 +349,8 @@ private fun ComparisonRow(label: String, value: String, emphasized: Boolean) {
 @Composable
 @ReadOnlyComposable
 private fun slotColor(slot: TimelineSlot): Color = when (slot) {
-    is TimelineSlot.Online -> TeperaPalette.onlineCard
+    // Тло Online-слоту нейтральне: сам Online малюється заповненням поверх.
+    is TimelineSlot.Online -> SlotBlank
     is TimelineSlot.Pause -> SlotPause
     is TimelineSlot.BeforeStart -> SlotBeforeStart
     is TimelineSlot.Offline, is TimelineSlot.Blank -> SlotBlank
