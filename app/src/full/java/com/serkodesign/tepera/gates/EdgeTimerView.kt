@@ -7,18 +7,24 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
 import android.view.View
+import com.serkodesign.tepera.domain.risk.EdgeTimerMotion
 import com.serkodesign.tepera.domain.risk.EdgeTimerRules
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Таймер короткого відкриття (Figma «EdgeTimer», 1506:160): чорний виступ на правому краю. Перші 4 і останні
  * 20 секунд розгорнутий, із цифрами знизу вгору; решту часу — вузька смужка з крапками (одна крапка = 15 с).
+ * З'являється з самого краю: випин росте вглиб і витягується вздовж ([EdgeTimerMotion]).
  * Завжди темний, бо лежить на чужому застосунку. Дотиків не перехоплює (прапорець вікна задає контролер).
  */
 internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val deadlineMillis: Long) : View(context) {
 
     private val density = resources.displayMetrics.density
     private val shownAt = SystemClock.uptimeMillis()
+    /** Скільки триває поява; рахуємо від першого кадру вікна, а не від створення. */
+    private var bornMillis = -EdgeTimerMotion.DELAY_MILLIS
+    private var firstFrameAt = 0L
     private var expanded = 1f
     private var target = 1f
     private var animFrom = 1f
@@ -43,7 +49,7 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
         override fun run() {
             step()
             invalidate()
-            postDelayed(this, if (expanded != target) FRAME_MILLIS else TICK_MILLIS)
+            postDelayed(this, if (expanded != target || !EdgeTimerMotion.isDone(bornMillis)) FRAME_MILLIS else TICK_MILLIS)
         }
     }
 
@@ -67,6 +73,8 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
     /** Кроки анімації рахуємо самі: аніматори на вікнах служби після сховування не просувались (див. SoftExitController). */
     private fun step() {
         val now = SystemClock.uptimeMillis()
+        if (firstFrameAt == 0L) firstFrameAt = now
+        bornMillis = if (ValueAnimator.areAnimatorsEnabled()) now - firstFrameAt - EdgeTimerMotion.DELAY_MILLIS else EdgeTimerMotion.DURATION_MILLIS
         val want = if (EdgeTimerRules.isExpanded(now - shownAt, remaining())) 1f else 0f
         if (want != target) {
             target = want
@@ -97,15 +105,20 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        val deep = EdgeTimerMotion.width(bornMillis)
+        if (deep <= 0f) return
+        val long = EdgeTimerMotion.length(bornMillis)
+        val content = EdgeTimerMotion.content(bornMillis)
         canvas.save()
         canvas.scale(density, density)
         val viewW = width / density
         canvas.translate(viewW * slid, 0f)
         val e = expanded
-        val w = lerp(QUIET_WIDTH, FULL_WIDTH, e)
-        val shoulder = lerp(20f, 34f, e)
+        val w = lerp(QUIET_WIDTH, FULL_WIDTH, e) * deep
         val inner = lerp(2f, 6f, e)
-        val h = lerp(QUIET_HEIGHT, FULL_HEIGHT, e)
+        val h = lerp(BULGE_HEIGHT, lerp(QUIET_HEIGHT, FULL_HEIGHT, e), long)
+        // Спершу форма — самі «плечі» (округлий випин), пряма ділянка між ними з'являється, коли вона витягується.
+        val shoulder = min(h / 2, lerp(h / 2, lerp(20f, 34f, e), long))
         val left = viewW - w
         val top = (height / density - h) / 2
         val bottom = top + h
@@ -121,12 +134,16 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
         val cx = left + w / 2 + 1f
         val leftMillis = remaining()
         val lit = EdgeTimerRules.litDots(leftMillis)
-        for (i in 0 until DOTS) {
+        if (content > 0f) for (i in 0 until DOTS) {
             val y = top + shoulder + inner + DOT_RADIUS + i * DOT_PITCH
-            canvas.drawCircle(cx, y, DOT_RADIUS, if (i < DOTS - lit) spent else accent)
+            val paint = if (i < DOTS - lit) spent else accent
+            val full = paint.alpha
+            paint.alpha = (full * content).toInt()
+            canvas.drawCircle(cx, y, DOT_RADIUS, paint)
+            paint.alpha = full
         }
 
-        val alpha = ((e - .6f) / .4f).coerceIn(0f, 1f)
+        val alpha = ((e - .6f) / .4f).coerceIn(0f, 1f) * content
         if (alpha > 0f) drawTime(canvas, cx, bottom - shoulder - inner - DotDigits.RADIUS, leftMillis, alpha)
         canvas.restore()
     }
@@ -150,7 +167,8 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
     private fun lerp(a: Float, b: Float, f: Float) = a + (b - a) * f
 
     companion object {
-        const val VIEW_WIDTH_DP = 35
+        /** Ширша за повну форму (34): пружина на мить виходить на 4% далі. */
+        const val VIEW_WIDTH_DP = 37
         const val VIEW_HEIGHT_DP = 183
         private const val MORPH_MILLIS = 300L
         private const val SLIDE_MILLIS = 250L
@@ -163,5 +181,6 @@ internal class EdgeTimerView(context: Context, look: SoftExitStyle, private val 
         private const val QUIET_WIDTH = 13f
         private const val FULL_HEIGHT = 181f
         private const val QUIET_HEIGHT = 89f
+        private const val BULGE_HEIGHT = 56f
     }
 }

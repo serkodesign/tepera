@@ -95,7 +95,7 @@ class ScreensTest(private val theme: String) {
     @Composable private fun FeedsCard(modifier: Modifier) = Box(modifier) {
         com.serkodesign.tepera.ui.theme.M3ListGroup {
             com.serkodesign.tepera.ui.risk.FeedAppsRow(
-                app.getString(R.string.v3_home_feeds_row), listOf("a", "b", "c", "d", "e"), app.getString(R.string.v3_home_feeds_settings_action), {}, {}
+                app.getString(R.string.v3_home_feeds_row), List(14) { "app$it" }, app.getString(R.string.v3_home_feeds_settings_action), {}, {}
             )
         }
     }
@@ -143,7 +143,7 @@ class ScreensTest(private val theme: String) {
 
     // --- Вікна служби поверх стрічки: звичайні View ---
 
-    private fun overlay(name: String, gravity: Int, margin: Int, build: (Context, SoftExitStyle) -> View) {
+    private fun overlay(name: String, gravity: Int, margin: Int, waitMillis: Long = 1_000, build: (Context, SoftExitStyle) -> View) {
         RuntimeEnvironment.setQualifiers("uk-w412dp-h892dp-${if (theme == "dark") "night" else "notnight"}-xhdpi")
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val style = SoftExitStyle(activity, dark = true)
@@ -156,12 +156,19 @@ class ScreensTest(private val theme: String) {
         else FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, gravity)
         root.addView(view, params.apply { setMargins(side, style.dp(margin), side, style.dp(margin)) })
         activity.setContentView(root)
-        org.robolectric.shadows.ShadowLooper.idleMainLooper(600, java.util.concurrent.TimeUnit.MILLISECONDS)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(waitMillis, java.util.concurrent.TimeUnit.MILLISECONDS)
         root.captureRoboImage("build/screens/$name-$theme.png")
     }
 
     @Test fun timerStart() = overlay("20-taimer-start", Gravity.TOP or Gravity.RIGHT, 160) { c, s ->
         EdgeTimerView(c, s, System.currentTimeMillis() + 119_500L)
+    }
+
+    /** Поява таймера: випин краю → росте → витягнувся. Час від початку вікна, разом із затримкою. */
+    @Test fun timerBirth() = listOf(210L, 300L, 450L).forEachIndexed { i, millis ->
+        overlay("26-taimer-poiava-${i + 1}", Gravity.TOP or Gravity.RIGHT, 160, millis) { c, s ->
+            EdgeTimerView(c, s, System.currentTimeMillis() + 119_500L)
+        }
     }
 
     @Test fun timerEnding() = overlay("21-taimer-kinets", Gravity.TOP or Gravity.RIGHT, 160) { c, s ->
