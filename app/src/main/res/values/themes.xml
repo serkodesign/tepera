@@ -6,8 +6,8 @@
 
     <!-- Системний Android-спалах (androidx.core:core-splashscreen, MainActivity.installSplashScreen())
          — за прямим запитом користувача узгоджений з Compose-заставкою (SplashScreen.kt): той
-         самий базовий зелений фон і та сама марка логотипу (ic_launcher_foreground, вже з
-         правильним safe-zone scale 0.72 для адаптивної іконки), щоб системний спалах і Compose-
+         самий базовий зелений фон і та сама марка логотипу (ic_launcher_foreground, вже
+         зменшена під безпечну зону адаптивної іконки), щоб системний спалах і Compose-
          заставка (лише при першому запуску, TeperaNavHost) читались як один безшовний перехід,
          а не два різні екрани. postSplashScreenTheme повертає на звичайну тему одразу по виході. -->
     <style name="Theme.Tepera.Splash" parent="Theme.SplashScreen">

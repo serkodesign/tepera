@@ -21,8 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -33,7 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.serkodesign.tepera.R
-import com.serkodesign.tepera.ui.theme.LocalTeperaColors
 import com.serkodesign.tepera.ui.theme.M3GroupLabel
 import com.serkodesign.tepera.ui.theme.M3ListGroup
 import com.serkodesign.tepera.ui.theme.TeperaIconButton
@@ -41,7 +44,8 @@ import com.serkodesign.tepera.ui.theme.TeperaIcons
 import com.serkodesign.tepera.ui.theme.TeperaSpacing
 
 private val ICON_SIZE = 32.dp
-private val ICON_GAP = 6.dp
+/** Іконки перекривають одна одну на 20% ширини, тож проміжок від'ємний. */
+private val ICON_GAP = -(ICON_SIZE * 0.2f)
 private val SETTINGS_SIZE = 44.dp
 private const val MAX_BADGE_SCALE = 1.3f
 
@@ -93,7 +97,11 @@ private fun FeedIcons(packages: List<String>) {
         val capacity = ((maxWidth + ICON_GAP) / (ICON_SIZE + ICON_GAP)).toInt().coerceAtLeast(1)
         val showAll = packages.size <= capacity
         val shown = if (showAll) packages.size else (capacity - 1).coerceAtLeast(0)
-        Row(horizontalArrangement = Arrangement.spacedBy(ICON_GAP), verticalAlignment = Alignment.CenterVertically) {
+        // Окремий шар — щоб [cutout] вирізав лише сусідню іконку, а не картку під нею.
+        Row(
+            Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
+            horizontalArrangement = Arrangement.spacedBy(ICON_GAP), verticalAlignment = Alignment.CenterVertically
+        ) {
             packages.take(shown).forEach { FeedAppIcon(it) }
             if (!showAll) {
                 // Коло сталого розміру, тож число росте разом зі шрифтом лише до 130%: далі двозначне обрізалося б.
@@ -101,9 +109,7 @@ private fun FeedIcons(packages: List<String>) {
                 val scale = LocalDensity.current.fontScale
                 val fontSize = style.fontSize * (minOf(scale, MAX_BADGE_SCALE) / scale)
                 Box(
-                    Modifier.size(ICON_SIZE).clip(CircleShape).background(
-                        if (LocalTeperaColors.current.isDark) Color.White.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceContainerHighest
-                    ),
+                    Modifier.size(ICON_SIZE).cutout().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -123,9 +129,14 @@ private fun FeedAppIcon(packageName: String) {
         runCatching { context.packageManager.getApplicationIcon(packageName).toBitmap(96, 96).asImageBitmap() }.getOrNull()
     }
     Box(
-        Modifier.size(ICON_SIZE).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        Modifier.size(ICON_SIZE).cutout().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center
     ) {
         if (bitmap != null) Image(bitmap, contentDescription = null, modifier = Modifier.size(ICON_SIZE).clip(CircleShape))
     }
+}
+
+/** Прозорий обідок 2dp довкола іконки: без нього дві білі іконки, що перекриваються, злились би в одну пляму. */
+private fun Modifier.cutout(): Modifier = drawBehind {
+    drawCircle(Color.Black, radius = size.minDimension / 2 + TeperaSpacing.xxs.toPx(), blendMode = BlendMode.Clear)
 }

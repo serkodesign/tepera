@@ -8,6 +8,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -108,6 +111,23 @@ class ScreensTest(private val theme: String) {
             ) {
                 FeedsCard(Modifier.padding(top = 24.dp).width(328.dp))
                 FeedsCard(Modifier.padding(top = 24.dp).width(250.dp))
+            }
+        }
+    }
+    /** Іконка застосунку в круглій масці й у масці з кутами: видно центральні 72 зі 108 частин. */
+    @Test fun launcherIcon() = shot("27-ikonka") {
+        androidx.compose.foundation.layout.Column(Modifier.padding(48.dp)) {
+            listOf(50, 28).forEach { corner ->
+                Box(
+                    Modifier.padding(bottom = 24.dp).size(144.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(corner)),
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                ) {
+                    listOf(R.drawable.ic_launcher_background, R.drawable.ic_launcher_foreground).forEach {
+                        androidx.compose.foundation.Image(
+                            androidx.compose.ui.res.painterResource(it), null, Modifier.requiredSize(216.dp)
+                        )
+                    }
+                }
             }
         }
     }
