@@ -93,13 +93,11 @@ class ScreensTest(private val theme: String) {
     @Test fun nextHourInside() = nextHour(true)
     @Test fun home() = shot("03-persha-vkladka") { RiskHomeScreen({}, {}, {}, {}) }
     @Composable private fun FeedsCard(modifier: Modifier) = Box(modifier) {
-        com.serkodesign.tepera.ui.theme.M3ListGroup {
-            com.serkodesign.tepera.ui.risk.FeedAppsRow(
-                app.getString(R.string.v3_home_feeds_row), List(14) { "app$it" }, app.getString(R.string.v3_home_feeds_settings_action), {}, {}
-            )
-        }
+        com.serkodesign.tepera.ui.risk.FeedAppsSection(
+            app.getString(R.string.v3_home_feeds_row), List(24) { "app$it" }, app.getString(R.string.v3_home_feeds_settings_action), {}, {}
+        )
     }
-    /** Середня картка — вузький екран (360dp), нижня — він же зі шрифтом 200%. */
+    /** Середня картка — вузький екран (360dp), дві нижні — він же й колонка 250dp зі шрифтом 200%. */
     @Test fun feedsRow() = shot("15-kartka-strichok") {
         androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 16.dp, vertical = 48.dp)) {
             FeedsCard(Modifier)
@@ -107,7 +105,10 @@ class ScreensTest(private val theme: String) {
             val density = androidx.compose.ui.platform.LocalDensity.current
             androidx.compose.runtime.CompositionLocalProvider(
                 androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 2f)
-            ) { FeedsCard(Modifier.padding(top = 24.dp).then(Modifier.width(328.dp))) }
+            ) {
+                FeedsCard(Modifier.padding(top = 24.dp).width(328.dp))
+                FeedsCard(Modifier.padding(top = 24.dp).width(250.dp))
+            }
         }
     }
     @Test fun gates() = shot("04-zatrymky") { GatesScreen(app.gateRepository, app.installedAppsProvider, {}, {}) }

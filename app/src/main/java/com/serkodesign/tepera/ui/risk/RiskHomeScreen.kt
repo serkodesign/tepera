@@ -46,11 +46,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,7 +76,7 @@ import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.bottomNavClearance
 import com.serkodesign.tepera.ui.theme.TeperaIconButton
 import com.serkodesign.tepera.ui.theme.TeperaIcons
-import com.serkodesign.tepera.ui.theme.M3ListGroup
+import com.serkodesign.tepera.ui.theme.M3GroupLabel
 import com.serkodesign.tepera.ui.theme.M3ListItem
 import com.serkodesign.tepera.ui.theme.TeperaPalette
 import com.serkodesign.tepera.ui.theme.TeperaSymbols
@@ -211,8 +210,10 @@ fun RiskHomeScreen(
       BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
         val wide = maxWidth >= com.serkodesign.tepera.ui.theme.MediumWindowWidth
         val openWhy: (String) -> Unit = { id -> if (wide) selectedWhy = id else onOpenWhy(id) }
+        // Порожній блок не створюємо: інакше він додав би ще один проміжок 24 між розділами.
+        val hasHeader = !ready || observing || (heroWindow != null && heroOcc != null) || showA11yPrompt || showAnalysis
         val headerBlock: @Composable () -> Unit = {
-                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (hasHeader) Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when {
                         state.loading -> HomeSkeleton()
                         // Без доступу чи стрічок: обрана година вже видима, а під нею — тиха пропозиція, що це відкриє.
@@ -246,26 +247,23 @@ fun RiskHomeScreen(
                     }
                 }
         }
-        // 2. Рядок вибору стрічок. Без доступу чи без стрічок замість нього — заклик вище.
+        // 2. Обрані стрічки. Без доступу чи без стрічок замість нього — заклик вище.
         val feedsBlock: @Composable () -> Unit = {
             if (ready) {
-                Box(Modifier.padding(horizontal = 16.dp)) {
-                    M3ListGroup {
-                        FeedAppsRow(
-                            title = stringResource(R.string.v3_home_feeds_row),
-                            settingsLabel = stringResource(R.string.v3_home_feeds_settings_action),
-                            packages = state.feedPackages,
-                            onClick = onOpenFeedPicker,
-                            onSettings = onOpenFeedSettings
-                        )
-                    }
-                }
+                FeedAppsSection(
+                    title = stringResource(R.string.v3_home_feeds_row),
+                    settingsLabel = stringResource(R.string.v3_home_feeds_settings_action),
+                    packages = state.feedPackages,
+                    onClick = onOpenFeedPicker,
+                    onSettings = onOpenFeedSettings,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
             }
         }
         // 3. Години скролінгу каруселлю з «+»: ручні вікна видно й у тиждень спостереження.
         val hoursBlock: @Composable () -> Unit = {
             if (ready || (!state.loading && state.windows.isNotEmpty())) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(HomeHeaderGap)) {
                     Box(Modifier.padding(horizontal = 16.dp)) {
                         WindowsHeader(onAddWindow, addModifier = Modifier.tutorialTarget(targets, "add"))
                     }
@@ -273,7 +271,7 @@ fun RiskHomeScreen(
                         Text(
                             stringResource(if (state.disabledWindows.isNotEmpty()) R.string.v3_windows_all_off else R.string.v3_windows_empty),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 16.dp)
+                            modifier = Modifier.padding(start = 28.dp, end = 16.dp)
                         )
                     }
                     val ordered = occurrences.mapNotNull { byId[it.id] }.distinctBy { it.id }
@@ -292,9 +290,7 @@ fun RiskHomeScreen(
                     }
                 }
                 if (ready && !observing) {
-                    Box(Modifier.padding(horizontal = 16.dp)) {
-                        TodayRows(state.windows, now, logicalToday, onOpenWhy = openWhy)
-                    }
+                    TodayRows(state.windows, now, logicalToday, onOpenWhy = openWhy, modifier = Modifier.padding(horizontal = 16.dp))
                 }
             }
         }
@@ -384,22 +380,17 @@ private val HOME_TUTORIAL = listOf(
 /** Заголовок розділу зі списком вікон і кнопкою «+» поруч — додавання власного вікна було знайти важко внизу екрана. */
 @Composable
 private fun WindowsHeader(onAddWindow: () -> Unit, addModifier: Modifier = Modifier) {
-    // Новий стиль (Головна v2): підпис групи — Title Small кольору primary, «+» на склі, як кнопка налаштувань у шапці.
-    Row(
-        Modifier.fillMaxWidth().padding(start = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            stringResource(R.string.v3_windows_section), style = com.serkodesign.tepera.ui.theme.sectionTitleStyle(),
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.semantics { heading() }
-        )
+    Box(Modifier.fillMaxWidth()) {
+        M3GroupLabel(stringResource(R.string.v3_windows_section), Modifier.padding(end = 52.dp), top = 0.dp, bottom = 0.dp)
         TeperaIconButton(
             icon = TeperaSymbols.Add,
             contentDescription = stringResource(R.string.v3_add_window),
             onClick = onAddWindow,
-            modifier = androidx.compose.ui.Modifier.width(44.dp).then(addModifier),
+            // Кнопка вища за текст, але висоти рядку не додає: інакше проміжки тут були б більші, ніж в інших розділів.
+            modifier = Modifier.align(Alignment.CenterEnd).layout { measurable, constraints ->
+                val button = measurable.measure(constraints.copy(minHeight = 0))
+                layout(button.width, 0) { button.place(0, -button.height / 2) }
+            }.width(44.dp).then(addModifier),
             shape = CircleShape,
             containerColor = com.serkodesign.tepera.ui.theme.M3Extra.colors.glass,
             contentColor = MaterialTheme.colorScheme.onSurface

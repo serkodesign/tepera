@@ -69,6 +69,9 @@ import java.time.LocalDateTime
 import java.util.Locale
 import kotlin.math.roundToInt
 
+/** Від заголовка розділу до його картки на першій вкладці: однаково для всіх розділів. Між розділами — 24. */
+internal val HomeHeaderGap = com.serkodesign.tepera.ui.theme.TeperaSpacing.l
+
 /*
  * Головна v2 — Figma "Tepera", 07 · Головна v2 (1081:2166): наступна година, тиждень одним числом, сьогоднішні години
  * рядками. Планів «якщо — то» немає (рішення власника, 11.11.2026): головний текст картки — підказка, що зробити
@@ -146,13 +149,8 @@ internal fun NextHourCard(
     val label = if (tomorrow) stringResource(R.string.v2_next_label_tomorrow, part) else part
     val big = if (inside) stringResource(R.string.v2_next_until, clock(occurrence.endAt)) else formatWindowTime(window.startMinute, window.endMinute)
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            sectionTitle,
-            style = com.serkodesign.tepera.ui.theme.sectionTitleStyle(),
-            color = textColor,
-            modifier = Modifier.semantics { heading() }
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(HomeHeaderGap)) {
+        M3GroupLabel(sectionTitle, top = 0.dp, bottom = 0.dp)
         Column(
             Modifier.fillMaxWidth().clip(cardShape).then(cardBackground).border(1.dp, borderColor, cardShape)
                 .padding(12.dp),
@@ -351,7 +349,8 @@ internal fun TodayRows(
     windows: List<RiskWindowUi>,
     now: LocalDateTime,
     logicalToday: LocalDate,
-    onOpenWhy: (String) -> Unit
+    onOpenWhy: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val cutoff = RiskConfig().dayCutoffHour
     val passed = windows.filter { !it.isPaused && it.todayMinutes != null }.map { w ->
@@ -363,8 +362,7 @@ internal fun TodayRows(
     }.filter { !it.third.isAfter(now) }.sortedBy { it.second }
     if (passed.isEmpty()) return
 
-    // Близькість: підпис групи на 8 від свого списку.
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(HomeHeaderGap)) {
         M3GroupLabel(stringResource(R.string.v2_today_was), top = 0.dp, bottom = 0.dp)
         M3ListGroup {
             passed.forEachIndexed { i, (w, _, _) ->
