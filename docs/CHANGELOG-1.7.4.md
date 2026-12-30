@@ -4,7 +4,7 @@
 
 ## What's new (EN) — Play "Release notes", ≤ 500 characters
 - The feed apps card is now one button: tap anywhere on it to choose your feed apps and set them up
-- "Usual by this time" is more accurate: short visits are counted in full, and apps open at the same time aren't counted twice
+- "Usually by this time" is more accurate: short visits are counted in full, and apps open at the same time aren't counted twice
 
 ## Що нового (UA) — «Примітки до випуску» в Play, ≤ 500 символів
 - Картка застосунків-стрічок тепер одна кнопка: торкніться будь-де, щоб обрати стрічки й налаштувати їх
@@ -14,6 +14,7 @@
 - `FeedAppsSection`: замість шестерні «Налаштувати» / «Set» із шевроном; прямого переходу з картки до `FeedOpeningScreen` нема.
   Англійський заголовок цього екрана — «Feed settings».
 - `PatternRepository.minutesByHour`: мілісекунди складаються по годинах і округлюються раз; сеанси, що накладаються, зливаються.
+  Те саме число бере погодинний графік у «Статистиці», тож значення там можуть трохи змінитись.
 - База, дозволи, маніфест, служба Спеціальних можливостей і події аналітики без змін.
 - Зібрано без `posthog.apiKey` (рішення власника 30.12.2026): віддалена аналітика в цій збірці вимкнена.
 
