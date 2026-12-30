@@ -251,7 +251,7 @@ fun RiskHomeScreen(
             if (ready) {
                 FeedAppsSection(
                     title = stringResource(R.string.v3_home_feeds_row),
-                    actionLabel = stringResource(R.string.v3_home_feeds_action),
+                    actionLabel = stringResource(R.string.settings_feed_opening_menu),
                     packages = state.feedPackages,
                     onClick = onOpenFeedPicker,
                     modifier = Modifier.padding(horizontal = 16.dp)

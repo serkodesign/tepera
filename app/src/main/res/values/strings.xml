@@ -404,7 +404,6 @@
 
     <!-- v3.0 MVP (docs/CLAUDE-CODE-PLAN-v3-MVP.md): scrolling hours. Beta build only for now. -->
     <string name="v3_home_feeds_row">Feed apps</string>
-    <string name="v3_home_feeds_action">Set</string>
     <string name="v3_feed_picker_action">Feed apps</string>
     <string name="v3_feed_title">Feed apps</string>
     <string name="v3_feed_hint">Choose the apps where you get stuck. Only they are counted.</string>
@@ -715,7 +714,7 @@
         <item>The outside world refreshes too. And it has no ads.</item>
         <item>Grounding mode: the scroll is on pause, the phone is not offended.</item>
     </string-array>
-    <string name="settings_feed_opening_menu">Customize</string>
+    <string name="settings_feed_opening_menu">Set</string>
     <string name="settings_feed_opening_menu_hint">Idea, puzzles, dimming</string>
     <string name="berserk_toggle_title">Grounding mode</string>
     <string name="berserk_toggle_supporting">If you stay in a feed for too long, Tepera will close it and take you to the home screen</string>
