@@ -4,7 +4,7 @@
 
 ## What's new (EN) — Play "Release notes", ≤ 500 characters
 - Tap "Online today" to see your day: a timeline, breaks and what's usual for you by this time
-- "Delays" now suggests apps you often open in the evening
+- "Delayed apps" now suggests apps you often open in the evening
 - Feed apps have a settings button right on the first tab
 - "I need to reply to a message" appears when opening the feed for 5 minutes takes a puzzle
 - The timeline fills in by actual minutes, and "usual by this time" no longer counts the night
