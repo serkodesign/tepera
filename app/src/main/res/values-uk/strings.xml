@@ -419,7 +419,6 @@
 
     <!-- v3.0 MVP (docs/CLAUDE-CODE-PLAN-v3-MVP.md): години скролінгу. Поки лише в beta-збірці. -->
     <string name="v3_home_feeds_row">Застосунки-стрічки</string>
-    <string name="v3_home_feeds_count_format">Обрано %1$d</string>
     <string name="v3_home_feeds_settings_action">Налаштувати застосунки-стрічки</string>
     <string name="v3_feed_picker_action">Застосунки-стрічки</string>
     <string name="v3_feed_title">Застосунки-стрічки</string>
