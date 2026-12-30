@@ -104,7 +104,8 @@ fun RiskHomeScreen(
     onOpenAccess: () -> Unit,
     onOpenWhy: (String) -> Unit,
     onAddWindow: () -> Unit,
-    onEditWindow: (String) -> Unit = {}
+    onEditWindow: (String) -> Unit = {},
+    onOpenToday: () -> Unit = {}
 ) {
     val app = LocalContext.current.applicationContext as TeperaApp
     val vm: RiskHomeViewModel = viewModel(factory = RiskHomeViewModel.Factory(app))
@@ -284,7 +285,7 @@ fun RiskHomeScreen(
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 if (!state.loading) {
                     Box(Modifier.padding(horizontal = 16.dp)) {
-                        OnlineTodayCard(balanceState, state.feedMinutesToday)
+                        OnlineTodayCard(balanceState, state.feedMinutesToday, onClick = onOpenToday)
                     }
                 }
                 if (ready && !observing) {

@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 /** Найраніша година, з якої шукається початок дня (розблокування раніше — нічні перевірки телефону). */
-private const val DAY_START_EARLIEST_HOUR = 5
+internal const val DAY_START_EARLIEST_HOUR = 5
 
 /**
  * FR-3.1–3.12 (SRS v2.5): доступ до статистики використання (UsageStatsManager) + Grace Period

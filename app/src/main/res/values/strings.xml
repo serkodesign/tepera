@@ -350,6 +350,9 @@
     <string name="heat_grid_description_none">Online by hour of the day: no data yet.</string>
     <string name="trend_chart_description">Online by day: %1$s.</string>
     <string name="timeline_description_prefix">Timeline of the previous day, approximately: %1$s.</string>
+    <string name="timeline_description_today">Timeline of today so far, approximately: %1$s.</string>
+    <string name="today_screen_title">Today</string>
+    <string name="today_start_note">The day starts at your first unlock after 05:00.</string>
     <string name="loading_description">Loading</string>
     <!-- App shortcuts (long-press the app icon): dynamic, the pause label changes with state -->
     <string name="shortcut_pause_gates">Pause gates</string>

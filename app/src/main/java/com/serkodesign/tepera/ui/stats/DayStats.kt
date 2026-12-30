@@ -33,7 +33,8 @@ sealed class TimelineSlot {
  * 48 клітинок по 30 хв від календарної півночі [dayStartMillis] за минулу добу. Пріоритет у межах клітинки:
  * Online > пауза без телефону > офлайн > невідомо. [firstUseMillis] — точка старту дня (`null`, коли в добі не було
  * жодного суттєвого розблокування): клітинки до неї — [TimelineSlot.BeforeStart]. [onlineKnown] — чи маємо Online
- * (доступ до статистики): лише тоді порожня клітинка після старту дня — [TimelineSlot.Offline].
+ * (доступ до статистики): лише тоді порожня клітинка після старту дня — [TimelineSlot.Offline]. [nowMillis] — для доби, що
+ * ще триває: клітинки попереду так само тихі, як до старту дня.
  */
 fun buildDayTimeline(
     dayStartMillis: Long,
@@ -41,12 +42,16 @@ fun buildDayTimeline(
     onlineMinutesPerSlot: IntArray,
     gaps: List<GapCandidate>,
     onlineKnown: Boolean = true,
-    sleepWindows: List<SleepWindowEntity> = emptyList()
+    sleepWindows: List<SleepWindowEntity> = emptyList(),
+    nowMillis: Long = Long.MAX_VALUE
 ): List<TimelineSlot> = List(DAILY_GRID_SLOT_COUNT) { index ->
     val mid = dayStartMillis + index * SLOT_MILLIS + SLOT_MILLIS / 2
+    val start = firstUseMillis ?: dayStartMillis
     when {
-        mid < (firstUseMillis ?: dayStartMillis) -> TimelineSlot.BeforeStart
-        onlineMinutesPerSlot.getOrElse(index) { 0 } > 0 -> TimelineSlot.Online
+        // День міг початись усередині клітинки: для Online дивимось на її кінець, інакше перші хвилини зникли б зі стрічки.
+        onlineMinutesPerSlot.getOrElse(index) { 0 } > 0 && mid + SLOT_MILLIS / 2 > start -> TimelineSlot.Online
+        mid < start -> TimelineSlot.BeforeStart
+        mid >= nowMillis -> TimelineSlot.BeforeStart
         // Порожня клітинка у вікні сну — це сон, а не офлайн.
         SleepWindowCalculator.isInsideWindow(sleepWindows, mid) -> TimelineSlot.BeforeStart
         gaps.any { mid >= it.startTime && mid < it.startTime + it.durationMinutes * 60_000L } -> TimelineSlot.Pause

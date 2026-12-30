@@ -163,6 +163,7 @@ private object Routes {
     const val GATE_SCHEDULE = "gate_schedule"
     const val GATE_FREE_OPENS = "gate_free_opens"
     const val STATS = "stats"
+    const val TODAY = "today"
     const val GATES = "gates"
     const val KNOWLEDGE_BASE = "knowledge_base"
     const val KNOWLEDGE_SCROLLING = "knowledge_scrolling"
@@ -183,7 +184,7 @@ private object Routes {
         APPEARANCE, TRACKING_SETTINGS, EXCLUSION_LIST, BACKUP_RESTORE, STATS_SHARE, ABOUT, LANGUAGE_SETTINGS, RISK_SPIKE,
         FEED_PICKER, FEED_OPENING, BERSERK_SETTINGS, TESTER_STATS, V3_WELCOME, V3_ACCESS, V3_FEEDS, V3_HOURS, V3_WHY,
         V3_WINDOW_NEW, V3_WINDOW_EDIT, PRO_INTEREST, GATE_SCHEDULE, GATE_FREE_OPENS, A11Y_ONBOARDING, GATE_PAUSE, KNOWLEDGE_BASE,
-        KNOWLEDGE_SCROLLING
+        KNOWLEDGE_SCROLLING, TODAY
     )
 
     fun gatePause(packageName: String) = "gate_pause/$packageName"
@@ -446,7 +447,8 @@ fun TeperaNavHost(
                         onOpenAccess = { navController.navigate(Routes.V3_ACCESS) },
                         onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) },
                         onAddWindow = { navController.navigate(Routes.V3_WINDOW_NEW) },
-                        onEditWindow = { id -> navController.navigate(Routes.v3WindowEdit(id)) }
+                        onEditWindow = { id -> navController.navigate(Routes.v3WindowEdit(id)) },
+                        onOpenToday = { navController.navigate(Routes.TODAY) { launchSingleTop = true } }
                     )
                 } else {
                     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize())
@@ -472,6 +474,9 @@ fun TeperaNavHost(
                     onWeekOpened = { openStatsWeek = false },
                     onOpenWhy = { windowId -> navController.navigate(Routes.v3Why(windowId)) }
                 )
+            }
+            composable(Routes.TODAY) {
+                com.serkodesign.tepera.ui.stats.TodayScreen(onBack = { navController.popBackStack() })
             }
             composable(Routes.KNOWLEDGE_BASE) {
                 KnowledgeBaseScreen(

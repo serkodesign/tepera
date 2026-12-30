@@ -30,6 +30,11 @@ import com.serkodesign.tepera.ui.risk.RiskWindowUi
 import com.serkodesign.tepera.ui.risk.V3WelcomeScreen
 import com.serkodesign.tepera.ui.settings.FeedOpeningScreen
 import com.serkodesign.tepera.ui.settings.SettingsScreen
+import com.serkodesign.tepera.ui.stats.DayDetailsUiState
+import com.serkodesign.tepera.ui.stats.PauseSummary
+import com.serkodesign.tepera.ui.stats.TodayContent
+import com.serkodesign.tepera.ui.stats.TodayUiState
+import com.serkodesign.tepera.ui.stats.buildDayTimeline
 import com.serkodesign.tepera.ui.theme.M3Background
 import com.serkodesign.tepera.ui.theme.TeperaTheme
 import java.time.LocalDateTime
@@ -91,6 +96,23 @@ class ScreensTest(private val theme: String) {
     @Test fun feedOpening() = shot("06-vidkryttia-strichky") { FeedOpeningScreen {} }
     @Test fun welcome() = shot("07-vitannia") { V3WelcomeScreen {} }
     @Test fun disclosure() = shot("08-rozkryttia") { AccessibilityDisclosureScreen({}, {}) }
+    @Test fun today() = shot("09-sohodni") {
+        val midnight = java.time.LocalDate.of(2026, 12, 30).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val slot = 30 * 60_000L
+        val online = IntArray(48).also { it[15] = 12; it[16] = 25; it[22] = 8; it[26] = 30; it[27] = 17 }
+        val gap = com.serkodesign.tepera.data.repository.GapCandidate(midnight + 17 * slot, 150)
+        val firstUse = midnight + 15 * slot
+        TodayContent(
+            TodayUiState(
+                loading = false, typicalMinutes = 104,
+                details = DayDetailsUiState(
+                    dayStartMillis = midnight, firstUseMillis = firstUse, onlineBySlot = online.toList(), onlineMinutes = 92,
+                    timeline = buildDayTimeline(midnight, firstUse, online, listOf(gap), nowMillis = midnight + 28 * slot),
+                    pauses = PauseSummary(1, gap), pauseMinutes = 150
+                )
+            ), {}, {}
+        )
+    }
     @Test fun sheetIdea() = shot("10-lyst-ideia") { PlanOverlayPreview("idea") {} }
     @Test fun sheetWatching() = shot("11-lyst-znovu-tut") { PlanOverlayPreview("watching") {} }
     @Test fun sheetQuestion() = shot("12-lyst-ie-sprava") { PlanOverlayPreview("question") {} }

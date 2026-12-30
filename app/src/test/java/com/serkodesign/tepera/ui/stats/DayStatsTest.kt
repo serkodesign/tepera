@@ -45,6 +45,25 @@ class DayStatsTest {
         assertEquals(TimelineSlot.Blank, timeline[5])
     }
 
+    /** Перше розблокування о 07:16: хвилини до 07:30 лишаються на стрічці. */
+    @Test
+    fun online_in_the_slot_where_the_day_starts_is_kept() {
+        val firstUse = midnight + 14 * slot + 16 * 60_000L
+        val online = IntArray(48).also { it[13] = 5; it[14] = 13 }
+        val timeline = buildDayTimeline(midnight, firstUse, online, emptyList(), nowMillis = midnight + 15 * slot - 60_000L)
+        assertEquals(TimelineSlot.BeforeStart, timeline[13])
+        assertEquals(TimelineSlot.Online, timeline[14])
+        assertEquals(TimelineSlot.BeforeStart, timeline[15])
+    }
+
+    /** Екран «Сьогодні»: попереду ще нічого не було, це не «без телефону». */
+    @Test
+    fun slots_after_now_are_quiet() {
+        val timeline = buildDayTimeline(midnight, midnight, IntArray(48), emptyList(), nowMillis = midnight + 20 * slot)
+        assertEquals(TimelineSlot.Offline, timeline[19])
+        assertEquals(TimelineSlot.BeforeStart, timeline[20])
+    }
+
     @Test
     fun slots_before_first_use_are_before_start() {
         val timeline = buildDayTimeline(midnight, midnight + 10 * slot, IntArray(48), emptyList())

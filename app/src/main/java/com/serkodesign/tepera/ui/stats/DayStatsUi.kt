@@ -161,7 +161,13 @@ private fun onlineMinutesForLegend(details: DayDetailsUiState): Int? =
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DayTimelineCard(details: DayDetailsUiState) {
+internal fun DayTimelineCard(
+    details: DayDetailsUiState,
+    title: String = stringResource(R.string.stats_day_timeline_title),
+    @androidx.annotation.StringRes descriptionRes: Int = R.string.timeline_description_prefix,
+    /** Тихий рядок під таблицею (екран «Сьогодні»: «Зазвичай до цього часу»). */
+    note: String? = null
+) {
     val timeline = details.timeline
     val locale = LocalConfiguration.current.locales[0]
     val dateText = remember(details.dayStartMillis, locale) {
@@ -176,7 +182,7 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
         details.pauseMinutes.takeIf { it > 0 }?.let { add(pauseLabel to it) }
     }
     val partsText = parts.map { (name, minutes) -> "$name ${durationText(minutes)}" }.joinToString("; ")
-    val timelineDescription = stringResource(R.string.timeline_description_prefix, partsText)
+    val timelineDescription = stringResource(descriptionRes, partsText)
 
     // Обраний рядок таблиці підсвічується на стрічці (решта тьмяніє); повторний тап знімає вибір.
     var selectedKey by remember { mutableStateOf<String?>(null) }
@@ -194,7 +200,7 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
         }
     }.sortedByDescending { it.minutes }
 
-    TeperaCard(title = stringResource(R.string.stats_day_timeline_title), subtitle = dateText) {
+    TeperaCard(title = title, subtitle = dateText) {
         // Стрічка в два ряди (00–12 і 12–24): кожна година вдвічі ширша, сусідні однакові слоти зливаються в один блок.
         Column(
             modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = timelineDescription },
@@ -294,6 +300,10 @@ private fun DayTimelineCard(details: DayDetailsUiState) {
             SectionDivider()
             OnlineComparisonBar(comparison)
         }
+        note?.let {
+            SectionDivider()
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -361,7 +371,7 @@ private fun slotColor(slot: TimelineSlot): Color = when (slot) {
  * 24-годинна вісь ([PausePositionBar]), що показує, коли в добі сталась найдовша пауза, і її проміжок.
  */
 @Composable
-private fun PausesCard(summary: PauseSummary, timeFormat: SimpleDateFormat) {
+internal fun PausesCard(summary: PauseSummary, timeFormat: SimpleDateFormat) {
     val start = summary.longest.startTime
     val end = start + summary.longest.durationMinutes * 60_000L
     val range = "${timeFormat.format(Date(start))}–${timeFormat.format(Date(end))}"
