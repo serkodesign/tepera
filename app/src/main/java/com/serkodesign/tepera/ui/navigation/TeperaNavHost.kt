@@ -128,7 +128,6 @@ import com.serkodesign.tepera.ui.theme.TeperaIcons
 import com.serkodesign.tepera.ui.theme.LocalTeperaColors
 import com.serkodesign.tepera.ui.theme.SystemBarsAppearance
 import com.serkodesign.tepera.ui.theme.TeperaPalette
-import com.serkodesign.tepera.ui.theme.gatePauseBackground
 import com.serkodesign.tepera.ui.theme.teperaGradientBackground
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
@@ -351,7 +350,6 @@ fun TeperaNavHost(
                 // Заставка малює власний повний фон (SplashScreen.kt) — тут лишень fillMaxSize,
                 // без подвійного малювання позаду неї.
                 currentRoute == Routes.SPLASH -> Modifier.fillMaxSize()
-                currentRoute == Routes.GATE_PAUSE -> Modifier.gatePauseBackground()
                 useGradientBackground -> Modifier.teperaGradientBackground()
                 else -> Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             }

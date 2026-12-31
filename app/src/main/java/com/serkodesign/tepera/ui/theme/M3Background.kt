@@ -26,10 +26,15 @@ fun Modifier.m3Background(): Modifier {
     val gradient = Brush.verticalGradient(listOf(colors.bgGradientTop, colors.bgGradientBottom))
     val warm = colors.bgBlobWarm
     val cool = colors.bgBlobCool
+    val dark = LocalTeperaColors.current.backgroundGlow != null
     return this
         .fillMaxSize()
         .background(gradient)
         .drawBehind {
+            if (dark) {
+                drawDarkGlows()
+                return@drawBehind
+            }
             val d = density
             drawBlurredBlob(center = Offset(size.width - 6f * d, 20f * d), radius = 302f * d, sigma = 97.55f * d, color = warm)
             drawBlurredBlob(center = Offset(9f * d, size.height - 31f * d), radius = 302f * d, sigma = 97.55f * d, color = cool)

@@ -320,7 +320,6 @@
     <string name="settings_about_action">Про застосунок</string>
     <string name="about_screen_title">Про застосунок</string>
     <string name="about_version_format">Версія %1$s</string>
-    <string name="about_tagline">Без облікового запису. Статистика телефону лишається на телефоні.</string>
     <string name="about_privacy_policy">Політика конфіденційності</string>
     <string name="about_contact">Написати розробнику</string>
     <string name="about_no_app">Застосунок, який може це відкрити, не знайдено</string>

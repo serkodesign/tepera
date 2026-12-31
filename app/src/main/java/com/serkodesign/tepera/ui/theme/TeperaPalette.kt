@@ -241,6 +241,10 @@ fun Modifier.teperaGradientBackground(): Modifier {
     // розмитими плямами поверх, тим самим механізмом (drawBlurredBlob), що легасі-фон нижче, та
     // ж позиція/радіус/сигма (302/97.55dp), лише нові кольори набору.
     if (top != null && bottom != null) {
+        // Темна M3: два зелені світіння замість плям (Figma "Tepera" 1569:1216).
+        if (colors.backgroundGlow != null) {
+            return this.fillMaxSize().background(Brush.verticalGradient(listOf(top, bottom))).drawBehind { drawDarkGlows() }
+        }
         val stops = colors.backgroundStops ?: listOf(top, bottom)
         val positions = colors.backgroundStopPositions?.takeIf { it.size == stops.size }
         val brush = if (positions != null) {
@@ -249,14 +253,9 @@ fun Modifier.teperaGradientBackground(): Modifier {
         var modifier = this.fillMaxSize().background(brush)
         val blobTopRight = colors.backgroundBlobTopRight
         val blobBottomLeft = colors.backgroundBlobBottomLeft
-        val glow = colors.backgroundGlow
-        if (blobTopRight != null || blobBottomLeft != null || glow != null) {
+        if (blobTopRight != null || blobBottomLeft != null) {
             modifier = modifier.drawBehind {
                 val d = density
-                glow?.let {
-                    // Макет: радіус 230, σ 60; розтягнуто за запитом власника (м'якший, ширший перехід).
-                    drawBlurredBlob(center = Offset(80f * d, 20f * d), radius = 300f * d, sigma = 110f * d, color = it)
-                }
                 blobTopRight?.let {
                     drawBlurredBlob(center = Offset(size.width - 6f * d, 20f * d), radius = 302f * d, sigma = 97.55f * d, color = it)
                 }

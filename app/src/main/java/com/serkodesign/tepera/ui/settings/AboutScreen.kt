@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -30,7 +28,6 @@ import com.serkodesign.tepera.ui.theme.GlassScreenHeader
 import com.serkodesign.tepera.ui.theme.NavChevron
 import com.serkodesign.tepera.ui.theme.TeperaCard
 import com.serkodesign.tepera.ui.theme.TeperaIconCircle
-import com.serkodesign.tepera.ui.theme.TeperaPalette
 
 private const val PRIVACY_POLICY_URL = "https://serkodesign.github.io/tepera/privacy-policy"
 private const val CONTACT_EMAIL = "serkodesign@gmail.com"
@@ -78,14 +75,9 @@ fun AboutScreen(
                         Modifier.combinedClickable(onClick = {}, onLongClick = onOpenTesterStats)
                     } else Modifier,
                     title = stringResource(R.string.app_name),
-                    subtitle = stringResource(R.string.about_version_format, versionName)
-                ) {
-                    Text(
-                        text = stringResource(R.string.about_tagline),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TeperaPalette.buttonBrandDark.copy(alpha = 0.85f)
-                    )
-                }
+                    subtitle = stringResource(R.string.about_version_format, versionName),
+                headerGap = 0.dp
+                ) {}
                 GlassRow(
                     label = stringResource(R.string.about_privacy_policy),
                     onClick = { open(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))) },

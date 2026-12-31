@@ -307,7 +307,6 @@
     <string name="settings_about_action">About</string>
     <string name="about_screen_title">About</string>
     <string name="about_version_format">Version %1$s</string>
-    <string name="about_tagline">No account. Your phone statistics stay on the phone.</string>
     <string name="about_privacy_policy">Privacy Policy</string>
     <string name="about_contact">Write to the developer</string>
     <string name="about_no_app">Couldn\'t find an app that can open this</string>
