@@ -8,11 +8,12 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Світіння темного фону — Figma "Tepera" 1569:1216: два зелені кола зверху ліворуч.
- * Широке: r250, розмиття σ120. Яскраве: r114, σ80. Центри — з кадру 360×780, 1px = 1dp.
+ * Широке: r250, розмиття σ120, 50% × шар 70%. Яскраве: r114, σ80, 66% × шар 50%.
+ * Центри — з кадру 360×780, 1px = 1dp.
  */
 internal fun DrawScope.drawDarkGlows() {
-    drawGlow(Offset((-24).dp.toPx(), 98.dp.toPx()), 550.dp.toPx(), Color(0x8017663A), WideFalloff)
-    drawGlow(Offset((-48).dp.toPx(), 98.dp.toPx()), 314.dp.toPx(), Color(0xA81FB866), BrightFalloff)
+    drawGlow(Offset((-24).dp.toPx(), 98.dp.toPx()), 550.dp.toPx(), Color(0x5917663A), WideFalloff)
+    drawGlow(Offset((-48).dp.toPx(), 98.dp.toPx()), 314.dp.toPx(), Color(0x541FB866), BrightFalloff)
 }
 
 /** Яскравість розмитого кола на відстанях 0, 0.1 … 1.0 зовнішнього радіуса (порахована згортка з гауссіаною). */
