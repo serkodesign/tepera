@@ -63,9 +63,9 @@ private val FIRST_SEEN_AT_KEY = longPreferencesKey("first_seen_at")
 // CC-9: м'яка пропозиція оновитись (UpdateChecker/UpdateViewModel) — versionCode, для якого
 // людина вже закрила діалог; показується знову лише коли Remote Config назве НОВІШУ версію.
 private val UPDATE_DISMISSED_VERSION_CODE_KEY = longPreferencesKey("update_dismissed_version_code")
-// Запит оцінки (Play In-App Review, util/ReviewPrompt) — момент, коли вікно запитали; 0 — ще ні. Один раз.
+// Запит оцінки (Play In-App Review, util/ReviewPrompt) — момент, коли вікно запитали; 0 — ще ні. Рідко.
 private val REVIEW_PROMPT_SHOWN_AT_KEY = longPreferencesKey("review_prompt_shown_at")
-// Кількість спроб запиту оцінки (до 2, див. util/ReviewPolicy); shown_at — момент останньої.
+// Кількість спроб запиту оцінки (ліміт див. util/ReviewPolicy); shown_at — момент останньої.
 private val REVIEW_PROMPT_ATTEMPTS_KEY = intPreferencesKey("review_prompt_attempts")
 
 
