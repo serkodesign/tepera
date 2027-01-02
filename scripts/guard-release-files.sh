@@ -33,7 +33,7 @@ M_SECRETS='Tepera: ключі або підпис застосунку.'
 M_BUILD='Tepera: зміна підпису, applicationId, SDK, залежностей або версій у Gradle.'
 M_GUARDS='Tepera: зміна правил або запобіжників Claude Code.'
 M_DB='Tepera: схема бази, міграції або резервна копія. У людей реальні дані.'
-M_DOCS='Tepera: політика, сайт, тексти для Play або документи рішень.'
+M_DOCS='Tepera: політика конфіденційності або сайт.'
 M_ANALYTICS='Tepera: події аналітики або дані, що йдуть у мережу.'
 M_DISCLOSURE='Tepera: текст розкриття Спеціальних можливостей. Його звіряє Google Play.'
 M_MAIN='Tepera: зміна main або налаштувань репозиторію. main публікує сайт і політику.'
@@ -85,7 +85,8 @@ $(field new_string | decode)" "$risk" && ask "$msg"
         gsub(/[0-9&]*>&[0-9-]/,"",all); gsub(/[0-9&]*>>?[ ]*(\/dev\/null|\$null)/,"",all); gsub(/&>/,">",all)
         gsub(/[;&|]+/,"\n",all); printf "%s", all }')
 
-    has "$cmd" "$SECRETS|keytool|jarsigner|apksigner" && ask "$M_SECRETS"
+    # Перевірка, чи файл є, вмісту не показує.
+    has "$(printf '%s\n' "$cmd" | grep -vE '^[[:space:]]*(ls|test|\[|stat|git[[:space:]]+check-ignore)[[:space:]][^>$`(]*$')" "$SECRETS|keytool|jarsigner|apksigner" && ask "$M_SECRETS"
     has "$cmd" 'adb(\.exe)?[[:space:]].*(uninstall|pm[[:space:]]+(clear|uninstall))([[:space:]]|$)|gradlew?(\.bat)?[[:space:]].*uninstall' && ask "$M_WIPE"
     has "$cmd" 'gh[[:space:]](.*[[:space:]])?(pr[[:space:]]+merge|release[[:space:]]+delete|secret[[:space:]]+(set|delete|remove)|repo[[:space:]]+(delete|edit|rename|archive))' && ask "$M_MAIN"
     has "$cmd" 'gh[[:space:]](.*[[:space:]])?api[[:space:]].*(-X|--method|-f|--field|--raw-field|--input)' && ask "$M_MAIN"

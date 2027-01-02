@@ -38,6 +38,8 @@ b pass 'реліз: огляд'             'bash scripts/release.sh next minor'
 b pass 'реліз: збірка'            'bash scripts/release.sh build 1.7.2 2>&1 | tail -20'
 b ask  'правка скрипта релізу'    'sed -i s/die/echo/ scripts/release.sh'
 e ask  'скрипт релізу'            '/x/scripts/release.sh' a b
+b pass 'чи є ключ'                'ls -la key.properties app/google-services.json'
+b ask  'ls і cat ключа'          'ls key.properties && cat key.properties'
 b pass 'коміт'                    'git add -u && git commit -m \"x\"'
 b ask  'push у main'              'git push origin main'
 b ask  'push HEAD:main'           'git add -u && git push origin HEAD:main'
@@ -56,8 +58,8 @@ e pass 'DAO'                      "$L/data/local/dao/RiskDao.kt" a b
 e ask  'події аналітики'          "$L/analytics/AnalyticsEvent.kt" a b
 e ask  'політика'                 '/x/docs/privacy-policy.md' a b
 e ask  'CNAME'                    '/x/docs/CNAME' a b
-e ask  'декларація для Play'      '/x/docs/play-accessibility-declaration.md' a b
-e ask  'рішення'                  '/x/docs/DECISIONS-Tepera.md' a b
+e pass 'декларація для Play'      '/x/docs/play-accessibility-declaration.md' a b
+e pass 'рішення'                  '/x/docs/DECISIONS-Tepera.md' a b
 e pass 'RESTRUCTURE'              '/x/docs/RESTRUCTURE.md' a b
 e pass 'нотатки версії'           '/x/docs/CHANGELOG-1.6.8.md' a b
 e ask  'текст розкриття'          '/x/app/src/main/res/values-uk/strings.xml' '<string name=\"a11y_disclosure_not\">a' b

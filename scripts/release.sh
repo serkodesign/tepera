@@ -69,8 +69,9 @@ python=; for p in python3 python py; do "$p" --version >/dev/null 2>&1 && python
 [ -f key.properties ] || die "нема key.properties: реліз збираємо на комп'ютері власника"
 [ -f app/google-services.json ] || die "нема app/google-services.json"
 grep -q 'tepera-ci' app/google-services.json && die "app/google-services.json — заглушка для GitHub, а не справжній файл"
-# NO_ANALYTICS=1 — разова збірка без ключа, лише коли власник прямо це сказав.
-[ "${NO_ANALYTICS:-}" = 1 ] || grep -qE '^posthog\.apiKey[[:space:]]*=[[:space:]]*[^[:space:]]' local.properties 2>/dev/null || die "у local.properties нема posthog.apiKey: аналітика була б вимкнена"
+# Без ключа аналітики збірка придатна, тож не зупиняємось, а кажемо про це в кінці (рішення власника 02.01.2027).
+analytics=1
+grep -qE '^posthog\.apiKey[[:space:]]*=[[:space:]]*[^[:space:]]' local.properties 2>/dev/null || analytics=0
 
 if [ -z "${JAVA_HOME:-}" ]; then
   for j in "/Applications/Android Studio.app/Contents/jbr/Contents/Home" "/c/Program Files/Android/Android Studio/jbr"; do
@@ -94,8 +95,23 @@ git add "$GRADLE_FILE" "$NOTES"
 git diff --cached --quiet || git commit -q -m "Версія $NEW ($CODE): production"
 
 # --- Збірка ---
+# Той самий код уже пройшов тести на GitHub — удруге їх не женемо. Не вдалось дізнатись — женемо тут.
+tested_on_github() {
+  local code c
+  code=$(git log -1 --format=%H --invert-grep --grep='^Версія ' -- app gradle '*.kts')
+  [ -n "$code" ] && git diff --quiet "$code" HEAD -- app gradle '*.kts' ":!$GRADLE_FILE" || return 1
+  for c in $(git rev-list --max-count=10 "$code^..HEAD"); do
+    curl -fsS -m 15 "https://api.github.com/repos/serkodesign/tepera/commits/$c/check-runs" 2>/dev/null | "$python" -c '
+import json, sys
+runs = json.load(sys.stdin)["check_runs"]
+sys.exit(0 if any(r["name"] == "Збірка й тести" and r["conclusion"] == "success" for r in runs) else 1)' 2>/dev/null && return 0
+  done
+  return 1
+}
+tests=testProductionDebugUnitTest; tested="тут, перед збіркою"
+if tested_on_github; then tests=; tested="на GitHub, на тому самому коді"; fi
 rm -f "$AAB"
-sh gradlew testProductionDebugUnitTest bundleProductionRelease || die "тести або збірка не пройшли. Виправ, закоміть і запусти цю ж команду: номер лишиться $CODE"
+sh gradlew $tests bundleProductionRelease || die "тести або збірка не пройшли. Виправ, закоміть і запусти цю ж команду: номер лишиться $CODE"
 [ -f "$AAB" ] || die "збірка пройшла, але AAB нема"
 
 # --- Підпис: є і той самий, що в попереднього AAB ---
@@ -112,6 +128,7 @@ git push --quiet origin "$BRANCH" "refs/tags/v$NEW" || { git tag -d "v$NEW" >/de
 
 echo
 echo "ГОТОВО: $OUT ($(($(wc -c < "$OUT") / 1048576)) МБ)"
-echo "Версія $NEW, номер $CODE, тег v$NEW на $(git rev-parse --short HEAD). Підпис: $signed"
+echo "Версія $NEW, номер $CODE, тег v$NEW на $(git rev-parse --short HEAD). Підпис: $signed. Тести: $tested"
+[ "$analytics" = 1 ] || echo "УВАГА: зібрано без posthog.apiKey у local.properties, аналітика вимкнена."
 git diff --quiet "$TAG" HEAD -- app/src/main/java/com/serkodesign/tepera/data/local/AppDatabase.kt app/schemas \
   || echo "УВАГА: від $TAG змінилась база. До завантаження в Play прожени MigrationTest на пристрої."
