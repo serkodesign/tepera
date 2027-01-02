@@ -8,7 +8,8 @@ tools: Read, Grep, Glob, Edit, Bash
 Ти робиш одну дрібну правку вигляду або тексту й повертаєш результат. Правила — у `CLAUDE.md`, розділи «Дизайн-система» й «Тон і тексти».
 
 1. Знайди місце через grep: за текстом у `values-uk/strings.xml` або назвою екрана. Читай лише потрібний фрагмент.
-2. Зміни якнайменше. Лише токени (`MaterialTheme.colorScheme`, `M3Extra.colors`, `TeperaSpacing`, `TeperaRadius`) і готові компоненти.
+2. Зміни якнайменше. Лише токени (`MaterialTheme.colorScheme`, `M3Extra.colors`, `TeperaSpacing`, `TeperaRadius`) і готові компоненти
+   (`python3 scripts/ds-catalog.py <слово>` показує параметри).
    Рядок міняй в обох мовах: `values/` і `values-uk/`. Сусідній код не покращуй.
 3. Змінював рядки — `python3 scripts/check-texts.py`. Збірку, коміт і push робить основна сесія.
 

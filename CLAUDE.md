@@ -102,8 +102,8 @@ bash scripts/release.sh next                                                    
   карток і рядків списку — 12, поля екрана — 16. Картка з кнопкою — `TeperaCardVariant.Action`. Вкладене = зовнішнє − відступ.
 - **Кнопка одна — `TeperaButton`.** Головна дія — 48dp. Теплові карти лише зелені.
 - **Текст:** `MaterialTheme.typography` (Golos Text). Змістовний текст від 12sp.
-- **Компоненти:** спершу шукай готовий у `ui/theme/` (`TeperaButton`, `M3ListGroup`/`M3ListItem`, `TeperaCard`, `TeperaChip`,
-  `TeperaDialog`, `TeperaHintCard`, `TeperaTextField`, `TeperaSearchField`). Нема потрібного — зроби там само й назви у звіті, не роби дублікат.
+- **Компоненти:** спершу `python3 scripts/ds-catalog.py [слово]` — усе, що є в `ui/theme/`, з параметрами. Нема потрібного — skill `ui-kits`
+  (Material 3, One UI, інші набори): візьми патерн, зроби компонент у `ui/theme/` з нашими токенами й назви у звіті.
 - **Теми:** світла, темна, системна — на M3; «Світанок» і «За часом» поки на старих кольорах. Перевіряй світлу й темну.
 - `@Composable`-кольори в `Canvas`/`drawBehind` читай у змінну до лямбди.
 
