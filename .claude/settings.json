@@ -54,7 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash scripts/session-sync.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/harness/session-sync.sh\""
           }
         ]
       }
@@ -65,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/guard-release-files.sh\"",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/harness/guard.sh\"",
             "timeout": 10
           }
         ]

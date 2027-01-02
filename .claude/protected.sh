@@ -1,0 +1,10 @@
+# Файли Tepera, зміна яких потребує згоди власника. Загальне (ключі, main, правила) — у scripts/harness/protected.sh.
+protect 'AndroidManifest\.xml|gate_accessibility_service\.xml|GateAccessibilityService\.kt|AccessibilityDisclosureScreen\.kt' 'Маніфест або служба Спеціальних можливостей: впливає на перевірку в Google Play.'
+protect 'scripts/release\.sh' 'Скрипт релізу.'
+protect 'gradle-wrapper\.(properties|jar)|gradle\.properties|gradle-daemon-jvm\.properties|libs\.versions\.toml|settings\.gradle\.kts' 'Налаштування Gradle.'
+protect 'data/local/(AppDatabase|Migrations|Converters)\.kt|data/local/entity/|app/schemas/|backup_rules\.xml|data_extraction_rules\.xml' 'Схема бази або резервна копія: у людей реальні дані.'
+protect 'docs/(CNAME|index\.(html|md)|app\.html|privacy-policy\.md)' 'Політика конфіденційності або сайт.'
+protect '/analytics/|AnalyticsConsentDialog|AnalyticsCleanupWorker|CrashReporting' 'Аналітика або дані, що йдуть у мережу.'
+protect_lines '\.gradle\.kts' 'signingConfig|storeFile|storePassword|keyAlias|keyPassword|keystoreProperties|applicationId|targetSdk|minSdk|compileSdk|GATE_ACCESSIBILITY|POSTHOG|manifest\.srcFile|([iI]mplementation|[aA]pi|ksp|[cC]ompileOnly|platform|id)\(|version[[:space:]]+"' 'Підпис, applicationId, SDK або залежності в Gradle.'
+protect_lines 'values[a-z-]*/strings\.xml' 'a11y_(disclosure|service)_' 'Текст розкриття Спеціальних можливостей.'
+protect_dirs '(^|/)(app/src|app/src/(main|full)|app/schemas|data|local|entity|analytics|play-store|gradle)(/|/?[^/]*\*[^/]*)?$'

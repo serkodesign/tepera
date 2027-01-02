@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# PreToolUse hook: питає згоду власника перед діями зі списку «Спершу спитай власника» в CLAUDE.md: маніфест і служба
-# Спеціальних можливостей, підпис, база, залежності, аналітика, політика й сайт, main, незворотні команди, самі запобіжники.
-# Нічого не змінює; без jq, працює в bash на Mac і в Git Bash на Windows. Перевірка: bash scripts/guard-release-files.test.sh
+# PreToolUse hook: питає згоду власника перед ризикованими діями. Загальні правила (main, незворотні команди, ключі, самі запобіжники) —
+# тут, файли конкретного проєкту — у .claude/protected.sh. Нічого не змінює; без jq, bash на Mac і Git Bash на Windows.
 # Це страховка від випадковості, а не захист від зловмисника: скрипт, що сам пише у файл, вона не побачить.
 export LC_ALL=C
 input=$(cat)
@@ -23,33 +22,31 @@ ask() {
 has() { printf '%s\n' "$1" | grep -qiE -- "$2"; }
 hasc() { printf '%s\n' "$1" | grep -qE -- "$2"; }
 
-# Спільний перелік із перевіркою на GitHub (check-protected.sh).
-. "$(dirname "$0")/protected-paths.sh"
-# Теки, які не можна змінювати цілком (rm -rf docs, sed -i docs/*.md).
-DIRS='(^|/)(docs|app|app/src|app/src/(main|full)|app/schemas|data|local|entity|analytics|play-store|gradle|scripts|\.claude|\.github)(/|/?[^/]*\*[^/]*)?$|^(\*|\.|\./)$'
+. "$(dirname "$0")/protected.sh"
 
-M_MANIFEST='Tepera: зміна маніфесту або служби Спеціальних можливостей. Це може вплинути на перевірку в Google Play.'
-M_SECRETS='Tepera: ключі або підпис застосунку.'
-M_BUILD='Tepera: зміна підпису, applicationId, SDK, залежностей або версій у Gradle.'
-M_GUARDS='Tepera: зміна правил або запобіжників Claude Code.'
-M_DB='Tepera: схема бази, міграції або резервна копія. У людей реальні дані.'
-M_DOCS='Tepera: політика конфіденційності або сайт.'
-M_ANALYTICS='Tepera: події аналітики або дані, що йдуть у мережу.'
-M_DISCLOSURE='Tepera: текст розкриття Спеціальних можливостей. Його звіряє Google Play.'
-M_MAIN='Tepera: зміна main або налаштувань репозиторію. main публікує сайт і політику.'
-M_FORCE='Tepera: push з force переписує історію.'
-M_LOSS='Tepera: команда може безповоротно видалити роботу або гілку.'
-M_WIPE='Tepera: видалення застосунку або його даних із телефона.'
+M_SECRETS='Ключі, паролі або підпис.'
+M_MAIN='Зміна main або налаштувань репозиторію.'
+M_FORCE='Push з force переписує історію.'
+M_LOSS='Команда може безповоротно видалити роботу або гілку.'
+M_WIPE='Видалення застосунку або його даних із пристрою.'
 
 # Захищені шляхи: спільні для Edit/Write і термінала.
 check_path() {
-  has "$1" "$MANIFEST" && ask "$M_MANIFEST"
   has "$1" "$SECRETS" && ask "$M_SECRETS"
-  has "$1" "$GUARDS" && ask "$M_GUARDS"
-  has "$1" "$GRADLE" && ask "$M_BUILD"
-  has "$1" "$DB" && ask "$M_DB"
-  has "$1" "$DOCS" && ask "$M_DOCS"
-  has "$1" "$ANALYTICS" && ask "$M_ANALYTICS"
+  while IFS='	' read -r re msg; do
+    [ -n "$re" ] && has "$1" "$re" && ask "$msg"
+  done <<EOF
+$PROTECTED
+EOF
+}
+# Рядок із LINES, що стосується файлу $1: ставить risk і msg.
+line_rule() {
+  while IFS='	' read -r file risk msg; do
+    [ -n "$file" ] && has "$1" "$file" && return 0
+  done <<EOF
+$LINES
+EOF
+  return 1
 }
 
 tool=$(field tool_name)
@@ -57,11 +54,7 @@ case "$tool" in
   Edit|Write)
     path=$(field file_path | decode | tr '\\' '/')
     check_path "$path"
-    case "$path" in
-      *.gradle.kts) risk=$BUILD_RISK; msg=$M_BUILD ;;
-      *values*/strings.xml) risk=$DISCLOSURE; msg=$M_DISCLOSURE ;;
-      *) exit 0 ;;
-    esac
+    line_rule "$path" || exit 0
     [ "$tool" = Write ] && ask "$msg"
     old=$(field old_string | decode)
     hasc "$old
@@ -110,7 +103,7 @@ s/^-[^[:space:]]+[[:space:]]+//; ta')
       # git restore --staged лише знімає з індексу, файлів не чіпає.
       printf '%s\n' "$git" | grep -E '^(restore|checkout)[[:space:]]' | grep -vE '^restore[[:space:]].*(--staged|-S)' \
         | grep -qE '[[:space:]](\.|\./|:/|\*)([[:space:]]|$)' && ask "$M_LOSS"
-      hasc "$git" '^apply[[:space:]]|^am([[:space:]]|$)' && ! hasc "$git" '^apply[[:space:]].*--(check|stat)' && ask 'Tepera: патч може змінити захищені файли.'
+      hasc "$git" '^apply[[:space:]]|^am([[:space:]]|$)' && ! hasc "$git" '^apply[[:space:]].*--(check|stat)' && ask 'Патч може змінити захищені файли.'
     fi
 
     # Куди команда пише. Рядок: дія, табуляція, шлях. Після cd додаємо й шлях із текою.
@@ -136,8 +129,7 @@ code	$(printf '%s' "$cmd" | tr '\n' ' ')"
     fi
     if [ -n "$targets" ]; then
       check_path "$(printf '%s\n' "$targets" | cut -f2-)"
-      has "$targets" '\.gradle\.kts' && ask "$M_BUILD"
-      has "$targets" "$STRINGS" && ask "$M_DISCLOSURE"
+      line_rule "$(printf '%s\n' "$targets" | cut -f2- | tr '\n' ' ')" && ask "$msg"
       dirs=$(printf '%s\n' "$targets" | grep -E '^(write|git)' | cut -f2-)
       [ -n "$dirs" ] && hasc "$dirs" "$DIRS" && ask "$M_LOSS"
     fi

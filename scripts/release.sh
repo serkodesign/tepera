@@ -44,7 +44,7 @@ EOF
   echo "Нотатки: docs/CHANGELOG-$NEW.md"
   echo; echo "Коміти від $TAG:"; git log --no-merges --format='- %h %s' "$TAG..HEAD"
   echo; git diff --stat "$TAG" HEAD -- app gradle '*.kts' | tail -40
-  echo; bash scripts/check-protected.sh "$TAG..HEAD" || true
+  echo; bash scripts/harness/check-protected.sh "$TAG..HEAD" || true
   exit 0 ;;
 build) NEW=${2:-} ;;
 *) sed -n '4,5p' "$0"; exit 2 ;;
@@ -62,7 +62,7 @@ NOTES=docs/CHANGELOG-$NEW.md
 dirty=$({ git diff --name-only HEAD; git ls-files --others --exclude-standard app gradle; } | grep -vxF "$NOTES" || true)
 [ -z "$dirty" ] || die "є незбережені зміни:
 $dirty"
-bash scripts/check-protected.sh "$TAG..HEAD" || die "захищені файли змінено без згоди власника (список вище)"
+bash scripts/harness/check-protected.sh "$TAG..HEAD" || die "захищені файли змінено без згоди власника (список вище)"
 # На Windows python3 буває порожньою заглушкою з Microsoft Store, тож перевіряємо запуском.
 python=; for p in python3 python py; do "$p" --version >/dev/null 2>&1 && python=$p && break; done; [ -n "$python" ] || die "нема Python для перевірки текстів"
 "$python" scripts/check-texts.py || die "помилки в текстах"

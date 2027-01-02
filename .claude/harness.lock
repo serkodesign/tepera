@@ -1,0 +1,29 @@
+{
+ "version": "1.0.0",
+ "files": {
+  ".claude/agents/concept.md": "1054bd3b35a5a8af",
+  ".claude/agents/design-critic.md": "9484b2951f17616e",
+  ".claude/agents/doublecheck.md": "11f9065be6c247d5",
+  ".claude/agents/edits.md": "50be973fab0cb5c0",
+  ".claude/agents/researcher.md": "378c29169dd61762",
+  ".claude/agents/reviewer.md": "a5d6ac05b3cbf385",
+  ".claude/rules/harness.md": "5cd9711b0e4a6458",
+  ".claude/skills/design-start/SKILL.md": "fc31c572a4ffa675",
+  ".claude/skills/feature/SKILL.md": "3488955a3af88984",
+  ".claude/skills/figma-screen/SKILL.md": "2a160ff40a57d2f4",
+  ".claude/skills/save/SKILL.md": "2482ed118bd190d4",
+  ".claude/skills/ui-kits/SKILL.md": "8cfba809efc919f2",
+  ".claude/skills/ui-kits/apple.md": "c0e55dede0bab43f",
+  ".claude/skills/ui-kits/compose-libs.md": "5a2109eee7805fb5",
+  ".claude/skills/ui-kits/material3.md": "877e742ec235c28d",
+  ".claude/skills/ui-kits/one-ui.md": "bb363aa9b6e49384",
+  ".claude/skills/ui-kits/standards.md": "8baa546315930794",
+  ".claude/skills/ui-kits/web.md": "a92d5fb4314fe080",
+  "scripts/harness/check-protected.sh": "28cdf0ba7946b3ee",
+  "scripts/harness/contrast.py": "87362c13c60db997",
+  "scripts/harness/guard.sh": "9a05b83697cb3773",
+  "scripts/harness/protected.sh": "489ba96130db2489",
+  "scripts/harness/session-sync.sh": "74959714ace89ee2"
+ },
+ "keep": []
+}

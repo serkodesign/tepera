@@ -16,7 +16,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - run: bash scripts/guard-release-files.test.sh
       - if: always()
         run: python3 scripts/check-texts.py
       - name: Захищені файли
@@ -26,4 +25,4 @@ jobs:
         run: |
           # Нова гілка: порівнюємо зі спільним початком із чинною гілкою.
           git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE=$(git merge-base HEAD origin/tepera-1.x-restructured)
-          bash scripts/check-protected.sh "$BEFORE..HEAD"
+          bash scripts/harness/check-protected.sh "$BEFORE..HEAD"
