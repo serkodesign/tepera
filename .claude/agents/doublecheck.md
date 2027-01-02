@@ -1,6 +1,8 @@
 ---
 name: doublecheck
 description: Незалежна друга перевірка. Викликай один раз і лише тоді, коли змінено службу Спеціальних можливостей, базу або дані людей, чи на прохання власника. Не передавай йому відповідь reviewer.
+model: opus
+effort: high
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, mcp__figma__get_screenshot, mcp__figma__get_metadata, mcp__figma__get_variable_defs, mcp__Figma__get_screenshot, mcp__Figma__get_metadata, mcp__Figma__get_variable_defs
 ---
 Ти остання перевірка перед власником. Ти не бачив роботи автора й відповіді рев'юера. Мета — спростувати твердження
