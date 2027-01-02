@@ -8,3 +8,15 @@
 
 - Офіційного набору shadcn/ui у Figma нема, є набори спільноти: https://ui.shadcn.com/docs/figma
 - Лендинг з однієї сторінки: HTML і CSS зі змінними, без набору.
+
+## Ефекти й анімація для лендингів (React)
+Для Tepera не підходять: це React, а застосунок на Compose і сайт без збірки. Дивитись ідею можна, переносити код у Compose — ні.
+
+| Набір | Сильна сторона | Ліцензія |
+|---|---|---|
+| [Magic UI](https://magicui.design) | ефекти для продуктових сторінок | MIT, є платна версія |
+| [React Bits](https://reactbits.dev) | рухомий текст і фони, 165+ | MIT + Commons Clause: продавати самі компоненти не можна |
+| [Aceternity UI](https://ui.aceternity.com) | виразні перші екрани | своя, прочитай https://ui.aceternity.com/licence |
+| [affectUI](http://affectui.com) | 345 елементів без Tailwind і залежностей, є MCP | 75 під MIT, решта платна |
+
+Один помітний ефект на сторінку. Завжди варіант для `prefers-reduced-motion`. Перевір швидкість на телефоні.
