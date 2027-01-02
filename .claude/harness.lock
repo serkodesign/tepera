@@ -1,5 +1,5 @@
 {
- "version": "1.0.0",
+ "version": "1.0.1",
  "files": {
   ".claude/agents/concept.md": "1054bd3b35a5a8af",
   ".claude/agents/design-critic.md": "9484b2951f17616e",
